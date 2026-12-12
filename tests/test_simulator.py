@@ -90,10 +90,9 @@ def test_corrupting_the_future_does_not_change_the_past(mode):
 
 # --- contract enforcement ----------------------------------------------------
 
-@pytest.mark.parametrize("flag", ["use_signal", "use_toxicity"])
-def test_later_stage_flags_are_refused_until_built(flag):
+def test_signal_flag_is_refused_until_built():  # toxicity: tests/test_toxicity.py
     with pytest.raises(NotImplementedError):
-        run(market(100), **{flag: True})
+        run(market(100), use_signal=True)
 
 
 def test_missing_cfg_key_and_impossible_cap_are_rejected():

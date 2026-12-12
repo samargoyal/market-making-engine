@@ -17,6 +17,11 @@ block, each group (large-tick, small-tick, stress) gets:
   realized half-spread in bps of the price, adverse selection as a fraction of
   the effective half-spread, net PnL in bps of traded notional.
 
+Stage 4: where a day has the toxicity ablation (``toxicity/results.json``),
+each block also gets the ON - OFF change of the same three metrics (cluster
+bootstrap over stocks), and per stock-day counts of significant changes
+(paired block-bootstrap intervals from that day's run).
+
     .venv/Scripts/python scripts/robustness/universe_report.py \\
         --block "2019-20 main venue=configs/top50/2019-07-30.yaml,configs/top50/2019-08-30.yaml"
 With no --block: every configs/top50/*.yaml whose bootstrap results exist,
@@ -43,7 +48,51 @@ METRICS = (  # key, label, scale
     ("adverse_over_half_spread", "adverse selection / effective half-spread", 1.0),
     ("pnl_bps_of_notional", "net PnL (bps of traded notional)", 1.0),
 )
+TOX_METRICS = (  # ON - OFF of each METRICS entry
+    ("d_realized_bps", "Δ realized half-spread (bps of price)"),
+    ("d_adverse_over_half_spread", "Δ adverse selection / effective half-spread"),
+    ("d_pnl_bps_of_notional", "Δ net PnL (bps of traded notional)"),
+)
+TOX_VARIANTS = (("primary", "primary spec (both sides)"), ("one_sided", "one-sided (side being hit)"))
 
+
+def _finite(x) -> bool:
+    return x is not None and math.isfinite(x)
+
+
+def toxicity_fields(t: dict | None, open_mid: float) -> dict:
+    """One stock-day's Stage 4 ablation, flattened per variant as
+    ``tox_<variant>_<field>`` (NaN / None without one)."""
+    nan = math.nan
+    out = {"has_toxicity": bool(t), "tox_warmup_seconds": (t or {}).get("warmup_seconds")}
+    for name, _ in TOX_VARIANTS:
+        v = ((t or {}).get("variants") or {}).get(name)
+        if not v:
+            out.update({f"tox_{name}_{k}": nan for k, _ in TOX_METRICS})
+            out[f"tox_{name}"] = None
+            continue
+        on, off, d = v["eval"], t["off"], v["diff"]
+
+        def delta(key):
+            return on[key] - off[key] if _finite(on[key]) and _finite(off[key]) else nan
+
+        def sig(key, ci_key):
+            ci = d.get(ci_key) or [None, None]
+            if not (_finite(ci[0]) and _finite(ci[1])):
+                return "n/a"
+            return "lower" if ci[1] < 0 else "higher" if ci[0] > 0 else "n.s."
+
+        out[f"tox_{name}_d_realized_bps"] = 1e4 * d["realized"] / open_mid if _finite(d["realized"]) else nan
+        out[f"tox_{name}_d_adverse_over_half_spread"] = delta("adverse_over_half_spread")
+        out[f"tox_{name}_d_pnl_bps_of_notional"] = delta("pnl_bps_of_notional")
+        out[f"tox_{name}"] = {
+            "sig": {"adverse": sig("adverse", "adverse_ci"), "realized": sig("realized", "realized_ci"),
+                    "pnl_net": sig("pnl_net", "pnl_net_ci")},
+            "on_holds": on["conclusion_holds"], "off_holds": off["conclusion_holds"],
+            "drawdown_lower": bool(on["max_drawdown"] < off["max_drawdown"]),
+            "widened_time": v.get("widened_share_time"), "fills": [off["n_fills"], on["n_fills"]],
+        }
+    return out
 
 def _read(path: Path):
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
@@ -57,6 +106,7 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
     boot = _read(C.REPO_ROOT / rb["out_dir"] / "bootstrap" / "results.json")
     base = _read(C.REPO_ROOT / rb["out_dir"] / "baselines" / "results.json") or {"stocks": []}
     tod = _read(C.REPO_ROOT / rb["out_dir"] / "time_of_day" / "results.json") or {"stocks": []}
+    tox = _read(C.REPO_ROOT / rb["out_dir"] / "toxicity" / "results.json") or {"stocks": []}
     info = {"date": date, "config": str(cfg_path.relative_to(C.REPO_ROOT)).replace("\\", "/"),
             "has_results": boot is not None}
     if boot is None:
@@ -66,6 +116,7 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
     listed = {str(k): str(v) for k, v in (uni.get("ticker_map") or {}).items()}
     base_by = {s["symbol"]: s for s in base["stocks"]}
     tod_by = {s["symbol"]: s for s in tod["stocks"]}
+    tox_by = {s["symbol"]: s for s in tox["stocks"]}
     rows = []
     for s in boot["stocks"]:
         e = s["eval"]
@@ -92,6 +143,7 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
             "time_of_day_holds": _tod_holds(tod_by.get(s["symbol"])),
             "midpoint_prints": checks.get("executions_at_midpoint", 0),
             "hidden_sub_penny_prints": checks.get("hidden_sub_penny", 0),
+            **toxicity_fields(tox_by.get(s["symbol"]), s["open_mid"]),
         })
     excluded = [{"date": date, "symbol": sym,
                  "reason": exclusion_reason(why, _read(C.REPO_ROOT / uni["out_dir"] / f"{sym}.json"))}
@@ -188,6 +240,60 @@ def group_stats(rows: list[dict]) -> dict:
     return out
 
 
+def toxicity_stats(rows: list[dict], variant: str) -> dict:
+    """Stage 4, one variant, across the stock-days that have the ablation."""
+    rs = [r for r in rows if r.get(f"tox_{variant}")]
+    out = {"stock_days": len(rs), "stocks": len({r["symbol"] for r in rs})}
+    for key in ("adverse", "realized", "pnl_net"):
+        out[key] = {v: sum(1 for r in rs if r[f"tox_{variant}"]["sig"][key] == v)
+                    for v in ("lower", "higher", "n.s.", "n/a")}
+    on = [r[f"tox_{variant}"]["on_holds"] for r in rs if r[f"tox_{variant}"]["on_holds"] is not None]
+    off = [r[f"tox_{variant}"]["off_holds"] for r in rs if r[f"tox_{variant}"]["off_holds"] is not None]
+    out["on_holds"], out["off_holds"] = [int(sum(on)), len(on)], [int(sum(off)), len(off)]
+    out["drawdown_lower"] = int(sum(r[f"tox_{variant}"]["drawdown_lower"] for r in rs))
+    wide = [r[f"tox_{variant}"]["widened_time"] for r in rs if _finite(r[f"tox_{variant}"]["widened_time"])]
+    out["widened_time_median"] = float(np.median(wide)) if wide else math.nan
+    for key, _ in TOX_METRICS:
+        out[key] = cluster_bootstrap(rs, f"tox_{variant}_{key}")
+    warm = [r["tox_warmup_seconds"] for r in rs]
+    out["warmup_reached"] = [sum(1 for w in warm if w is not None), len(warm)]
+    reached = [w for w in warm if w is not None]
+    out["warmup_median_seconds"] = float(np.median(reached)) if reached else math.nan
+    return out
+
+
+def toxicity_lines(rows: list[dict]) -> tuple[list[str], dict]:
+    if not any(r.get("has_toxicity") for r in rows):
+        return [], {}
+    lines = ["### Stage 4: toxicity-aware quoting, ON − OFF", "",
+             "Each stock-day run OFF (the headline) and under the pre-registered primary spec and the "
+             "pre-declared one-sided variant (docs/02), same calibration and fills "
+             "(`scripts/robustness/toxicity.py`). Means of the change with 95% cluster-bootstrap "
+             "intervals over stocks; per stock-day, 'lower / higher' counts its paired block-bootstrap "
+             "interval excluding 0 that way. Measured, not gated.", "",
+             "| group | run | stock-days (stocks) | warm-up reached (median min) | widened (median share "
+             "of quoted time) | " + " | ".join(lbl for _, lbl in TOX_METRICS)
+             + " | adverse sel. lower / higher | realized lower / higher | "
+             "net PnL lower / higher | max drawdown lower | conclusion holds OFF → ON |",
+             "|---|---|---|---|---|" + "---|" * len(TOX_METRICS) + "---|---|---|---|---|"]
+    stats = {}
+    for g, rs in groups(rows):
+        for variant, label in TOX_VARIANTS:
+            s = toxicity_stats(rs, variant)
+            if not s["stock_days"]:
+                continue
+            stats.setdefault(g, {})[variant] = s
+            lines.append(
+                f"| {g} | {label} | {s['stock_days']} ({s['stocks']}) | {s['warmup_reached'][0]} / "
+                f"{s['warmup_reached'][1]} ({C.num(s['warmup_median_seconds'], '.1f', 1 / 60)}) | "
+                f"{C.num(s['widened_time_median'], '.1%')} | "
+                + " | ".join(_mean_ci(s[k], "+.3f") for k, _ in TOX_METRICS)
+                + "".join(f" | {s[k]['lower']} / {s[k]['higher']}" for k in ("adverse", "realized", "pnl_net"))
+                + f" | {s['drawdown_lower']} / {s['stock_days']} | {s['off_holds'][0]} / {s['off_holds'][1]} → "
+                f"{s['on_holds'][0]} / {s['on_holds'][1]} |")
+    return lines + [""], stats
+
+
 def groups(rows: list[dict]) -> list[tuple[str, list[dict]]]:
     return [(g, rs) for g, rs in (
         ("large-tick", [r for r in rows if not r["stress"] and r["tick_type"] == "large-tick"]),
@@ -258,6 +364,8 @@ def report(blocks: dict[str, list[tuple[dict, list[dict], list[dict]]]]) -> tupl
             lines.append(f"| {d['date']} | {len(rs)} | {sum(r['conclusion_holds'] for r in ev)} / {len(ev)} | "
                          f"{lt} / {len(rs) - lt} | {C.num(np.mean(aoh) if aoh else math.nan, '.2f')} | "
                          f"{C.num(np.mean(pnl) if pnl else math.nan, '+.2f')} | {half} | {hidden:,} |")
+        tox_lines, tox_stats = toxicity_lines(rows)
+        lines += [""] + tox_lines if tox_lines else []
         misses = [r for r in rows if r["conclusion_holds"] is False]
         low = float(np.median([r["n_fills"] for r in rows])) if rows else 0.0
         lines += ["", "### Stock-days where the conclusion is not confirmed", "",
@@ -276,7 +384,7 @@ def report(blocks: dict[str, list[tuple[dict, list[dict], list[dict]]]]) -> tupl
         lines += [f"| {x['date']} | {x['symbol']} | {x['reason']} |" for x in excluded] or ["| none | | |"]
         lines.append("")
         data[name] = {"days": [d for d, _, _ in days], "groups": stats, "rows": rows,
-                      "excluded": excluded}
+                      "excluded": excluded, "toxicity": tox_stats}
     return lines, data
 
 

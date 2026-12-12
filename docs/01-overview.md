@@ -18,9 +18,10 @@ understand them — on real data, with honest accounting — is the point.
 
 ## The pipeline (six stages as designed)
 
-Scope is frozen at Stages 0–3 (2026-12-05): steps 1–3 below and the two-part
-PnL attribution are built; the toxicity response (4), the signal (5) and
-walk-forward validation are not, and will not be.
+Stages 0–3 (steps 1–3 below and the two-part PnL attribution) were frozen
+from 2026-12-05 to 12-13 for robustness work. From 2026-12-13 the toxicity
+response (4), the signal (5), walk-forward validation (6) and a nonlinear
+inventory unwind (7) are built in order, each a config option OFF by default.
 
 1. **Reconstruct the order book** from the raw message feed and verify it behaves
    like a real market (the *stylized facts*: spread/depth distributions, and the

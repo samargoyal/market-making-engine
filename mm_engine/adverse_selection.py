@@ -19,10 +19,17 @@ correlation inside a block (one sweep's many partial fills, a trend) is kept.
 The plain iid formula understated it, by 4-6x for the market's trades.
 
 Stage 2 pulls ``spread_decomposition``, ``market_spread_decomposition`` and
-the markout curve forward; ``ToxicityEstimator`` and the toxicity ablation are
-Stage 4.
+the markout curve forward.
+
+Stage 4 adds the toxicity measure the quoter can widen on
+(``ToxicityEstimator``): a VPIN-style order-flow imbalance over the last
+``window`` trades, with its running percentile on the day so far. The
+simulator feeds it each step's market orders only after the step, so the
+quotes at ``t`` see trades up to ``t-1``.
 """
 from __future__ import annotations
+
+from collections import deque
 
 import numpy as np
 import pandas as pd
@@ -210,3 +217,132 @@ def describe_realized_curve(horizons, realized, unit: str = "") -> str:
     if r[-1] > 0:
         text += f"; positive again by {h[-1]:g}{unit}"
     return text
+
+
+# --- Stage 4: toxicity ---------------------------------------------------------
+
+def order_flow_imbalance(mo_buy: float, mo_sell: float) -> float:
+    """Signed market-order imbalance ``(buy - sell) / (buy + sell)`` in [-1, 1];
+    0 with no volume."""
+    if mo_buy < 0 or mo_sell < 0:
+        raise ValueError("market-order volumes must be >= 0")
+    total = mo_buy + mo_sell
+    return 0.0 if total <= 0 else (mo_buy - mo_sell) / total
+
+
+class ToxicityEstimator:
+    """VPIN-style toxicity: the absolute volume imbalance of the last ``window``
+    trades, ``|sum(buy) - sum(sell)| / sum(buy + sell)``, in [0, 1].
+
+    A trade is a step with market-order volume; steps without any leave the
+    estimate as it was, so the window counts trades, not book events (on
+    LOBSTER most events are adds and cancels). It reads 0 until the first
+    trade. This follows Easley, Lopez de Prado and O'Hara's VPIN in spirit,
+    with a window of trades instead of equal-volume buckets, so it can be
+    updated causally inside one day.
+
+    ``percentile`` is the share of the toxicity values seen so far on this
+    day, one per trade once the window is full, that are <= the current one:
+    VPIN's CDF, built causally (no value from a later trade enters). It is 0
+    during the warm-up: until ``min_values`` values exist (the distribution
+    still accumulates; docs/02 explains the primary spec's 1,000). Values are
+    binned in ``bins`` equal bins on [0, 1] (a Fenwick tree), so a percentile
+    is exact to one bin.
+
+    ``imbalance`` is the window's signed imbalance ``(buy - sell) / (buy +
+    sell)`` in [-1, 1]: > 0 means buyers are lifting asks (the one-sided
+    variant widens only the ask), < 0 the bid.
+    """
+
+    def __init__(self, window: int = 50, bins: int = 1000, min_values: int = 0) -> None:
+        if int(window) != window or window < 1:
+            raise ValueError("window must be a positive integer")
+        if int(bins) != bins or bins < 1:
+            raise ValueError("bins must be a positive integer")
+        if int(min_values) != min_values or min_values < 0:
+            raise ValueError("min_values must be a non-negative integer")
+        self.window = int(window)
+        self.bins = int(bins)
+        self.min_values = int(min_values)
+        self._trades: deque = deque()
+        self._buy = 0.0
+        self._sell = 0.0
+        self._tree = [0] * (self.bins + 1)
+        self.n_values = 0  # toxicity values in the running distribution
+        self.value = 0.0
+        self.imbalance = 0.0
+        self.percentile = 0.0
+
+    def _bin(self, x: float) -> int:
+        return min(int(x * self.bins), self.bins - 1)
+
+    def _add(self, i: int) -> None:
+        i += 1
+        while i <= self.bins:
+            self._tree[i] += 1
+            i += i & -i
+
+    def _count_le(self, i: int) -> int:
+        i += 1
+        total = 0
+        while i > 0:
+            total += self._tree[i]
+            i -= i & -i
+        return total
+
+    def update(self, mo_buy: float, mo_sell: float) -> float:
+        """Take one step's market-order volumes; return the toxicity after it."""
+        if mo_buy < 0 or mo_sell < 0:
+            raise ValueError("market-order volumes must be >= 0")
+        if mo_buy + mo_sell <= 0:
+            return self.value
+        self._trades.append((mo_buy, mo_sell))
+        self._buy += mo_buy
+        self._sell += mo_sell
+        if len(self._trades) > self.window:
+            b, s = self._trades.popleft()
+            self._buy -= b
+            self._sell -= s
+        total = self._buy + self._sell
+        # Running sums drift by float error over a day; clip into range.
+        signed = (self._buy - self._sell) / total if total > 0 else 0.0
+        self.imbalance = min(1.0, max(-1.0, signed))
+        self.value = abs(self.imbalance)
+        if len(self._trades) == self.window:
+            k = self._bin(self.value)
+            self._add(k)
+            self.n_values += 1
+            self.percentile = (self._count_le(k) / self.n_values
+                               if self.n_values >= self.min_values else 0.0)
+        return self.value
+
+
+def toxicity_widening(toxicity: float, percentile: float, trigger: float,
+                      scale: float = 1.0) -> float:
+    """The toxicity the quoter widens by: ``scale * toxicity`` when its running
+    percentile is at or above ``trigger`` (VPIN's CDF rule: 0.9 = the top 10%
+    of the day so far), else 0. The quoter scales its half-spread by
+    ``1 + widening``. The primary spec is ``trigger=0.9, scale=1`` (docs/02)."""
+    if not 0.0 < trigger <= 1.0:
+        raise ValueError("trigger must be in (0, 1]")
+    if scale <= 0:
+        raise ValueError("scale must be > 0")
+    return scale * float(toxicity) if percentile >= trigger else 0.0
+
+
+TOXICITY_SIDES = ("both", "hit")
+
+
+def side_widenings(widening: float, imbalance: float, side: str) -> tuple[float, float]:
+    """``(bid, ask)`` widenings. ``both``: the same on each side (the primary
+    spec). ``hit``: only the side the flow is hitting, the ask when buyers
+    dominate (``imbalance > 0``), the bid when sellers do."""
+    if side not in TOXICITY_SIDES:
+        raise ValueError(f"side must be one of {TOXICITY_SIDES}, got {side!r}")
+    if side == "both":
+        return widening, widening
+    if imbalance > 0:
+        return 0.0, widening
+    if imbalance < 0:
+        return widening, 0.0
+    return 0.0, 0.0

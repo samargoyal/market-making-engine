@@ -125,7 +125,9 @@ def fixture_universe(tmp_path_factory):
         out_dir=str(tmp / "robustness"), bootstrap_reps=200, block_seconds=60, se_blocks=[30, 60],
         sensitivity_factors=[0.5, 2.0], placebo_seeds=[0], trim_seconds=third / 2,
         windows={"first": [t0, t0 + third], "rest": [t0 + third, 57600]},
+        toxicity_sensitivity={"triggers": [0.9, 0.8], "scales": [1.0]},
     )
+    cfg["sim"]["toxicity_min_values"] = 20  # a short fixture day: let the trigger fire
     # day 2 = the same day under its own universe output: a self-check of the frozen path
     cfg2_path = tmp / "day2.yaml"
     import yaml
@@ -162,6 +164,21 @@ def test_every_robustness_test_runs_end_to_end(C, fixture_universe):
     tod = rows["time_of_day"][0]
     windows = tod["windows"]
     assert sum(w["pnl_gross"] for w in windows) == pytest.approx(e["pnl_gross"], abs=1e-6)
+    tox = rows["toxicity"][0]  # Stage 4: OFF is the headline run itself
+    for k in ("n_fills", "adverse", "realized", "pnl_net"):
+        assert tox["off"][k] == e[k]
+    assert set(tox["variants"]) == {"primary", "one_sided"}
+    for name, v in tox["variants"].items():
+        assert v["diff"]["pnl_net"] == pytest.approx(v["eval"]["pnl_net"] - tox["off"]["pnl_net"])
+        assert v["diff"]["adverse"] == pytest.approx(v["eval"]["adverse"] - tox["off"]["adverse"])
+        assert 0.0 < v["widened_share_time"] <= 1.0 and v["settings"]["use_toxicity"]
+    assert tox["variants"]["primary"]["settings"]["toxicity_side"] == "both"
+    assert tox["variants"]["one_sided"]["settings"]["toxicity_side"] == "hit"
+    # the grid: the cell equal to the primary spec reuses its run; the other is its own
+    assert [g["settings"]["toxicity_trigger"] for g in tox["grid"]] == [0.9, 0.8]
+    assert tox["grid"][0]["reused"] == "primary" and "reused" not in tox["grid"][1]
+    assert tox["grid"][0]["eval"] == tox["variants"]["primary"]["eval"]
+    assert tox["warmup_seconds"] is not None
     oos = rows["out_of_sample"][0]
     # the same day with day 1's own parameters reproduces day 1 exactly
     for k in ("n_fills", "adverse", "realized", "pnl_net"):
@@ -180,6 +197,27 @@ def test_every_robustness_test_runs_end_to_end(C, fixture_universe):
     assert "best case for the maker on latency and post-only" in real_summary
     assert "hidden fills off (conservative)" in real_summary
     assert "hidden fills on" in real_summary
+    tox_summary = (tmp / "robustness" / "toxicity" / "summary.md").read_text(encoding="utf-8")
+    assert "pre-registered in docs/02" in tox_summary and "(primary)" in tox_summary
+
+
+def test_paired_bootstrap_resamples_every_run_on_the_same_blocks(C):
+    rng = np.random.default_rng(0)
+    t = np.sort(rng.uniform(0, 1000, 300))
+    x = rng.normal(size=300)
+    w = rng.uniform(1, 2, 300)
+    a, b = C.paired_bootstrap([(t, w * x, w), (t, w * x, w)], 0.0, 1000.0, 100.0, 500, 0)
+    assert np.array_equal(a, b)  # identical runs: the paired difference is exactly 0
+    # sums: the difference of two runs' replicates is the replicate of their difference
+    y = rng.normal(size=300)
+    sa, sb, sd = C.paired_bootstrap([(t, x, None), (t, y, None), (t, x - y, None)], 0.0, 1000.0,
+                                    100.0, 500, 0)
+    assert np.allclose(sa - sb, sd)
+    # a run with fills in a few blocks only: empty blocks still count, NaN where none drawn
+    (only,) = C.paired_bootstrap([(t[:5], x[:5], w[:5])], 0.0, 1000.0, 100.0, 500, 0)
+    assert np.isnan(only).any() and np.isfinite(only).any()
+    # the interval of the paired difference of a run against itself is [0, 0]
+    assert C.ci_of(a - b, 0.95) == [0.0, 0.0]
 
 
 def test_merge_replaces_the_run_stocks_and_drops_stocks_out_of_the_basket(C, fixture_universe):

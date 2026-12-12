@@ -3,9 +3,10 @@
     .venv/Scripts/python scripts/robustness/run_all.py [--config ...] [--symbols ...] [--tests a,b]
 
 Tests (``--tests``, default all): bootstrap, sensitivity, baselines,
-realism, time_of_day, queue_mode, out_of_sample. ``--cheap`` runs the
+realism, time_of_day, queue_mode, out_of_sample, and the Stage 4
+ablation toxicity. ``--cheap`` runs the
 inexpensive subset used per stock-day in Phase 3 (bootstrap, baselines,
-time_of_day, queue_mode). Outputs: outputs/robustness/<test>/summary.md and
+time_of_day, queue_mode, and from Stage 4 the toxicity ablation). Outputs: outputs/robustness/<test>/summary.md and
 results.json. ``--summaries-only`` rewrites each summary.md from its saved
 results.json without running anything. ``--merge`` with ``--symbols`` adds or
 re-runs those stocks and keeps the saved rows of the others.
@@ -25,10 +26,11 @@ import queue_mode  # noqa: E402
 import realism  # noqa: E402
 import sensitivity  # noqa: E402
 import time_of_day  # noqa: E402
+import toxicity  # noqa: E402
 from mm_engine.config import load_config  # noqa: E402
 
 MODULES = {m.NAME: m for m in (bootstrap_ci, sensitivity, baselines, realism, time_of_day,
-                               queue_mode, out_of_sample)}
+                               queue_mode, out_of_sample, toxicity)}
 CHEAP = ("bootstrap", "baselines", "time_of_day", "queue_mode")
 
 

@@ -69,3 +69,46 @@ def test_a_miss_is_inconclusive_unless_its_intervals_contradict(U):
     assert U.verdict(sig, 3000).startswith("contradicted (realized > 0 (significant)")
     assert U.verdict({**base, "adverse_ci": [-0.03, -0.001]}, 3000).startswith("contradicted")
     assert U.verdict({**base, "conclusion_holds": True}, 3000) == "holds"
+
+
+def ablation(d_real, ci_adv, on_dd=1.0, on_holds=True):
+    """A toxicity results row (both variants the same): ON - OFF realized
+    ``d_real`` ($), the paired adverse-selection interval ``ci_adv``."""
+    off = {"adverse_over_half_spread": 1.5, "pnl_bps_of_notional": -2.0, "conclusion_holds": True,
+           "max_drawdown": 2.0, "n_fills": 100}
+    on = {"adverse_over_half_spread": 1.2, "pnl_bps_of_notional": -1.0, "conclusion_holds": on_holds,
+          "max_drawdown": on_dd, "n_fills": 60}
+    v = {"eval": on, "widened_share_time": 0.1,
+         "diff": {"realized": d_real, "realized_ci": [d_real - 0.01, d_real + 0.01],
+                  "adverse": -0.001, "adverse_ci": ci_adv, "pnl_net": 5.0, "pnl_net_ci": [1.0, 9.0]}}
+    return {"off": off, "warmup_seconds": 120.0, "variants": {"primary": v, "one_sided": v}}
+
+
+def test_toxicity_fields_normalize_and_read_the_paired_intervals(U):
+    f = U.toxicity_fields(ablation(0.002, [-0.002, -0.0005]), open_mid=50.0)
+    for name in ("primary", "one_sided"):
+        assert f[f"tox_{name}_d_realized_bps"] == pytest.approx(0.4)          # 1e4 * 0.002 / 50
+        assert f[f"tox_{name}_d_adverse_over_half_spread"] == pytest.approx(-0.3)
+        assert f[f"tox_{name}_d_pnl_bps_of_notional"] == pytest.approx(1.0)
+        assert f[f"tox_{name}"]["sig"] == {"adverse": "lower", "realized": "n.s.", "pnl_net": "higher"}
+        assert f[f"tox_{name}"]["drawdown_lower"] and f[f"tox_{name}"]["fills"] == [100, 60]
+    none = U.toxicity_fields(None, 50.0)
+    assert not none["has_toxicity"] and math.isnan(none["tox_primary_d_realized_bps"])
+
+
+def test_toxicity_stats_count_only_stock_days_with_the_ablation(U):
+    rows = []
+    for sym, t in (("A", ablation(0.002, [-0.002, -0.0005])), ("B", ablation(0.0, [-0.001, 0.001], 3.0, False)),
+                   ("C", None)):
+        r = row(sym, -1.0)
+        r.update(U.toxicity_fields(t, 50.0))
+        rows.append(r)
+    s = U.toxicity_stats(rows, "primary")
+    assert (s["stock_days"], s["stocks"]) == (2, 2)
+    assert s["adverse"] == {"lower": 1, "higher": 0, "n.s.": 1, "n/a": 0}
+    assert s["on_holds"] == [1, 2] and s["off_holds"] == [2, 2] and s["drawdown_lower"] == 1
+    assert s["d_realized_bps"]["n"] == 2
+    assert s["warmup_reached"] == [2, 2] and s["warmup_median_seconds"] == 120.0
+    lines, stats = U.toxicity_lines(rows)
+    assert lines[0].startswith("### Stage 4") and set(stats["all but the stress case"]) == {"primary", "one_sided"}
+    assert U.toxicity_lines(rows[2:]) == ([], {})

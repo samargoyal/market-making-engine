@@ -282,7 +282,32 @@ def blocks() -> dict[str, list[str]]:
         "sensitivity_misses": block_lifted(ROB / "sensitivity" / "summary.md", "## Why each miss misses"),
         "placebo": block_lifted(ROB / "baselines" / "summary.md",
                                 "## The placebo: what a pass means, and the misses"),
+        "stage4_13": block_stage4_13(),
+        "stage4_universe": _from_universe_summary("### Stage 4: toxicity-aware quoting, ON − OFF")
+        or ["_Pending._"],
     }
+
+
+def lead_section(path: Path, prefix: str) -> list[str]:
+    """From the first line starting with ``prefix`` up to the next heading."""
+    if not path.is_file():
+        return []
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith(prefix):
+            out = [line]
+            for x in lines[i + 1:]:
+                if x.startswith("#"):
+                    break
+                out.append(x)
+            return _trim(out)
+    return []
+
+
+def block_stage4_13() -> list[str]:
+    path = ROB / "toxicity" / "summary.md"
+    out = lead_section(path, "**Primary spec (pre-registered")
+    return out + ["", "Per stock: `outputs/robustness/toxicity/summary.md`."] if out else ["_Pending._"]
 
 
 def _realism_direction() -> list[str]:

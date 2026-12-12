@@ -6,8 +6,10 @@ True Queue-Position Fills on Nasdaq Order-Book Data.**
 An equity market-making engine that quotes a two-sided market on real Nasdaq
 limit-order-book data with Avellaneda–Stoikov inventory control, fills its
 quotes against true queue position, measures the adverse selection of those
-fills, and attributes its PnL honestly. Scope is frozen at Stages 0–3: there
-is no signal or toxicity module.
+fills, and attributes its PnL honestly. Stages 0–3 are the core result below;
+Stages 4–7 (toxicity-aware quoting, a microprice skew, walk-forward
+validation, a nonlinear inventory unwind) are being added as options, each
+OFF by default and each measured against the Stage 3 headline.
 
 ## The result
 
@@ -93,7 +95,7 @@ docs/
   01-overview.md             what the project is, and why (the intuition)
   02-architecture.md         modules, interfaces, canonical data schema, config
   03-spec-fill-model.md      queue-carry fill model spec + acceptance tests
-  04-spec-walkforward.md     walk-forward validation spec (not built; scope frozen)
+  04-spec-walkforward.md     walk-forward validation spec (Stage 6)
   05-spec-data.md            real data sources + loaders
   06-testing.md              the testing plan
   07-roadmap.md              build order, milestones, definition of done

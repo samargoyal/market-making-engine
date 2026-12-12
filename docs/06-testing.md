@@ -103,7 +103,10 @@ every commit.
 - **No look-ahead:** build a test that corrupts data at `t+1…` and asserts the
   signal/quote at `t` is unchanged. This is the most important test in the repo.
   It lives in `test_simulator.py` and covers the whole loop. Stages 4–5 must
-  extend it to toxicity and signals.
+  extend it to toxicity and signals: `test_toxicity.py` repeats it with
+  toxicity on, checks the toxicity at `t` equals an estimator fed steps
+  `< t` only, and corrupts one step's own trades to show they reach the next
+  step's quotes, never their own.
 - **Fill model (`test_fill_queue.py`):** the six acceptance tests in
   `03-spec-fill-model.md`, including the regression that `QueueCarryFill` gives a
   lower fill-rate and higher adverse selection than the naive model.
@@ -155,10 +158,14 @@ every commit.
   `scripts/stylized_facts.py` also runs the exact row-alignment audit on
   LOBSTER data and exits non-zero on any violation in event time.
 - **Ablations (the headline results):**
-  - toxicity ON vs OFF → ON should lower adverse-selection cost, raise Sharpe,
-    cut drawdown.
+  - toxicity ON vs OFF (Stage 4, `scripts/robustness/toxicity.py`): the change
+    in adverse selection, realized half-spread, net PnL and max drawdown, with
+    paired block-bootstrap intervals per stock-day and a cluster bootstrap
+    across the universe (`universe_report.py`). Measured, not gated: no
+    direction is required. No intraday Sharpe (`attribution.metrics`).
   - signal ON vs OFF → ON should improve inventory-holding PnL / Sharpe.
-  Run via a `--ablation` flag in `scripts/run_backtest.py`; record the numbers.
+  Each ablation is one robustness script (`--config`), so it runs per
+  stock-day on the whole universe; the numbers are generated, never typed.
 - **Sanity targets:**
   - fill rate ~5–20%, reported per step and per second (docs/07, Stage 2);
   - inventory mean-reverts around 0;
@@ -168,7 +175,7 @@ every commit.
     gap against IntensityFill gated);
   - holding time near `tau`.
 
-- **Robustness (Phase 2, scope frozen at Stage 3):** `scripts/robustness/`
+- **Robustness (Phase 2, on the Stage 3 headline):** `scripts/robustness/`
   re-runs the headline with one change at a time and block-bootstrap
   intervals: bootstrap CIs, parameter sensitivity, baselines (join-the-touch,
   a random-side placebo, IntensityFill), realism options, time of day,

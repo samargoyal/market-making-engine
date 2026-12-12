@@ -300,27 +300,48 @@ reproducible from one command and its tests pass.
     on our fills is expected and real, so our realized half-spread is
     reported, not gated.
 
-## Stage 4 — Adverse selection + ablation
-- `ToxicityEstimator`, quote widening (`spread_decomposition` was pulled
-  forward into Stage 2).
-- **Done when:** `--ablation` shows toxicity ON beats OFF (lower adverse-selection
-  cost, higher Sharpe, lower drawdown), with the numbers recorded.
+## Stages 4–7 (built from 2026-12-13)
+
+Rules for every stage below (the user's, 2026-12-13): each starts only after
+the previous one is finished, tested and committed; every new feature is a
+config option, OFF by default; after each stage `scripts/regression_check.py`
+re-runs the Stage 3 robustness tests and must find their results.json
+identical, value for value; tests per docs/06; no profitability gates and
+no tuning to make results look good. The original "ON beats OFF" and "mean
+test-day PnL positive" bars are replaced by "measured and reported, with
+intervals".
+
+## Stage 4 — Toxicity-aware quoting + ablation
+- `adverse_selection.ToxicityEstimator` (VPIN-style imbalance over the last
+  50 trades, with its causal running percentile) and `toxicity_widening`;
+  `sim.use_toxicity` widens the half-spread by `1 + toxicity` while the
+  toxicity is at or above its running 0.9 percentile (docs/02 explains why a
+  plain `1 + toxicity` would only quote a tick back all day). Window and
+  trigger are fixed in advance (docs/02 default; VPIN's CDF > 0.9 rule).
+- **Done when:** the estimator and the simulator's causality are tested
+  (`tests/test_toxicity.py`, the no-look-ahead test extended); the ablation
+  (`scripts/robustness/toxicity.py`) has run on the 13-stock headline and on
+  every top-50 day with results, aggregated by `universe_report.py` with
+  cluster-bootstrap intervals; the regression check passes.
 
 ## Stage 5 — Microstructure signal + skew
-- `signals.microprice_signal` → reservation-price skew; its own ablation; a tiny
-  fitted predictor (train-only) as a stretch.
-- **Done when:** signal ON improves risk-adjusted PnL, validated with no look-ahead.
+- `signals.microprice_signal` → reservation-price skew; its own ablation.
+- **Done when:** the ablation is measured and reported with intervals, and
+  the no-look-ahead test covers the signal.
 
 ## Stage 6 — Walk-forward validation
-- `validation.py` + `scripts/walk_forward.py` per `04-spec-walkforward.md`.
+- `validation.py` + `scripts/walk_forward.py` per `04-spec-walkforward.md`,
+  across the top-50 days we have: calibrate on prior days only, test on the
+  next.
 - **Done when:** per-day out-of-sample table with train−test gap and parameter
-  stability; mean test-day PnL positive across days.
+  stability, measured and reported (no sign required of test-day PnL).
 
-## Stage 7 — Stretch (pick one)
-- RL market maker (PPO/DQN) in the same simulator, benchmarked honestly vs AS.
-- Square-root-law + propagator inventory unwind replacing linear terminal impact.
+## Stage 7 — Square-root-law + propagator inventory unwind
+- Replace the linear terminal impact (`terminal_impact_bps`) with a
+  square-root-law + propagator unwind cost, as an option, compared against the
+  linear version. An RL market maker is future work.
 
-## Final title (pick when the data source is committed)
+## Final title (decided after Stage 5, from what landed)
 - Default: *Inventory- and Adverse-Selection-Aware Equity Market Making via
   Avellaneda–Stoikov Control with Microstructure Signals.*
 - If run on Nasdaq data: append *"on Nasdaq Limit Order Book Data"* — only once

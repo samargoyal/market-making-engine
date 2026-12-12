@@ -16,9 +16,14 @@ real Nasdaq limit-order-book data with Avellaneda–Stoikov inventory control,
 fills its quotes against true queue position, measures the adverse selection
 of those fills, and attributes its PnL honestly.
 
-**Scope (frozen 2026-12-05):** Stages 0–3 only. There is no signal, toxicity
-or walk-forward module, and none will be built. The remaining work makes
-Stages 0–3 robust (`outputs/robustness/`) and widens the backtest universe.
+**Scope (2026-12-13):** every stage is built, in order, each only after the
+previous one is finished, tested and committed: 4 toxicity-aware quoting,
+5 microprice skew, 6 walk-forward, 7 a square-root-law + propagator inventory
+unwind (an RL maker is future work). Every new feature is a config option,
+OFF by default; after each stage `scripts/regression_check.py` proves the
+Stage 3 results unchanged. No profitability gates, no tuning to make results
+look good. (From 2026-12-05 to 12-13 the scope was frozen at Stages 0–3 for
+the robustness work in `outputs/robustness/` and the top-50 universe.)
 
 **Why it exists:** a portfolio project about **pricing and risk control**, not
 latency: quoting theory, realistic fills, adverse-selection measurement and
@@ -142,8 +147,8 @@ can't produce them sets them to 0 and the model falls back to net-size estimate)
 
 ## Build order
 
-Follow `docs/07-roadmap.md`. Short version (scope frozen at Stage 3:
-Stages 4–7 below are the original design and will not be built):
+Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
+2026-12-13, each OFF by default, measured and reported rather than gated):
 0. Scaffold + synthetic generator + smoke test (pipeline green end-to-end),
    including `ASQuoter` + `IntensityFill` (pulled forward from Stage 2). ✅
 1. Real data loader (LOBSTER sample first, then Databento MBO) + stylized facts.

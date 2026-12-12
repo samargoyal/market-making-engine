@@ -2,8 +2,9 @@
 
 Per step ``t`` (timing convention in ``schema.py``):
 
-1. the quoter sees only the book at ``t`` (plus, from Stage 4/5, signal and
-   toxicity built from information up to ``t``) and posts ``(bid, ask)``;
+1. the quoter sees only the book at ``t`` (plus, with ``use_toxicity``, a
+   toxicity built from the market orders of steps ``< t``; from Stage 5 a
+   signal) and posts ``(bid, ask)``;
    with ``cfg["tick_size"]`` set, quotes are rounded passively onto the tick
    grid and never cross the touch (``quote_on_grid``);
 2. sides that would breach ``max_inventory`` if filled are pulled (NaN);
@@ -23,6 +24,7 @@ from collections import deque
 import numpy as np
 import pandas as pd
 
+from mm_engine.adverse_selection import ToxicityEstimator, side_widenings, toxicity_widening
 from mm_engine.fill_model import is_quoted
 from mm_engine.schema import MARKET_STATE_COLUMNS, RESULT_COLUMNS, validate_market_state
 
@@ -130,9 +132,13 @@ def frozen_quotes(
     return bid_px, ask_px
 
 
-def _decide(quoter, state: dict, q: float, t_frac: float, signal: float, toxicity: float,
-            tick: float | None, seen: float) -> tuple[float, float]:
+def _decide(quoter, state: dict, q: float, t_frac: float, signal: float,
+            toxicity: tuple[float, float], tick: float | None, seen: float) -> tuple[float, float]:
     """The maker's quotes for a pre-state: the quoter's, on the grid when ``tick`` is set.
+
+    ``toxicity`` is the ``(bid, ask)`` widening; when they differ (the
+    one-sided variant) each side comes from the quoter at its own widening
+    (the reservation price does not depend on it).
 
     A quoter with ``quotes_for_book(book, q, seen)`` (the robustness baselines)
     gets the pre-state book (``QUOTER_BOOK_FIELDS``) and ``seen``, the time of
@@ -143,7 +149,10 @@ def _decide(quoter, state: dict, q: float, t_frac: float, signal: float, toxicit
     if hook is not None:
         bid, ask = hook({k: state[k] for k in QUOTER_BOOK_FIELDS}, q, seen)
     else:
-        bid, ask = quoter.quotes(state["mid"], q, t_frac, signal, toxicity)
+        bid_w, ask_w = toxicity
+        bid, ask = quoter.quotes(state["mid"], q, t_frac, signal, bid_w)
+        if ask_w != bid_w:
+            ask = quoter.quotes(state["mid"], q, t_frac, signal, ask_w)[1]
     if tick is not None:
         bid, ask = quote_on_grid(bid, ask, state["best_bid"], state["best_ask"], tick)
     return bid, ask
@@ -189,6 +198,17 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict) -> pd.DataFrame:
             measured on most stocks, docs/03).
             The fill model is told (``frozen=True``) on every step where no
             new decision takes effect, so no new order appears there.
+            ``use_toxicity`` (Stage 4; default off; the primary spec in
+            docs/02): a ``ToxicityEstimator`` of ``toxicity_window`` trades
+            (default 50) with a warm-up of ``toxicity_min_values`` values
+            (default 1000) is fed each step's market orders after the step.
+            While the toxicity's running percentile is >=
+            ``toxicity_trigger`` (default 0.9), the half-spread is scaled by
+            ``1 + toxicity_scale * toxicity`` (default scale 1) on both sides,
+            or with ``toxicity_side: hit`` only on the side the flow hits
+            (``side_widenings``). The ``toxicity`` result column holds the
+            widening: + on both sides or the ask only, - on the bid only.
+            Needs an A-S quoter (``quotes``), not a book hook.
             Optional ``open_hold`` (default 0, in the frame's time unit): no
             quotes rest on any step before ``time[0] + open_hold``. On a
             LOBSTER day that starts at the open, 40 s skips the opening
@@ -205,10 +225,18 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict) -> pd.DataFrame:
         raise KeyError(f"sim cfg missing keys: {missing}")
     if cfg["use_signal"]:
         raise NotImplementedError("use_signal needs signals.py (Stage 5); set it false")
-    if cfg["use_toxicity"]:
-        raise NotImplementedError(
-            "use_toxicity needs adverse_selection.ToxicityEstimator (Stage 4); set it false"
-        )
+    use_toxicity = bool(cfg["use_toxicity"])
+    toxicity_est = None
+    if use_toxicity:
+        if getattr(quoter, "quotes_for_book", None) is not None:
+            raise ValueError("use_toxicity needs a quoter with quotes(...), not a book hook")
+        warmup = cfg.get("toxicity_min_values")
+        toxicity_est = ToxicityEstimator(window=int(cfg.get("toxicity_window") or 50),
+                                         min_values=1000 if warmup is None else int(warmup))
+        trigger = float(cfg.get("toxicity_trigger") or 0.9)
+        scale = float(cfg.get("toxicity_scale") or 1.0)
+        side = cfg.get("toxicity_side") or "both"
+        side_widenings(toxicity_widening(0.0, 0.0, trigger, scale), 0.0, side)  # validates
     quote_size = float(cfg["quote_size"])
     max_inventory = cfg["max_inventory"]
     if quote_size <= 0:
@@ -248,7 +276,10 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict) -> pd.DataFrame:
     for t, row in enumerate(rows):
         state = dict(zip(cols, row))
         signal = 0.0
-        toxicity = 0.0
+        toxicity = (0.0, 0.0)  # (bid, ask) widening
+        if use_toxicity:  # the estimator holds steps < t only
+            w = toxicity_widening(toxicity_est.value, toxicity_est.percentile, trigger, scale)
+            toxicity = side_widenings(w, toxicity_est.imbalance, side)
         seen = time[t - 1] if t > 0 else -math.inf  # when this pre-state appeared
         if not freeze:
             decided = True
@@ -282,11 +313,14 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict) -> pd.DataFrame:
         if fill_sell > 0.0:
             cash += fill_sell * ask
             q -= fill_sell
+        if use_toxicity:  # step t's trades: seen from step t + 1 on
+            toxicity_est.update(state["mo_buy_vol"], state["mo_sell_vol"])
 
         q_out[t], cash_out[t] = q, cash
         bid_out[t], ask_out[t] = bid, ask
         fb_out[t], fs_out[t] = fill_buy, fill_sell
-        signal_out[t], tox_out[t] = signal, toxicity
+        signal_out[t] = signal
+        tox_out[t] = toxicity[1] if toxicity[1] > 0 else -toxicity[0]
 
     mid = df["mid"].to_numpy(dtype=float)
     results = pd.DataFrame(

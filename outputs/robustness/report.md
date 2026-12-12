@@ -228,6 +228,27 @@ Adverse selection is above 0 at the point estimate in 39 of 39 placebo runs. It 
 | AMZN | 2 | 2,119 → 621 | -11.392 [-45.235, +13.589] | +24.490 [-0.989, +60.393] | 1.5 | adverse-selection interval reaches 0 |
 <!-- /AUTO:placebo -->
 
+## Stage 4: toxicity-aware quoting (an option, OFF in the headline)
+
+The question: does widening the quotes when recent order flow is one-sided
+(VPIN-style toxicity in the top decile of the day so far) reduce the adverse
+selection the maker suffers, and at what cost in fills and PnL? Each
+stock-day is run twice, OFF (the headline above) and ON, with the same
+calibration and fills. The window (50 trades) and trigger (the running 0.9
+percentile) were fixed before any run. Measured, not gated.
+
+### Across the top-50 universe
+
+<!-- AUTO:stage4_universe -->
+_Pending._
+<!-- /AUTO:stage4_universe -->
+
+### The 13-stock basket (2019-07-30)
+
+<!-- AUTO:stage4_13 -->
+_Pending._
+<!-- /AUTO:stage4_13 -->
+
 ## Selection check: a day run with its own top 50
 
 The fixed list was chosen on 2019-07-30. Days before that date therefore carry

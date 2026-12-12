@@ -271,6 +271,40 @@ def block_bootstrap(times: np.ndarray, num: np.ndarray, den: np.ndarray | None, 
     return s_num[draws].sum(axis=1) / s_den[draws].sum(axis=1)
 
 
+def paired_bootstrap(series: list[tuple[np.ndarray, np.ndarray, np.ndarray | None]], t0: float,
+                     t_end: float, block: float, reps: int, seed: int) -> list[np.ndarray]:
+    """Replicates of ``sum(num) / sum(den)`` (or ``sum(num)``) for SEVERAL runs
+    of the same day on the SAME resampled clock blocks, so the difference of
+    two runs' replicates is a paired bootstrap of their difference.
+
+    ``series``: one ``(times, num, den or None)`` per run. Blocks are the
+    fixed clock grid ``floor((time - t0) / block)`` up to ``t_end``, empty ones
+    included (a block where one run has no fills still counts for the
+    other). Seeded, deterministic; NaN replicates where a denominator is 0.
+    """
+    n = int(math.floor((t_end - t0) / block)) + 1
+    if n < 2:
+        return [np.full(reps, np.nan) for _ in series]
+    draws = np.random.default_rng(seed).integers(0, n, size=(reps, n))
+    out = []
+    for times, num, den in series:
+        ids = np.floor((np.asarray(times, dtype=float) - t0) / block).astype(np.int64)
+        s_num = np.bincount(ids, weights=np.asarray(num, dtype=float), minlength=n)
+        if den is None:
+            out.append(s_num[draws].sum(axis=1))
+            continue
+        s_den = np.bincount(ids, weights=np.asarray(den, dtype=float), minlength=n)
+        d = s_den[draws].sum(axis=1)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            out.append(np.where(d > 0, s_num[draws].sum(axis=1) / np.where(d > 0, d, 1.0), np.nan))
+    return out
+
+
+def ci_of(reps: np.ndarray, level: float) -> list[float]:
+    """Percentile interval; NaN if any replicate is NaN."""
+    return _ci(reps, level)
+
+
 def _ci(reps: np.ndarray, level: float) -> list[float]:
     if not np.isfinite(reps).all():
         return [math.nan, math.nan]

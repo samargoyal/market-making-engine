@@ -256,10 +256,11 @@ New signals follow the same `signal(state) -> float` contract.
 ### `adverse_selection`
 ```
 order_flow_imbalance(mo_buy, mo_sell) -> float                  # Stage 4; in [-1,1]
-ToxicityEstimator(window=50, bins=1000)                         # Stage 4
+ToxicityEstimator(window=50, bins=1000, min_values=0)           # Stage 4
   .update(mo_buy, mo_sell) -> float     # toxicity after this step, in [0,1]
-  .value, .percentile, .n_values
-toxicity_widening(toxicity, percentile, trigger) -> float       # Stage 4
+  .value, .imbalance, .percentile, .n_values
+toxicity_widening(toxicity, percentile, trigger, scale=1.0) -> float  # Stage 4
+side_widenings(widening, imbalance, side) -> (bid_w, ask_w)     # Stage 4; side both | hit
 spread_decomposition(results_df, horizon) -> dict               # Stage 2: OUR fills
 market_spread_decomposition(df, horizon) -> dict                # Stage 2: the MARKET's trades
   # effective_half_spread, realized_half_spread, adverse_selection,
@@ -294,8 +295,11 @@ describe_realized_curve(horizons, realized, unit="") -> str      # Stage 2
   diluted by adds and cancels). 0 before the first trade. `percentile` is the
   share of the day's values so far (one per trade once the window is full)
   that are <= the current one: VPIN's CDF, causal, exact to one of `bins`
-  bins (a Fenwick tree). `toxicity_widening` returns the toxicity when its
-  percentile is >= `trigger`, else 0.
+  bins (a Fenwick tree); 0 until `min_values` values exist (the warm-up).
+  `imbalance` is the window's signed imbalance. `toxicity_widening` returns
+  `scale * toxicity` when the percentile is >= `trigger`, else 0;
+  `side_widenings` puts it on both sides, or (`hit`) on the ask when
+  `imbalance > 0` and the bid when `< 0`.
 - Why a trigger and not a plain `(1 + toxicity)`: calibrated quotes sit at
   the median half-spread, which on a one-tick stock is the touch, and the
   bid rounds passively down. Any widening > 0 then moves the quote a whole
@@ -350,7 +354,8 @@ run(df, quoter, fill_model, cfg: dict) -> results_df
   # results columns: time, mid, q, cash, bid, ask, fill_buy, fill_sell,
   #                  signal, toxicity, equity
   # cfg flags: quote_size, max_inventory, use_signal, use_toxicity,
-  #            toxicity_window, toxicity_trigger, terminal_impact_bps; optional tick_size,
+  #            toxicity_window, toxicity_trigger, toxicity_min_values,
+  #            toxicity_scale, toxicity_side, terminal_impact_bps; optional tick_size,
   #            freeze_within_timestamp, latency, requote_interval
 apply_inventory_cap(bid_px, ask_px, q, quote_size, max_inventory) -> (bid_px, ask_px)
 quote_on_grid(bid_px, ask_px, best_bid, best_ask, tick) -> (bid_px, ask_px)   # Stage 2
@@ -362,12 +367,16 @@ frozen_quotes(bid_px, ask_px, open_qty) -> (bid_px, ask_px)                   # 
   `use_signal` and `use_toxicity` are required. Until Stage 5 is built,
   `use_signal: true` raises `NotImplementedError`.
 - `use_toxicity` (Stage 4, default false): a `ToxicityEstimator` of
-  `toxicity_window` trades (default 50) is fed each step's market orders
-  AFTER the step's quotes and fills, so the quotes at `t` see trades up to
-  `t-1` only. The quoter's half-spread is scaled by `1 + toxicity_widening(
-  value, percentile, toxicity_trigger)` (trigger default 0.9). The `toxicity`
-  result column holds that widening. It needs an A-S quoter (`quotes`); a
-  book-hook quoter raises.
+  `toxicity_window` trades (default 50, warm-up `toxicity_min_values`,
+  default 1000) is fed each step's market orders AFTER the step's quotes and
+  fills, so the quotes at `t` see trades up to `t-1` only. Each side's
+  half-spread is scaled by `1 +` its widening from `side_widenings(
+  toxicity_widening(value, percentile, toxicity_trigger, toxicity_scale),
+  imbalance, toxicity_side)` (defaults 0.9, 1.0, both: the primary spec);
+  with unequal widenings each side comes from the quoter at its own. The
+  `toxicity` result column holds the widening, + for both sides or the ask
+  only, - for the bid only. It needs an A-S quoter (`quotes`); a book-hook
+  quoter raises.
 - Optional `cfg["tick_size"]` (scripts set it from the data when
   `sim.round_to_tick`, via `config.sim_config`):
   - quotes round passively (bid down, ask up);

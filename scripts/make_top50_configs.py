@@ -136,6 +136,8 @@ def config_text(template: str, date: str, itch: str, reference: str | None,
     nxt = {"2019-07-30": "configs/top50/2019-08-30.yaml"}.get(date, "null") if kind == "top50" \
         else "null"
     text = _set(text, "robustness", "oos_config", nxt)
+    # the Stage 4 sensitivity grid runs on the 13-stock basket only (docs/02)
+    text = re.sub(r"^  toxicity_sensitivity:.*\n(    .*\n)*", "", text, flags=re.M)
     return text
 
 
