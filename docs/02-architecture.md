@@ -255,8 +255,11 @@ New signals follow the same `signal(state) -> float` contract.
 
 ### `adverse_selection`
 ```
-order_flow_imbalance(mo_buy, mo_sell) -> float                  # Stage 4
-ToxicityEstimator(window=50).update(mo_buy, mo_sell) -> float   # Stage 4; rolling, in [0,1]
+order_flow_imbalance(mo_buy, mo_sell) -> float                  # Stage 4; in [-1,1]
+ToxicityEstimator(window=50, bins=1000)                         # Stage 4
+  .update(mo_buy, mo_sell) -> float     # toxicity after this step, in [0,1]
+  .value, .percentile, .n_values
+toxicity_widening(toxicity, percentile, trigger) -> float       # Stage 4
 spread_decomposition(results_df, horizon) -> dict               # Stage 2: OUR fills
 market_spread_decomposition(df, horizon) -> dict                # Stage 2: the MARKET's trades
   # effective_half_spread, realized_half_spread, adverse_selection,
@@ -285,6 +288,61 @@ describe_realized_curve(horizons, realized, unit="") -> str      # Stage 2
   standard error is too small.
 - The market split books each market order at the step's touch. Hidden
   executions inside the spread are therefore overstated.
+- `ToxicityEstimator` (Stage 4): VPIN-style, `|sum(buy) - sum(sell)| /
+  sum(buy + sell)` over the last `window` TRADES (steps with market-order
+  volume; other steps leave it unchanged, so on LOBSTER the window is not
+  diluted by adds and cancels). 0 before the first trade. `percentile` is the
+  share of the day's values so far (one per trade once the window is full)
+  that are <= the current one: VPIN's CDF, causal, exact to one of `bins`
+  bins (a Fenwick tree). `toxicity_widening` returns the toxicity when its
+  percentile is >= `trigger`, else 0.
+- Why a trigger and not a plain `(1 + toxicity)`: calibrated quotes sit at
+  the median half-spread, which on a one-tick stock is the touch, and the
+  bid rounds passively down. Any widening > 0 then moves the quote a whole
+  tick back, and an imbalance is almost never exactly 0, so the plain rule
+  would quote one tick back nearly all day (the sensitivity test's kappa ×
+  0.5), not respond to toxicity.
+
+#### Stage 4 PRIMARY SPEC (pre-registered 2026-12-13, committed before any result)
+
+Written and committed before the ablation had run on any real data. The
+primary spec is never switched on the basis of results; every other setting
+below is a pre-declared variant or sensitivity, reported next to it.
+
+- **Toxicity:** VPIN-style `|sum(buy) - sum(sell)| / sum(buy + sell)` over the
+  last **50 trades** (`toxicity_window: 50`), fed each step's market orders
+  after the step (quotes at `t` see trades up to `t-1`).
+- **Trigger:** widen while the current toxicity is in the **top 10%** of the
+  day's values so far: running percentile >= **0.9** (`toxicity_trigger`).
+- **Warm-up:** no trigger until **1,000** toxicity values exist that day
+  (`toxicity_min_values: 1000`; one value per trade once the 50-trade window
+  is full). Why 1,000: consecutive values share 49 of their 50 trades, so
+  1,000 values hold about 20 non-overlapping windows, the fewest for which
+  the strictest threshold tested (the top 5%) contains even one independent
+  window. Ranking against the previous day instead was rejected: the sample
+  days are about a month apart and the first day has none. The distribution
+  keeps accumulating during the warm-up; only the trigger waits.
+- **Widening:** while triggered, the half-spread on **both sides** is scaled by
+  `1 + toxicity` (the current value; `toxicity_scale: 1.0`,
+  `toxicity_side: both`). Untriggered: the Stage 3 quotes.
+- **Measured, not gated:** OFF vs primary per stock-day; ON − OFF in adverse
+  selection, realized half-spread, net PnL and max drawdown, with paired
+  block-bootstrap intervals (300 s blocks, 2000 replicates, seed 0); across
+  stock-days, cluster-bootstrap means over stocks. No intraday Sharpe.
+
+**Pre-declared variant (run everywhere the primary runs, reported alongside):**
+- **One-sided** (`toxicity_side: hit`): the same trigger and size, but only
+  the side the toxic flow is hitting widens. The window's signed imbalance
+  `(sum(buy) - sum(sell)) / sum(buy + sell)` > 0 means buyers are lifting
+  asks, so only our ask widens; < 0 widens only our bid.
+
+**Sensitivity (13-stock basket, 2019-07-30), reported as a table:**
+- thresholds top **5% / 10% / 20%** (trigger 0.95 / 0.90 / 0.80) × widening
+  size **× 0.5 / × 1 / × 2** (`toxicity_scale`; the half-spread scaled by
+  `1 + scale * toxicity`), symmetric, the warm-up as above. The centre cell is
+  the primary spec. On a one-tick stock every size moves a triggered quote
+  one tick back unless `scale * toxicity` exceeds 1, so the sizes differ
+  mainly on small-tick stocks; that is reported as found.
 
 ### `simulator`
 ```
@@ -292,7 +350,7 @@ run(df, quoter, fill_model, cfg: dict) -> results_df
   # results columns: time, mid, q, cash, bid, ask, fill_buy, fill_sell,
   #                  signal, toxicity, equity
   # cfg flags: quote_size, max_inventory, use_signal, use_toxicity,
-  #            toxicity_window, terminal_impact_bps; optional tick_size,
+  #            toxicity_window, toxicity_trigger, terminal_impact_bps; optional tick_size,
   #            freeze_within_timestamp, latency, requote_interval
 apply_inventory_cap(bid_px, ask_px, q, quote_size, max_inventory) -> (bid_px, ask_px)
 quote_on_grid(bid_px, ask_px, best_bid, best_ask, tick) -> (bid_px, ask_px)   # Stage 2
@@ -301,8 +359,15 @@ track_open_orders(open_qty, previous, posted, quote_size) -> open_qty         # 
 frozen_quotes(bid_px, ask_px, open_qty) -> (bid_px, ask_px)                   # Stage 3
 ```
 - `cfg` is the `sim` section; `quote_size`, `max_inventory` (null = no cap),
-  `use_signal` and `use_toxicity` are required. Until Stage 4 and 5 are built,
-  a `True` flag raises `NotImplementedError`.
+  `use_signal` and `use_toxicity` are required. Until Stage 5 is built,
+  `use_signal: true` raises `NotImplementedError`.
+- `use_toxicity` (Stage 4, default false): a `ToxicityEstimator` of
+  `toxicity_window` trades (default 50) is fed each step's market orders
+  AFTER the step's quotes and fills, so the quotes at `t` see trades up to
+  `t-1` only. The quoter's half-spread is scaled by `1 + toxicity_widening(
+  value, percentile, toxicity_trigger)` (trigger default 0.9). The `toxicity`
+  result column holds that widening. It needs an A-S quoter (`quotes`); a
+  book-hook quoter raises.
 - Optional `cfg["tick_size"]` (scripts set it from the data when
   `sim.round_to_tick`, via `config.sim_config`):
   - quotes round passively (bid down, ask up);
