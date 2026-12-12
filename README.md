@@ -20,17 +20,17 @@ after a fill) is ≤ 0 and our adverse selection is significantly above 0, on
 nearly every stock-day tested:
 
 <!-- AUTO:headline -->
-Nasdaq main venue, the fixed top-50 list, 4 of 8 sample days (2019-07-30, 2019-08-30, 2019-10-30, 2019-12-30): **192 stock-days** of 49 stocks, plus the BYND stress case reported apart.
+Nasdaq main venue, the fixed top-50 list, 5 of 8 sample days (2019-03-27, 2019-07-30, 2019-08-30, 2019-10-30, 2019-12-30): **239 stock-days** of 49 stocks, plus the BYND stress case reported apart.
 
 | | all stocks but BYND |
 |---|---|
-| key conclusion holds (per stock-day) | 189 of 192 |
-| inconclusive (an interval includes 0) | 3 |
+| key conclusion holds (per stock-day) | 234 of 239 |
+| inconclusive (an interval includes 0) | 5 |
 | contradicted (significantly against) | 0 |
-| adverse selection > 0 (point estimate) | 192 of 192 |
-| realized half-spread, bps of price | -1.85 [-2.35, -1.41] |
-| adverse selection / effective half-spread | +1.86 [+1.78, +1.95] |
-| net PnL, bps of traded notional | -1.73 [-2.27, -1.30] |
+| adverse selection > 0 (point estimate) | 239 of 239 |
+| realized half-spread, bps of price | -1.75 [-2.20, -1.34] |
+| adverse selection / effective half-spread | +1.83 [+1.75, +1.91] |
+| net PnL, bps of traded notional | -1.68 [-2.16, -1.28] |
 | stock-days with realized or net PnL significantly > 0 | 0 / 0 |
 
 BYND (stress case): the conclusion holds on 4 of 4 days.
@@ -45,12 +45,12 @@ reaches our price, as if we were first in line) tells the opposite story:
 <!-- AUTO:intensity -->
 | same stock-days (all but BYND) | queue model (true queue position) | IntensityFill (flow-blind) |
 |---|---|---|
-| stock-days | 192 | 192 |
-| key conclusion holds | 189 | 0 |
-| net PnL > 0 | 8 | 192 |
-| median fills per stock-day | 1,962 | 10,189 |
-| median adverse selection / half-spread | 1.76 | 0.00 |
-| median net PnL, bps of traded notional | -1.09 | +1.47 |
+| stock-days | 239 | 239 |
+| key conclusion holds | 234 | 0 |
+| net PnL > 0 | 9 | 239 |
+| median fills per stock-day | 1,916 | 10,159 |
+| median adverse selection / half-spread | 1.74 | 0.00 |
+| median net PnL, bps of traded notional | -1.08 | +1.48 |
 <!-- /AUTO:intensity -->
 
 The full robustness report, with every limitation, is
