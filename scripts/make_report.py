@@ -1,0 +1,339 @@
+"""Fill the generated blocks of README.md and outputs/robustness/report.md.
+
+The prose of both files is written by hand. Every NUMBER in them sits inside a
+generated block:
+
+    <!-- AUTO:name -->
+    ... replaced on every run ...
+    <!-- /AUTO:name -->
+
+This script rebuilds each block from the saved results (it runs no backtest):
+- ``outputs/robustness/universe/results.json`` (scripts/robustness/universe_report.py):
+  the top-50 days, per block of days;
+- ``outputs/robustness/<test>/summary.md`` and ``results.json``: the seven tests
+  on the 13-stock headline basket (2019-07-30).
+Blocks whose results do not exist yet say so ("pending").
+
+    .venv/Scripts/python scripts/make_report.py [--check]
+``--check`` exits 1 if a file would change (the generated blocks are stale).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import statistics
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+ROB = REPO_ROOT / "outputs" / "robustness"
+TARGETS = (REPO_ROOT / "README.md", ROB / "report.md")
+TESTS = ("bootstrap", "sensitivity", "baselines", "realism", "time_of_day", "queue_mode", "out_of_sample")
+TEST_NAMES = {
+    "bootstrap": "Block-bootstrap intervals",
+    "sensitivity": "Parameter sensitivity (×0.5, +50%, ×2)",
+    "baselines": "Baselines (join-the-touch, random placebo)",
+    "realism": "Latency, requotes, post-only, hidden fills, fees",
+    "time_of_day": "Time of day (and first/last 15 min trimmed)",
+    "queue_mode": "Queue position: order ids vs proportional",
+    "out_of_sample": "Out of sample (2019-07-30 parameters on 2019-08-30)",
+}
+MAIN = "2019-20 main venue"
+SELECTION = "Selection check: the day's own top 50"
+RECENT = "Recent-era spot check (December 2025)"
+PATTERN = re.compile(r"(<!-- AUTO:(?P<name>[a-z_0-9]+) -->\n)(?P<body>.*?)(<!-- /AUTO:(?P=name) -->)",
+                     re.S)
+
+
+# --- reading saved results ----------------------------------------------------
+
+def _json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+def section(path: Path, heading: str) -> list[str]:
+    """The lines of a generated summary from ``heading`` (exact line) to the
+    next heading of the same or a higher level; [] if absent."""
+    if not path.is_file():
+        return []
+    lines = path.read_text(encoding="utf-8").splitlines()
+    try:
+        i = lines.index(heading)
+    except ValueError:
+        return []
+    level = len(heading) - len(heading.lstrip("#"))
+    out = []
+    for line in lines[i + 1:]:
+        m = re.match(r"^(#+) ", line)
+        if m and len(m.group(1)) <= level:
+            break
+        out.append(line)
+    while out and not out[-1].strip():
+        out.pop()
+    while out and not out[0].strip():
+        out.pop(0)
+    return out
+
+
+def result_line(test: str) -> str | None:
+    path = ROB / test / "summary.md"
+    if not path.is_file():
+        return None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("**Result:**"):
+            return line[len("**Result:**"):].strip()
+    return None
+
+
+def _f(x, spec: str) -> str:
+    return "n/a" if x is None or not math.isfinite(x) else format(x, spec)
+
+
+def _mci(s: dict, spec: str = "+.2f") -> str:
+    if not s or not s.get("n"):
+        return "n/a"
+    lo, hi = s["ci"]
+    return f"{_f(s['mean'], spec)} [{_f(lo, spec)}, {_f(hi, spec)}]"
+
+
+# --- the generated blocks -----------------------------------------------------
+
+def _universe():
+    return _json(ROB / "universe" / "results.json") or {}
+
+
+def _days_in(block: dict) -> tuple[list[str], int]:
+    days = block.get("days", [])
+    return [d["date"] for d in days if d.get("has_results")], len(days)
+
+
+def block_headline(u: dict) -> list[str]:
+    b = u.get(MAIN)
+    if not b or not b.get("rows"):
+        return ["_Pending: no top-50 day has results yet._"]
+    ran, total = _days_in(b)
+    g = b["groups"].get("all but the stress case", {})
+    st = b["groups"].get("stress case (BYND)", {})
+    lines = [f"Nasdaq main venue, the fixed top-50 list, {len(ran)} of {total} sample days "
+             f"({', '.join(ran)}): **{g.get('stock_days', 0)} stock-days** of "
+             f"{g.get('stocks', 0)} stocks, plus the BYND stress case reported apart.", "",
+             "| | all stocks but BYND |", "|---|---|",
+             f"| key conclusion holds (per stock-day) | {g['holds']} of {g['evaluated']} |",
+             f"| inconclusive (an interval includes 0) | {g['inconclusive']} |",
+             f"| contradicted (significantly against) | {g['contradicted']} |",
+             f"| adverse selection > 0 (point estimate) | {g['adverse_positive']} of {g['stock_days']} |",
+             f"| realized half-spread, bps of price | {_mci(g['realized_bps'])} |",
+             f"| adverse selection / effective half-spread | {_mci(g['adverse_over_half_spread'])} |",
+             f"| net PnL, bps of traded notional | {_mci(g['pnl_bps_of_notional'])} |",
+             f"| stock-days with realized or net PnL significantly > 0 | "
+             f"{g['realized_positive_significant']} / {g['pnl_positive_significant']} |"]
+    if st:
+        lines += ["", f"BYND (stress case): the conclusion holds on {st['holds']} of {st['evaluated']} days."]
+    lines += ["", "Means across stock-days, with 95% intervals from a cluster bootstrap over stocks "
+              "(2000 replicates, seed 0). Per stock-day, 'holds' means realized ≤ 0 and the lower end "
+              "of the adverse-selection interval (that day's own block bootstrap) above 0."]
+    return lines
+
+
+def block_intensity(u: dict) -> list[str]:
+    """The same stock-days under IntensityFill (a fill whenever a market order
+    reaches our price, as if first in line) against the queue model."""
+    b = u.get(MAIN)
+    rows = [r for r in (b or {}).get("rows", []) if not r["stress"] and r.get("intensity")]
+    if not rows:
+        return ["_Pending._"]
+
+    def med(vals):
+        vals = [v for v in vals if v is not None and math.isfinite(v)]
+        return statistics.median(vals) if vals else math.nan
+
+    q_fills = [r["n_fills"] for r in rows]
+    i_rows = [r["intensity"] for r in rows]
+    return ["| same stock-days (all but BYND) | queue model (true queue position) | IntensityFill (flow-blind) |",
+            "|---|---|---|",
+            f"| stock-days | {len(rows)} | {len(rows)} |",
+            f"| key conclusion holds | {sum(1 for r in rows if r['conclusion_holds'])} | "
+            f"{sum(1 for r in i_rows if r['conclusion_holds'])} |",
+            f"| net PnL > 0 | {sum(1 for r in rows if (r['pnl_net'] or 0) > 0)} | "
+            f"{sum(1 for r in i_rows if (r['pnl_net'] or 0) > 0)} |",
+            f"| median fills per stock-day | {_f(med(q_fills), ',.0f')} | "
+            f"{_f(med([r['n_fills'] for r in i_rows]), ',.0f')} |",
+            f"| median adverse selection / half-spread | {_f(med([r['adverse_over_half_spread'] for r in rows]), '.2f')} | "
+            f"{_f(med([r['adverse_over_half_spread'] for r in i_rows]), '.2f')} |",
+            f"| median net PnL, bps of traded notional | {_f(med([r['pnl_bps_of_notional'] for r in rows]), '+.2f')} | "
+            f"{_f(med([r['pnl_bps_of_notional'] for r in i_rows]), '+.2f')} |"]
+
+
+def block_groups(u: dict, name: str = MAIN) -> list[str]:
+    b = u.get(name)
+    if not b or not b.get("rows"):
+        return ["_Pending._"]
+    out = ["| group | stock-days (stocks) | holds | inconclusive | contradicted | realized (bps of price) | "
+           "adverse / half-spread | net PnL (bps of notional) | join-the-touch holds | placebo holds | "
+           "time-of-day windows hold |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for g, s in b["groups"].items():
+        out.append(f"| {g} | {s['stock_days']} ({s['stocks']}) | {s['holds']} / {s['evaluated']} | "
+                   f"{s['inconclusive']} | {s['contradicted']} | {_mci(s['realized_bps'])} | "
+                   f"{_mci(s['adverse_over_half_spread'])} | {_mci(s['pnl_bps_of_notional'])} | "
+                   f"{s['join_touch_holds'][0]} / {s['join_touch_holds'][1]} | "
+                   f"{s['placebo_holds'][0]} / {s['placebo_holds'][1]} | "
+                   f"{s['time_of_day_holds'][0]} / {s['time_of_day_holds'][1]} |")
+    return out
+
+
+def _from_universe_summary(heading: str, block: str = MAIN) -> list[str]:
+    """A section of one block in universe/summary.md."""
+    path = ROB / "universe" / "summary.md"
+    if not path.is_file():
+        return []
+    lines = path.read_text(encoding="utf-8").splitlines()
+    try:
+        start = lines.index(f"## Block: {block}")
+    except ValueError:
+        return []
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    tmp = lines[start:end]
+    try:
+        i = tmp.index(heading)
+    except ValueError:
+        return []
+    out = []
+    for line in tmp[i + 1:]:
+        if line.startswith("### "):
+            break
+        out.append(line)
+    return [x for x in out if x.strip()] and _trim(out)
+
+
+def _trim(lines: list[str]) -> list[str]:
+    while lines and not lines[0].strip():
+        lines = lines[1:]
+    while lines and not lines[-1].strip():
+        lines = lines[:-1]
+    return lines
+
+
+def block_robustness13() -> list[str]:
+    rows = [(t, result_line(t)) for t in TESTS]
+    if not any(r for _, r in rows):
+        return ["_Pending._"]
+    out = ["| test | result (13 stocks, 2019-07-30) | details |", "|---|---|---|"]
+    for t, r in rows:
+        out.append(f"| {TEST_NAMES[t]} | {r or 'pending'} | `outputs/robustness/{t}/summary.md` |")
+    return out
+
+
+def block_selection(u: dict) -> list[str]:
+    b = u.get(SELECTION)
+    if not b or not b.get("rows"):
+        return ["_Pending: runs once the 2019-03-27 file is downloaded and scanned._"]
+    main = u.get(MAIN, {})
+    own_days, _ = _days_in(b)
+    out = ["| list | day | stock-days | holds | inconclusive | contradicted | realized (bps) | "
+           "adverse / half-spread | net PnL (bps) |", "|---|---|---|---|---|---|---|---|---|"]
+    for day in own_days:
+        for label, blk in (("fixed top 50 (chosen on 2019-07-30)", main), ("that day's own top 50", b)):
+            rows = [r for r in blk.get("rows", []) if r["date"] == day and not r["stress"]]
+            if not rows:
+                out.append(f"| {label} | {day} | pending | | | | | | |")
+                continue
+            sys.path.insert(0, str(REPO_ROOT / "scripts" / "robustness"))
+            import universe_report as U  # noqa: E402
+            s = U.group_stats(rows)
+            out.append(f"| {label} | {day} | {s['stock_days']} | {s['holds']} / {s['evaluated']} | "
+                       f"{s['inconclusive']} | {s['contradicted']} | {_mci(s['realized_bps'])} | "
+                       f"{_mci(s['adverse_over_half_spread'])} | {_mci(s['pnl_bps_of_notional'])} |")
+    own = {r["symbol"] for r in b["rows"]}
+    fixed = {r["symbol"] for r in main.get("rows", []) if r["date"] in own_days}
+    out += ["", f"Names in that day's own top 50 but not in the fixed list: {len(own - fixed)}."]
+    return out
+
+
+def block_recent(u: dict) -> list[str]:
+    b = u.get(RECENT)
+    if not b or not b.get("rows"):
+        return ["_Not run._"]
+    return block_groups(u, RECENT)
+
+
+def block_lifted(path: Path, heading: str) -> list[str]:
+    lines = section(path, heading)
+    return lines or ["_Pending._"]
+
+
+def blocks() -> dict[str, list[str]]:
+    u = _universe()
+    return {
+        "headline": block_headline(u),
+        "groups": block_groups(u),
+        "intensity": block_intensity(u),
+        "per_day": _from_universe_summary("### Per day") or ["_Pending._"],
+        "not_confirmed": _from_universe_summary("### Stock-days where the conclusion is not confirmed")
+        or ["_Pending._"],
+        "excluded": _from_universe_summary("### Excluded stock-days") or ["_Pending._"],
+        "selection": block_selection(u),
+        "recent": block_recent(u),
+        "robustness13": block_robustness13(),
+        "realism_direction": _realism_direction(),
+        "wider_quotes": block_lifted(ROB / "sensitivity" / "summary.md",
+                                     "## Wider quotes: kappa × 0.5 on every stock"),
+        "sensitivity_misses": block_lifted(ROB / "sensitivity" / "summary.md", "## Why each miss misses"),
+        "placebo": block_lifted(ROB / "baselines" / "summary.md",
+                                "## The placebo: what a pass means, and the misses"),
+    }
+
+
+def _realism_direction() -> list[str]:
+    path = ROB / "realism" / "summary.md"
+    if not path.is_file():
+        return ["_Pending._"]
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith("**Which way each option moves the result**"):
+            out = [line]
+            for x in lines[i + 1:]:
+                if x.startswith("#"):
+                    break
+                out.append(x)
+            return _trim(out)
+    return ["_Pending._"]
+
+
+# --- filling the files --------------------------------------------------------
+
+def fill(text: str, generated: dict[str, list[str]]) -> str:
+    """Replace the body of every AUTO block whose name is known; unknown names
+    raise (a typo would otherwise leave a stale block)."""
+    def repl(m: re.Match) -> str:
+        name = m.group("name")
+        if name not in generated:
+            raise KeyError(f"unknown generated block {name!r}")
+        body = "\n".join(generated[name]).rstrip() + "\n"
+        return m.group(1) + body + m.group(4)
+    return PATTERN.sub(repl, text)
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--check", action="store_true", help="exit 1 if a generated block is stale")
+    args = p.parse_args(argv)
+    generated = blocks()
+    stale = []
+    for path in TARGETS:
+        if not path.is_file():
+            continue
+        old = path.read_text(encoding="utf-8")
+        new = fill(old, generated)
+        if new != old:
+            stale.append(path)
+            if not args.check:
+                path.write_text(new, encoding="utf-8")
+    for path in stale:
+        print(("stale: " if args.check else "updated: ") + str(path.relative_to(REPO_ROOT)))
+    return 1 if (args.check and stale) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

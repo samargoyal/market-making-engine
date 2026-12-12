@@ -1,0 +1,460 @@
+# 02 — Architecture: modules, interfaces, data contract
+
+These signatures are a **contract**. Implement to them; change them only by
+updating this doc and every caller.
+
+## Canonical market-state schema
+Every data loader (synth, LOBSTER, Databento, crypto) returns a pandas DataFrame
+with exactly these columns, one row per step (level-1 / touch):
+```
+time            int/float  monotone step or timestamp
+mid             float      0.5*(best_bid+best_ask)
+best_bid        float
+best_ask        float
+bid_sz          float      resting size at best bid
+ask_sz          float      resting size at best ask
+mo_buy_vol      float      buy market-order volume executed this step (lifts ask)
+mo_sell_vol     float      sell market-order volume executed this step (hits bid)
+bid_add_vol     float      limit-add volume at best bid this step   (queue model)
+bid_cancel_vol  float      cancel volume at best bid this step       (queue model)
+ask_add_vol     float      limit-add volume at best ask this step    (queue model)
+ask_cancel_vol  float      cancel volume at best ask this step       (queue model)
+```
+A loader that cannot produce the four add/cancel columns sets them to 0.0; the
+queue-carry model then falls back to the net-size cancellation estimate.
+A visible execution that prints off the cent grid at $1 or more traded at a
+non-display price (ITCH "C"; seen: the midpoint of a one-tick spread). Nobody
+hit the touch, so the LOBSTER loader counts it as a cancel at its side's touch,
+not as a market order (docs/05).
+The column list and `validate_market_state(df)` live in `mm_engine/schema.py`.
+
+**Timing convention (what makes "no look-ahead" checkable):** in row `t`, the
+book fields (`mid, best_bid, best_ask, bid_sz, ask_sz`) are the touch at the
+START of step `t`, when we quote; the flow fields (`mo_*`, `*_add_vol`,
+`*_cancel_vol`) are what happens DURING step `t`, which our quotes then face.
+A quote at `t` may use book fields at `t` and flow fields at `< t` only. Fills
+at `t` are driven by flow at `t`. Every loader must align its rows this way.
+For event-time loaders, `time` is the timestamp of the step's last message.
+So the state in effect at clock time `T` is the book of the first row whose
+`time > T` (`schema.mid_asof(time, mid, at)`; NaN from the last step's time on).
+Sigma, markouts and the inventory clock all sample the frame this way.
+
+**Time unit:** the `time` column's (seconds for LOBSTER, the step index for
+`synth`). `quoter.sigma` is price per sqrt(time unit), and `quoter.horizon`
+and `eval.markout_horizon` are in time units.
+
+## Data flow
+```
+loader (synth|lob|databento|crypto)  ->  market-state DataFrame
+                                            |
+             +------------------------------+------------------------------+
+             v                              v                              v
+      signals.microprice_signal   adverse_selection.ToxicityEstimator   (per step)
+             |                              |
+             +---------------+--------------+
+                             v
+          avellaneda_stoikov.ASQuoter.quotes(...)  -> (bid_px, ask_px)
+                             v
+          fill_model.*.fills(state, bid_px, ask_px, qsize) -> (fill_buy, fill_sell)
+                             v
+          simulator.run(...) -> results DataFrame (per-step q, cash, fills, equity)
+                             v
+          attribution.attribute/metrics + adverse_selection.spread_decomposition
+                             v
+          validation.walk_forward(...) wraps all of the above across days
+```
+
+## Interfaces
+
+### `synth` (Stage 0 data source)
+```
+generate(n, seed, sigma, info_strength, mo_rate, s0=100.0, tick_size=0.01,
+         depth_mean=10.0, mo_size_mean=1.0) -> market-state DataFrame
+```
+- Latent efficient price: Gaussian RW, per-step sd `sigma`. Touch = that price
+  floored onto the tick grid, constant one-tick spread.
+- Informed flow: a market order in step `t` is a buy with probability
+  `0.5*(1 + info_strength*sign(next latent move))`; total rate `mo_rate`.
+- Touch sizes are i.i.d. and the add/cancel columns are 0.0, so the queue
+  model runs in proportional mode with its net-size fallback. The generator
+  has no persistent queue; at the example's `sigma = 0.001` the touch moves
+  on about 8% of steps, so queues can drain.
+- Synthetic output is always labelled as synthetic when reported.
+
+### `lob` (Stage 1: LOBSTER)
+```
+load_lobster(message_path, orderbook_path, levels=5, bin_events=1, tick_size=0.01)
+    -> market-state DataFrame
+market_state_from_lobster(messages, book_l1, bin_events=1) -> DataFrame   # no I/O
+step_boundaries(messages, book_l1, bin_events=1) -> (first_msg, last_msg)   # per step
+replace_followers(messages, book_l1) / pre_state_index(messages, book_l1)
+outside_continuous_trading(messages) -> bool array   # up to the opening cross; halts
+message_summary(messages, book_l1) -> dict   # counts by type, replaces, hidden signing
+touch_consistency(df) -> dict    # eligible_steps, violations, hidden_execution_steps,
+                                 # share_consistent
+```
+- **Events.** An ITCH replace (U) arrives as a deletion plus a submission
+  with the same timestamp and side. The itch-book export also gives both rows
+  the post-replace book, so the pair (identical level-1 rows) is ONE event.
+  A deletion and a submission that share an instant but not their book rows
+  are two messages. Every other message is an event on its own.
+- **Continuous trading only.** Steps up to and including the opening cross's
+  instant are dropped (the first cross, when no execution comes earlier and
+  it is not in a halt), and so are steps from a halt (type 7, price −1)
+  through the resume's instant (price 1). Before the open the book is the
+  pre-open book, and executions in a cross's instant are the auction's.
+- **Alignment**, with `B = bin_events`. Message 0 seeds the book. Step `t`
+  covers `B` events. Its book fields are the orderbook row before its first
+  message (the pre-state). Each message is classified against its own
+  pre-state; for a replace's submission, that is the state before the
+  replace. The step's post-state is row `t+1`'s book and is never read for
+  row `t`.
+- **Touch flows:** types 1 / 2+3 at the pre-message best price on that side.
+  A price-improving add is not an add at the touch. Types 6 and 7 carry no
+  flow.
+- **Executions:** visible executions (4) go to `mo_*` by resting side (an
+  executed ask is a buy). Hidden executions (5) are signed by the quote rule
+  against the pre-trade mid, because Nasdaq no longer sends their side (the
+  direction field is always +1). Hidden executions exactly at the mid are
+  unsigned and left out.
+- `touch_consistency` is an exact audit, `Δsize = add − cancel − executed`
+  wherever the touch price holds. The one exception is hidden executions,
+  which consume no visible depth. In event time it must report 0 violations
+  on real data, and `scripts/stylized_facts.py` fails if it does not.
+- Steps with a one-sided or crossed pre-state touch are dropped with a warning.
+
+**Order-level flow (Stage 3: true queue position).**
+```
+read_orderbook(path, levels) -> int64 array (rows, 4*levels)    # every level
+order_flow_from_lobster(messages, book, bin_events=1) -> OrderFlow   # no I/O
+load_lobster_order_flow(message_path, orderbook_path, levels=5, bin_events=1) -> OrderFlow
+OrderFlow.size_at(t, side, price) -> float | None
+EVENT_ADD, EVENT_CANCEL, EVENT_EXEC, EVENT_HIDDEN = 0, 1, 2, 3;  PRE_FILE = -1
+```
+- `OrderFlow` has the frame's steps exactly: same boundaries, same dropped
+  rows, and `time[t]` equal to the frame's `time` (the fill model checks it).
+- Per step: `first_message[t]` and the full pre-state book (`bid_px`,
+  `bid_sz`, `ask_px`, `ask_sz`, every level).
+- Per book event (types 1–4, plus hidden executions, in message order;
+  `event_start[t]:event_start[t+1]` are step `t`'s): `side`, `kind`, `size`,
+  `price`, `print_price` and `birth`.
+  - `price` is the order's DISPLAYED price, from its add: its depth comes
+    off that level. `print_price` is the message's own price, where an
+    execution printed.
+  - They differ for Nasdaq's price-to-comply orders, which display at `p`
+    but rank (non-displayed) and print a tick better. 627 AAPL and 678 MSFT
+    executions on 2019-07-30 (docs/05).
+  - `birth` is the add's message index, or `PRE_FILE` for an order resting
+    before the file. Orders are matched by id. A duplicated add id, or a
+    message about an order added later, raises.
+  - Events of a dropped step join the preceding kept step. Events outside
+    continuous trading are left out.
+  - Hidden executions (`EVENT_HIDDEN`) move no displayed queue. They are kept
+    for the optional `hidden_fills` rule, signed by the quote rule (`side` is
+    the side they would have hit; at the mid they are left out). Crosses and
+    halts are left out.
+- `segment_start[t]` is True on the first kept step after a stretch outside
+  continuous trading (a halt): the fill model resets its resting orders
+  there.
+- `n_prefile_exec_off_book` counts executions of pre-file orders printing off
+  every visible level of their side (no add to recover their resting price).
+- `size_at`: 0 for a price better than the best or an empty price inside the
+  view (or when the side has fewer levels than the view); None beyond the last
+  level of a full view (unknown).
+
+### `stylized_facts` (any loader's frame)
+```
+stylized_facts(df, tick_size, max_lag=1000, fit_lag_min=5, fit_lag_max=200) -> dict
+  # sections: spread, depth, sign_memory, touch_flow, volatility
+spread_summary / depth_summary / market_order_signs / autocorrelation /
+fit_power_law / sign_memory / touch_flow_summary / volatility_summary
+```
+- Order signs: the sign of net MO volume per row, with consecutive executions
+  that share a timestamp and sign merged into one order.
+- Long-memory verdict: the log-binned power-law fit needs `0 < gamma < 1` and
+  `R² >= 0.8`, and the ACF at lag 100 must be above `2/sqrt(N)`. The verdict
+  is conservative: the finite-sample bias pushes gamma up, so it can miss
+  real long memory but never invents it.
+
+### `avellaneda_stoikov.ASQuoter`
+```
+ASQuoter(gamma, kappa, sigma, horizon=1.0, mode="infinite",
+         signal_coef=0.0, min_half_spread=0.0)
+  .reservation_price(mid, q, t_frac, signal=0.0) -> float
+  .optimal_half_spread(t_frac, toxicity=0.0)     -> float
+  .quotes(mid, q, t_frac, signal=0.0, toxicity=0.0) -> (bid_px, ask_px)
+```
+- reservation price: `mid - q*gamma*sigma^2*tau + signal_coef*signal`
+- half-spread: `0.5*(gamma*sigma^2*tau + (2/gamma)*ln(1+gamma/kappa))`,
+  floored at `min_half_spread`, scaled by `(1+toxicity)`
+- `mode="infinite"` holds `tau=horizon`; `"finite"` uses `tau=horizon*(1-t_frac)`
+  (then `horizon` = the session length, in time units)
+- `sigma` is per sqrt(time unit) and `horizon` is in time units, so
+  `sigma^2*tau` is the mid's variance over the holding horizon.
+
+### `calibration` (Stage 2)
+```
+sample_mid(df, interval) -> array                  # mid on a clock grid
+sigma_at_horizon(df, horizon) -> float             # per sqrt(time unit)
+volatility_signature(df, intervals) -> list[dict]  # interval, n_intervals, sigma, implied_span_vol
+touch_half_spread(df) -> float                     # median (ask-bid)/2
+touch_hit_probability(df) -> float                 # per-step P(MO hits a side), both sides averaged
+calibrate_gamma(target_skew, inventory, sigma, tau) -> float
+calibrate_kappa(target_half_spread, gamma, sigma, tau) -> float
+calibrate_intensity_A(hit_probability, kappa, touch_distance, dt=1.0) -> float
+calibrate(df, tau, max_inventory, skew_spreads_at_half_cap, dt=1.0) -> dict
+apply_calibration(cfg, params) -> cfg               # copy; quoter + intensity fill
+```
+- `sigma_at_horizon`: `sqrt(mean(dmid^2)/horizon)` over non-overlapping
+  clock intervals of `horizon`. It needs at least 10 intervals.
+- `gamma`: `|q| = max_inventory/2` moves the reservation price by
+  `skew_spreads_at_half_cap` × 2 × the target half-spread.
+- `kappa`: solves `target = 0.5*gamma*sigma^2*tau + ln(1+gamma/kappa)/gamma`.
+  It refuses if the target is not above the inventory term.
+- `A`: `IntensityFill(A, kappa).fill_probability(target) == touch_hit_probability`.
+- All in-sample; Stage 6 fits on train days.
+- **What calibration reduces the quotes to.** Under calibration, the quotes are the mid ± the day's median touch half-spread `h`, with a linear inventory skew: `bid, ask = mid - k*q ∓ h`, `k = 4*S*h / cap` (`S = skew_spreads_at_half_cap`), then rounded passively onto the tick grid, kept post-only and capped. kappa is backed out so the AS half-spread is exactly `h`, and gamma so that `q = cap/2` moves the reservation price `S` spreads, so sigma and tau cancel out of the posted quotes. The Avellaneda–Stoikov machinery only sets those two numbers. It adds no information about where to quote beyond the median spread and the cap.
+
+### `fill_model` (stateful objects; same signature)
+```
+IntensityFill(A, kappa, dt=1.0, rng=None)   # naive baseline (rng None => seed 0)
+QueueCarryFill(order_flow=None, flows_observed=True,
+               post_only_share=1.0, hidden_fills=False)   # Stage 3; 03-spec-fill-model.md
+  .fills(state: dict, bid_px, ask_px, quote_size, frozen=False)
+      -> (fill_buy_qty, fill_sell_qty)
+  .mode                 # "orders" (order_flow given) | "proportional"
+  .bid, .ask            # QueueSide(price, ahead, behind, remaining, placed_seq)
+  .priority_anomalies   # order mode: executions behind us while volume was ahead
+```
+These are the engine's only two fill models. `IntensityFill` is flow-blind:
+`P(fill) = 1 - exp(-A*exp(-kappa*d)*dt)` with `d` the distance from mid, so it
+cannot see adverse selection. That makes it the naive baseline for the Stage 3
+regression.
+`QueueCarryFill` is deterministic (no RNG) and stateful: one instance per
+run, called once per step in order. Order mode needs `lob.OrderFlow` for the
+same data and binning, and raises on a frame it was not built for.
+`flows_observed=False` (all add/cancel columns zero) turns on proportional
+mode's net-size fallback.
+`state` carries the canonical columns for the current step (as a dict).
+`frozen=True` says the simulator made no quote decision for this step: an
+order resting at the same price keeps its place, but nothing new is placed.
+`post_only_share` and `hidden_fills` are realism options for order mode
+(docs/03), off by default. Which way each one moves the result is measured, not
+assumed (docs/03, "The defaults, and the realism options").
+A side priced `None`/NaN is pulled and must return 0. Fills execute at our own
+quoted price, and each side's fill is in `[0, quote_size]` (the simulator
+enforces this; the inventory cap depends on it).
+
+### `signals`
+```
+microprice(best_bid, best_ask, bid_sz, ask_sz) -> float
+imbalance(bid_sz, ask_sz) -> float            # in [-1,1]
+microprice_signal(state: dict) -> float        # fair-value minus mid, price units
+```
+New signals follow the same `signal(state) -> float` contract.
+
+### `adverse_selection`
+```
+order_flow_imbalance(mo_buy, mo_sell) -> float                  # Stage 4
+ToxicityEstimator(window=50).update(mo_buy, mo_sell) -> float   # Stage 4; rolling, in [0,1]
+spread_decomposition(results_df, horizon) -> dict               # Stage 2: OUR fills
+market_spread_decomposition(df, horizon) -> dict                # Stage 2: the MARKET's trades
+  # effective_half_spread, realized_half_spread, adverse_selection,
+  # adverse_selection_se, n_fills, volume, horizon
+block_bootstrap_se(times, values, weights, block, reps=2000, seed=0) -> float
+markout_curve(df, results_df | None, horizons) -> list[dict]     # Stage 2
+  # one row per horizon: {horizon, market, ours (if results_df given)}
+realized_zero_crossing(horizons, realized) -> float | None       # Stage 2
+describe_realized_curve(horizons, realized, unit="") -> str      # Stage 2
+```
+- `realized_zero_crossing`: the first horizon where the realized half-spread
+  reaches zero, interpolated linearly. It is the first horizon if the curve
+  starts at or below zero, and None if it never gets there. NaN points are
+  skipped.
+- `describe_realized_curve` puts that in words for the reports. It says
+  whether the curve is already ≤ 0 at its first horizon, and whether it is
+  positive again at its last (impact that reverts).
+- Provider's side: a buy at `p` has effective `mid - p` and realized
+  `mid(t+horizon) - p`; sells mirror. Volume-weighted.
+- `horizon` is in time units. Fills whose markout falls past the data are
+  dropped.
+- `adverse_selection_se` is a block-bootstrap standard error: clock blocks of
+  `max(300, horizon)` time units (5 min on LOBSTER), whole blocks resampled,
+  the volume-weighted mean recomputed; 2000 replicates, seed 0. Fills inside
+  one block share markouts (one sweep fills several orders), so an i.i.d.
+  standard error is too small.
+- The market split books each market order at the step's touch. Hidden
+  executions inside the spread are therefore overstated.
+
+### `simulator`
+```
+run(df, quoter, fill_model, cfg: dict) -> results_df
+  # results columns: time, mid, q, cash, bid, ask, fill_buy, fill_sell,
+  #                  signal, toxicity, equity
+  # cfg flags: quote_size, max_inventory, use_signal, use_toxicity,
+  #            toxicity_window, terminal_impact_bps; optional tick_size,
+  #            freeze_within_timestamp, latency, requote_interval
+apply_inventory_cap(bid_px, ask_px, q, quote_size, max_inventory) -> (bid_px, ask_px)
+quote_on_grid(bid_px, ask_px, best_bid, best_ask, tick) -> (bid_px, ask_px)   # Stage 2
+quote_clock_fraction(time) -> array                                           # Stage 2
+track_open_orders(open_qty, previous, posted, quote_size) -> open_qty         # Stage 3
+frozen_quotes(bid_px, ask_px, open_qty) -> (bid_px, ask_px)                   # Stage 3
+```
+- `cfg` is the `sim` section; `quote_size`, `max_inventory` (null = no cap),
+  `use_signal` and `use_toxicity` are required. Until Stage 4 and 5 are built,
+  a `True` flag raises `NotImplementedError`.
+- Optional `cfg["tick_size"]` (scripts set it from the data when
+  `sim.round_to_tick`, via `config.sim_config`):
+  - quotes round passively (bid down, ask up);
+  - quotes stay post-only (bid ≤ best ask − tick, ask ≥ best bid + tick);
+  - this runs before the inventory cap.
+- `t_frac` for the quoter is the clock fraction at quote time. The clock reads
+  the last event already seen, `time[t-1]`. The session runs from `time[0]`
+  to `time[-1]`.
+- Optional `cfg["freeze_within_timestamp"]` (Stage 3; default False). Events
+  sharing a timestamp are one matching event, such as a market order sweeping
+  several resting orders, and a maker cannot act inside it:
+  - while `time[t] == time[t-1]`, step `t` keeps step `t-1`'s posted quotes;
+    the quoter is not called;
+  - a side whose order filled in full during the event stays down until the
+    clock advances (a new order cannot arrive mid-event). `track_open_orders`
+    follows the queue model's rule: an unchanged price keeps the resting
+    order, a new price or a spent order is a new one;
+  - the inventory cap still applies, so a side can be pulled but never
+    re-posted.
+- A quoter may define `quotes_for_book(book, q, seen)` instead of `quotes`
+  (the robustness baselines: join-the-touch, the random-side placebo, a
+  time-window wrapper). It gets the pre-state book only
+  (`QUOTER_BOOK_FIELDS`: mid, best bid/ask and their sizes) and `seen`, the
+  time of the last event already seen (`time[t-1]`, -inf at the first step).
+  The step's flows and its own `time` are the future at decision time and
+  are never handed to a quoter (tested).
+- Optional `cfg["latency"]` and `cfg["requote_interval"]` (seconds; default
+  0, instant; both need the freeze). A decision made on
+  the state seen at `time[t-1]` takes effect on the first step with
+  `time > seen + latency`, and at most one decision is made per
+  `requote_interval`. Until a decision lands, the posted quotes stay as
+  frozen quotes, and the fill model is told `frozen=True`.
+- Inventory cap: a side is pulled (NaN) whenever its full fill would push `|q|`
+  past `max_inventory`, so the cap holds by construction.
+- Rows hold end-of-step `q`/`cash`; `equity = cash + q*mid`; `bid`/`ask` are
+  NaN where that side was pulled.
+
+### `attribution`
+```
+attribute(results_df, terminal_impact_bps=0.0, maker_rebate_per_share=0.0,
+          taker_fee_per_share=0.0) -> dict
+  # total_pnl_gross, total_pnl_net, terminal_liq_cost, fees,
+  # spread_capture, inventory_holding_pnl, residual (~0)
+reconciles(attr, atol=RECONCILIATION_ATOL) -> bool      # |residual| <= 1e-6
+metrics(results_df) -> dict
+  # max_drawdown, filled_volume, traded_notional, inventory_{mean,std,min,max},
+  # n_buy_fills, n_sell_fills, fill_rate
+inventory_on_clock(results_df, interval) -> array        # Stage 2; end-of-step q
+inventory_dynamics(results_df, interval, max_inventory, quote_size) -> dict   # Stage 2
+  # interval, clock_mean, clock_std, ar1_phi, half_life, share_steps_at_cap
+holding_times(results_df) -> dict                                 # Stage 2
+  # mean_holding_time, median_holding_time, round_trip_quantity,
+  # open_quantity_at_end
+```
+- `holding_times` matches fills into FIFO lots.
+  - A lot's holding time is its close time minus its open time.
+  - Within a step the buy is booked before the sell, so a same-step round
+    trip holds for 0.
+  - The mean is quantity-weighted. On a path that ends flat it equals the
+    time integral of `|q|` divided by the quantity round-tripped.
+  - Lots still open at the end are reported, not timed.
+- `inventory_dynamics`:
+  - `ar1_phi` is fitted through zero, so it measures reversion toward FLAT.
+    Inventory stuck at a level, however wiggly, gives `phi ≈ 1`.
+  - `half_life = interval*ln2/-ln(phi)`. It is 0 if `phi ≤ 0` and inf if
+    `phi ≥ 1`.
+  - `share_steps_at_cap`: the share of steps on which the cap binds, i.e. a
+    full fill on one side would breach it, so that side is pulled
+    (`q + quote_size > cap` or `q - quote_size < -cap`, with `q` the
+    inventory going into the step).
+- The identity: `total_pnl_gross == spread_capture + inventory_holding_pnl`.
+  - `spread_capture = Σ fill_buy*(mid-bid) + fill_sell*(ask-mid)`
+  - `inventory_holding_pnl = Σ q[t-1]*(mid[t]-mid[t-1])`
+  - `total_pnl_gross` = final `cash + q*mid`, from the simulator's own books.
+  The two sides use different columns, so the residual tests the accounting.
+- Adverse selection is not a separate additive term. It lives inside
+  `inventory_holding_pnl` and is measured separately by Harris's
+  effective/realized split (`spread_decomposition`, Stage 4).
+- `terminal_liq_cost = |q_T| * mid_T * terminal_impact_bps * 1e-4`.
+- `fees` are ASSUMED exchange fees, off (0) by default: the maker rebate on
+  every share we fill, minus the taker fee on the terminal unwind of `|q_T|`.
+  `total_pnl_net = total_pnl_gross - terminal_liq_cost + fees`. The identity
+  is checked on the gross, before fees.
+- `fill_rate` = filled sides / quoted sides. No Sharpe ratio is reported: one
+  day of event steps cannot support one, and an annualized figure would
+  mislead. A daily Sharpe needs many days.
+
+### `validation`  (see 04-spec-walkforward.md)
+```
+calibrate_sigma(df) -> float           # built in Stage 1: per-step RMS
+sigma_mismatch_warning(quoter_sigma, data_sigma, label="per-step mid vol") -> str | None
+stage2_acceptance(attr, risk, inventory, holding, ours, market, market_curve, tau,
+                  acceptance, max_inventory) -> list[dict]
+stage3_acceptance(queue, baseline, queue_curve, acceptance) -> list[dict]
+walk_forward(days, param_grid, fit_window, objective) -> table   # Stage 6
+```
+- `calibrate_sigma` returns the RMS of one-step mid changes: per-step,
+  so it depends on the loader's binning, and on a thin book it is mostly
+  flicker. The quoter uses `calibration.sigma_at_horizon` instead.
+- Both scripts warn when `quoter.sigma` is off the data's sigma at the
+  quoter's horizon by more than 2×, unless calibration sets it. The warning
+  names the value to use.
+- `stage2_acceptance`: one `{check, status, detail}` per check, status
+  PASS, FAIL or INFO (docs/07, Stage 2). INFO is reported, not gated.
+  `holding` comes from `attribution.holding_times`, and `market_curve` from
+  `adverse_selection.markout_curve`. Since Stage 3 it does not gate our
+  realized half-spread.
+- `stage3_acceptance`: the queue run against the IntensityFill run on the same
+  data and quoter. Each is a dict with `fill_rate`, `ours` (Harris split at
+  the markout horizon) and `holding`; the queue's may add
+  `priority_anomalies`.
+  - Gated: the queue's fill rate is lower, and its adverse selection beats the
+    baseline's by more than `acceptance["stage3_min_z"]` combined standard
+    errors.
+  - INFO only: our adverse selection against its own s.e. (docs/03 item 7),
+    effective vs realized, the realized curve, holding times and priority
+    anomalies. No profitability gate.
+
+## Config (`config.yaml`)
+See `config.yaml.example`. Sections:
+- `data`: source + per-source params. `data.lobster` adds `tick_size`; relative
+  data paths resolve against the repo root.
+- `quoter`: gamma, kappa, sigma, horizon (time units), mode, signal_coef,
+  min_half_spread.
+- `calibration`: `enabled` and `skew_spreads_at_half_cap`. When enabled, the
+  backtest overwrites quoter sigma, gamma and kappa and the intensity A and
+  kappa.
+- `fill`: fill_model ∈ {intensity, queue}, `queue_mode` ∈ {auto, orders,
+  proportional} (auto: order ids when the source has them), seed, intensity
+  params, and the order-mode realism options `post_only_share` (1.0) and
+  `hidden_fills` (false).
+- `sim`: quote_size, max_inventory, round_to_tick, freeze_within_timestamp,
+  latency (0), requote_interval (0), flags, toxicity_window,
+  terminal_impact_bps.
+- `fees` (optional): `maker_rebate_per_share`, `taker_fee_per_share`; ASSUMED
+  values, 0 = off (`config.attribution_kwargs`).
+- `eval`: markout_horizon (time units), markout_curve, and `acceptance` (the
+  Stage 2 thresholds, `max_holding_tau_ratio` for the holding-time line, and
+  `stage3_min_z`).
+- `stylized_facts`: max_lag, fit window, signature_intervals, plot_path.
+
+`config.time_unit(data_cfg)` names the unit, and `config.sim_config(cfg)`
+builds the simulator's cfg with the tick size.
+Mind the calibration cheatsheet in `CLAUDE.md` when setting gamma/kappa/sigma.
+
+`config.yaml` is git-ignored. The committed `config.yaml.example` must always
+run at the current stage, and `scripts/run_backtest.py` falls back to it.
+`mm_engine/config.py` holds `load_config`, `resolve_config_path`,
+`load_market_data`, `data_tick_size`, `describe_data`, `time_unit`, `sim_config`,
+`attribution_kwargs`, `make_quoter`,
+`load_order_flow`, `queue_mode`, `flows_observed` and
+`make_fill_model(fill_cfg, order_flow=None, observed=True)`, so scripts and
+tests build objects the same way. With the queue model,
+`scripts/run_backtest.py` also runs the IntensityFill baseline on the same data
+and quoter and prints the Stage 3 verdicts.

@@ -1,0 +1,323 @@
+"""Phase 3: the key conclusion across every stock-day of a block of days.
+
+Reads each day's saved results (nothing is re-run): the bootstrap test
+(``<robustness.out_dir>/bootstrap/results.json``, one evaluation per stock,
+with its own block-bootstrap intervals), the baselines and time-of-day tests
+when present, and the universe run's per-stock records (export checks,
+exclusions). Writes ``outputs/robustness/universe/summary.md`` and
+``results.json``.
+
+Blocks are kept apart (2019-20 main venue; December 2025 later). Within a
+block, each group (large-tick, small-tick, stress) gets:
+- how many stock-days the key conclusion holds on (realized <= 0 and the
+  adverse-selection interval above 0, from that day's own bootstrap);
+- the mean of each normalized metric across stock-days, with a 95% interval
+  from a cluster bootstrap over STOCKS (a stock's days are resampled together,
+  since one stock's days are not independent), 2000 replicates, seed 0:
+  realized half-spread in bps of the price, adverse selection as a fraction of
+  the effective half-spread, net PnL in bps of traded notional.
+
+    .venv/Scripts/python scripts/robustness/universe_report.py \\
+        --block "2019-20 main venue=configs/top50/2019-07-30.yaml,configs/top50/2019-08-30.yaml"
+With no --block: every configs/top50/*.yaml whose bootstrap results exist,
+as the 2019-20 main-venue block (dates up to 2020).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import common as C  # noqa: E402
+from mm_engine.config import load_config  # noqa: E402
+
+NAME = "universe"
+REPS, SEED, LEVEL = 2000, 0, 0.95
+METRICS = (  # key, label, scale
+    ("realized_bps", "realized half-spread (bps of price)", 1.0),
+    ("adverse_over_half_spread", "adverse selection / effective half-spread", 1.0),
+    ("pnl_bps_of_notional", "net PnL (bps of traded notional)", 1.0),
+)
+
+
+def _read(path: Path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
+    """(day info, stock-day rows, excluded stock-days) of one universe day."""
+    cfg = load_config(cfg_path)
+    uni, rb = cfg["universe"], cfg["robustness"]
+    date = str(uni["date"])
+    boot = _read(C.REPO_ROOT / rb["out_dir"] / "bootstrap" / "results.json")
+    base = _read(C.REPO_ROOT / rb["out_dir"] / "baselines" / "results.json") or {"stocks": []}
+    tod = _read(C.REPO_ROOT / rb["out_dir"] / "time_of_day" / "results.json") or {"stocks": []}
+    info = {"date": date, "config": str(cfg_path.relative_to(C.REPO_ROOT)).replace("\\", "/"),
+            "has_results": boot is not None}
+    if boot is None:
+        return info, [], []
+    # universe.ticker_map: {day ticker: fixed-list name} for renames (e.g. META: FB),
+    # so a stock keeps one identity across days (the cluster bootstrap groups by it)
+    listed = {str(k): str(v) for k, v in (uni.get("ticker_map") or {}).items()}
+    base_by = {s["symbol"]: s for s in base["stocks"]}
+    tod_by = {s["symbol"]: s for s in tod["stocks"]}
+    rows = []
+    for s in boot["stocks"]:
+        e = s["eval"]
+        rec = _read(C.REPO_ROOT / uni["out_dir"] / f"{s['symbol']}.json") or {}
+        checks = rec.get("export_checks", {})
+        b = base_by.get(s["symbol"], {})
+        rows.append({
+            "date": date, "symbol": listed.get(s["symbol"], s["symbol"]), "ticker": s["symbol"],
+            "stress": s["stress"], "tick_type": s["tick_type"],
+            "open_mid": s["open_mid"], "n_fills": e["n_fills"],
+            "realized": e["realized"], "realized_ci": e["realized_ci"],
+            "realized_bps": 1e4 * e["realized"] / s["open_mid"]
+            if e["realized"] is not None and math.isfinite(e["realized"]) else math.nan,
+            "adverse": e["adverse"], "adverse_ci": e["adverse_ci"], "adverse_z": e["adverse_z"],
+            "adverse_over_half_spread": e["adverse_over_half_spread"],
+            "pnl_net": e["pnl_net"], "pnl_ci": e["pnl_ci"],
+            "pnl_bps_of_notional": e["pnl_bps_of_notional"],
+            "conclusion_holds": e["conclusion_holds"],
+            "join_touch_holds": (b.get("join_touch") or {}).get("conclusion_holds"),
+            "intensity": {k: (b.get("intensity") or {}).get(k) for k in
+                          ("conclusion_holds", "pnl_net", "pnl_bps_of_notional", "realized",
+                           "adverse_over_half_spread", "n_fills")} if b.get("intensity") else None,
+            "placebo_holds": [p.get("conclusion_holds") for p in b.get("placebo", [])],
+            "time_of_day_holds": _tod_holds(tod_by.get(s["symbol"])),
+            "midpoint_prints": checks.get("executions_at_midpoint", 0),
+            "hidden_sub_penny_prints": checks.get("hidden_sub_penny", 0),
+        })
+    excluded = [{"date": date, "symbol": sym,
+                 "reason": exclusion_reason(why, _read(C.REPO_ROOT / uni["out_dir"] / f"{sym}.json"))}
+                for sym, why in boot.get("excluded", [])]
+    excluded += [{"date": date, "symbol": sym, "reason": f"not run: {why}"}
+                 for sym, why in (uni.get("retired") or {}).items()]
+    return info, rows, excluded
+
+
+def exclusion_reason(why: str, rec: dict | None) -> str:
+    """The universe run's reason, with its evidence: the failed checks, and
+    sub-dollar prices (a $0.0001 tick, off the penny grid the engine quotes on)."""
+    if not rec:
+        return why
+    parts = [why]
+    parts += [d for d in rec.get("skip_details") or []]
+    checks = rec.get("export_checks") or {}
+    if checks.get("displayed_below_one_dollar"):
+        parts.append(f"{checks['displayed_below_one_dollar']:,} displayed messages below $1 "
+                     "(sub-penny tick)")
+    if checks.get("halt_messages"):
+        parts.append(f"{checks['halt_messages']} halt messages")
+    return "; ".join(parts)
+
+
+def _tod_holds(s: dict | None):
+    """Per window: does the conclusion hold (None if the test did not run)."""
+    if not s:
+        return None
+    out = {str(w.get("window")): w.get("conclusion_holds") for w in s.get("windows") or []}
+    if s.get("trimmed"):
+        out["trimmed"] = s["trimmed"].get("conclusion_holds")
+    return out or None
+
+
+def cluster_bootstrap(rows: list[dict], key: str, reps: int = REPS, seed: int = SEED,
+                      level: float = LEVEL) -> dict:
+    """Mean of ``key`` over stock-days, with a percentile interval from
+    resampling stocks (each with all its days) with replacement."""
+    vals = [(r["symbol"], r[key]) for r in rows if r[key] is not None and math.isfinite(r[key])]
+    if not vals:
+        return {"mean": math.nan, "ci": [math.nan, math.nan], "n": 0, "n_stocks": 0}
+    stocks = sorted({s for s, _ in vals})
+    sums = np.array([sum(v for s, v in vals if s == k) for k in stocks])
+    counts = np.array([sum(1 for s, _ in vals if s == k) for k in stocks], dtype=float)
+    mean = float(sums.sum() / counts.sum())
+    if len(stocks) < 2:
+        return {"mean": mean, "ci": [math.nan, math.nan], "n": len(vals), "n_stocks": len(stocks)}
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(stocks), size=(reps, len(stocks)))
+    boot = sums[idx].sum(axis=1) / counts[idx].sum(axis=1)
+    lo, hi = np.quantile(boot, [(1 - level) / 2, (1 + level) / 2])
+    return {"mean": mean, "ci": [float(lo), float(hi)], "n": len(vals), "n_stocks": len(stocks)}
+
+
+def verdict(r: dict, low_fills: float) -> str:
+    """One stock-day's verdict. A miss is CONTRADICTED only when the data
+    significantly disagree with the conclusion (realized interval above 0, or
+    adverse-selection interval below 0); otherwise it is INCONCLUSIVE. "Low
+    fill count" marks a stock-day with fewer fills than ``low_fills`` (the
+    block's median)."""
+    if r["conclusion_holds"]:
+        return "holds"
+    if r["conclusion_holds"] is None:
+        return "n/a (no fills)"
+    rci, aci = r.get("realized_ci") or [None, None], r.get("adverse_ci") or [None, None]
+    if (rci[0] is not None and rci[0] > 0) or (aci[1] is not None and aci[1] < 0):
+        return "contradicted (" + C.miss_reason(r) + ")"
+    low = r.get("n_fills", 0) < low_fills
+    return "inconclusive (" + ("low fill count, " if low else "") + "CI includes 0)"
+
+
+def group_stats(rows: list[dict]) -> dict:
+    holds = [r["conclusion_holds"] for r in rows if r["conclusion_holds"] is not None]
+    jt = [r["join_touch_holds"] for r in rows if r["join_touch_holds"] is not None]
+    pl = [h for r in rows for h in r["placebo_holds"] if h is not None]
+    td = [h for r in rows for h in (r["time_of_day_holds"] or {}).values() if h is not None]
+    out = {"stock_days": len(rows), "stocks": len({r["symbol"] for r in rows}),
+           "holds": int(sum(holds)), "evaluated": len(holds),
+           "inconclusive": int(sum(1 for r in rows if r["conclusion_holds"] is False
+                                   and verdict(r, 0).startswith("inconclusive"))),
+           "contradicted": int(sum(1 for r in rows if r["conclusion_holds"] is False
+                                   and verdict(r, 0).startswith("contradicted"))),
+           "join_touch_holds": [int(sum(jt)), len(jt)], "placebo_holds": [int(sum(pl)), len(pl)],
+           "time_of_day_holds": [int(sum(td)), len(td)],
+           "adverse_positive": int(sum(1 for r in rows if r["adverse"] is not None and r["adverse"] > 0)),
+           "realized_positive_significant": int(sum(1 for r in rows if r["realized_ci"]
+                                                   and r["realized_ci"][0] is not None
+                                                   and r["realized_ci"][0] > 0)),
+           "pnl_positive_significant": int(sum(1 for r in rows if r["pnl_ci"]
+                                              and r["pnl_ci"][0] is not None and r["pnl_ci"][0] > 0))}
+    for key, _, _ in METRICS:
+        out[key] = cluster_bootstrap(rows, key)
+    return out
+
+
+def groups(rows: list[dict]) -> list[tuple[str, list[dict]]]:
+    return [(g, rs) for g, rs in (
+        ("large-tick", [r for r in rows if not r["stress"] and r["tick_type"] == "large-tick"]),
+        ("small-tick", [r for r in rows if not r["stress"] and r["tick_type"] != "large-tick"]),
+        ("all but the stress case", [r for r in rows if not r["stress"]]),
+        ("stress case (BYND)", [r for r in rows if r["stress"]]),
+    ) if rs]
+
+
+def _mean_ci(s: dict, spec: str) -> str:
+    return (f"{C.num(s['mean'], spec)} [{C.num(s['ci'][0], spec)}, {C.num(s['ci'][1], spec)}]"
+            if s["n"] else "n/a")
+
+
+def report(blocks: dict[str, list[tuple[dict, list[dict], list[dict]]]]) -> tuple[list[str], dict]:
+    lines = ["# Phase 3: the key conclusion across the universe", "",
+             "Generated by `scripts/robustness/universe_report.py` from each day's saved results; "
+             "nothing typed in by hand.", "",
+             "**Key conclusion tested, per stock-day:** with true queue position, our realized "
+             "half-spread is ≤ 0 and our adverse selection is significantly > 0 (the lower end of "
+             "its 95% block-bootstrap interval, from that day's own run, is above 0).", "",
+             f"**Across stock-days:** means of normalized metrics, with 95% intervals from a "
+             f"cluster bootstrap over stocks (a stock's days resampled together), {REPS} "
+             f"replicates, seed {SEED}. Blocks are reported separately.", ""]
+    data = {}
+    for name, days in blocks.items():
+        rows = [r for _, rs, _ in days for r in rs]
+        excluded = [x for _, _, xs in days for x in xs]
+        ran = [d for d, _, _ in days if d["has_results"]]
+        lines += [f"## Block: {name}", "",
+                  f"Days with results: {', '.join(d['date'] for d in ran) or 'none'} "
+                  f"({len(ran)} of {len(days)} configured). Stock-days run: {len(rows)}; "
+                  f"excluded: {len(excluded)} (listed below).", ""]
+        stats = {}
+        lines += ["| group | stock-days (stocks) | conclusion holds | inconclusive | contradicted | "
+                  "adverse > 0 (point) | "
+                  "realized > 0, significant | " + " | ".join(lbl for _, lbl, _ in METRICS)
+                  + " | net PnL > 0, significant | join-the-touch holds | placebo holds | "
+                  "time-of-day windows hold |",
+                  "|---|---|---|---|---|---|---|" + "---|" * len(METRICS) + "---|---|---|---|"]
+        for g, rs in groups(rows):
+            s = group_stats(rs)
+            stats[g] = s
+            lines.append(
+                f"| {g} | {s['stock_days']} ({s['stocks']}) | {s['holds']} / {s['evaluated']} | "
+                f"{s['inconclusive']} | {s['contradicted']} | "
+                f"{s['adverse_positive']} / {s['stock_days']} | {s['realized_positive_significant']} | "
+                + " | ".join(_mean_ci(s[k], "+.2f") for k, _, _ in METRICS)
+                + f" | {s['pnl_positive_significant']} | {s['join_touch_holds'][0]} / "
+                f"{s['join_touch_holds'][1]} | {s['placebo_holds'][0]} / {s['placebo_holds'][1]} | "
+                f"{s['time_of_day_holds'][0]} / {s['time_of_day_holds'][1]} |")
+        lines += ["", "### Per day", "",
+                  "| date | stock-days | holds | large-tick / small-tick | mean adverse / half-spread | "
+                  "mean net PnL (bps) | stocks with visible midpoint (½-tick) executions | hidden sub-penny prints |",
+                  "|---|---|---|---|---|---|---|---|"]
+        for d, rs, _ in days:
+            if not rs:
+                lines.append(f"| {d['date']} | no results yet | | | | | | |")
+                continue
+            ev = [r for r in rs if r["conclusion_holds"] is not None]
+            lt = sum(1 for r in rs if r["tick_type"] == "large-tick")
+            aoh = [r["adverse_over_half_spread"] for r in rs if r["adverse_over_half_spread"] is not None
+                   and math.isfinite(r["adverse_over_half_spread"])]
+            pnl = [r["pnl_bps_of_notional"] for r in rs if r["pnl_bps_of_notional"] is not None
+                   and math.isfinite(r["pnl_bps_of_notional"])]
+            half = sum(1 for r in rs if r["midpoint_prints"])
+            hidden = sum(int(r["hidden_sub_penny_prints"] or 0) for r in rs)
+            lines.append(f"| {d['date']} | {len(rs)} | {sum(r['conclusion_holds'] for r in ev)} / {len(ev)} | "
+                         f"{lt} / {len(rs) - lt} | {C.num(np.mean(aoh) if aoh else math.nan, '.2f')} | "
+                         f"{C.num(np.mean(pnl) if pnl else math.nan, '+.2f')} | {half} | {hidden:,} |")
+        misses = [r for r in rows if r["conclusion_holds"] is False]
+        low = float(np.median([r["n_fills"] for r in rows])) if rows else 0.0
+        lines += ["", "### Stock-days where the conclusion is not confirmed", "",
+                  "A stock-day is **contradicted** only if its own intervals significantly disagree "
+                  "with the conclusion (realized half-spread interval above 0, or adverse-selection "
+                  "interval below 0). Otherwise it is **inconclusive**: an interval includes 0. "
+                  f"'Low fill count' means fewer fills than the block's median stock-day ({low:,.0f}).",
+                  "",
+                  "| date | stock | tick | fills | realized ¢ [95% CI] | adverse ¢ [95% CI] | verdict |",
+                  "|---|---|---|---|---|---|---|"]
+        lines += [f"| {r['date']} | {r['symbol']} | {r['tick_type']} | {r['n_fills']:,} | "
+                  f"{C.cents(r['realized'])} {C.cents_ci(r['realized_ci'])} | "
+                  f"{C.cents(r['adverse'])} {C.cents_ci(r['adverse_ci'])} | {verdict(r, low)} |"
+                  for r in misses] or ["| none | | | | | | |"]
+        lines += ["", "### Excluded stock-days", "", "| date | stock | reason |", "|---|---|---|"]
+        lines += [f"| {x['date']} | {x['symbol']} | {x['reason']} |" for x in excluded] or ["| none | | |"]
+        lines.append("")
+        data[name] = {"days": [d for d, _, _ in days], "groups": stats, "rows": rows,
+                      "excluded": excluded}
+    return lines, data
+
+
+BLOCK_MAIN = "2019-20 main venue"
+BLOCK_SELECTION = "Selection check: the day's own top 50"
+BLOCK_RECENT = "Recent-era spot check (December 2025)"
+
+
+def default_blocks() -> dict[str, list[Path]]:
+    """The 2019-20 block (fixed list), the selection check (a day run with its
+    own top 50) and the recent-era spot check, each kept apart. A block with
+    no config is left out."""
+    cfgs = sorted((C.REPO_ROOT / "configs" / "top50").glob("*.yaml"))
+    own = sorted((C.REPO_ROOT / "configs" / "top50_own").glob("*.yaml"))
+    blocks = {BLOCK_MAIN: [p for p in cfgs if p.stem <= "2020-12-31"],
+              BLOCK_SELECTION: own,
+              BLOCK_RECENT: [p for p in cfgs if p.stem >= "2025-01-01"]}
+    return {k: v for k, v in blocks.items() if v}
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--block", action="append", default=[],
+                   help='"NAME=cfg.yaml,cfg.yaml" (repeatable); default: configs/top50 2019-20')
+    p.add_argument("--out", default=str(C.REPO_ROOT / "outputs" / "robustness" / "universe"))
+    args = p.parse_args(argv)
+    blocks = default_blocks()
+    if args.block:
+        blocks = {}
+        for spec in args.block:
+            name, _, paths = spec.partition("=")
+            blocks[name.strip()] = [C.REPO_ROOT / x.strip() for x in paths.split(",") if x.strip()]
+    days = {name: [day_rows(Path(c)) for c in cfgs] for name, cfgs in blocks.items()}
+    lines, data = report(days)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    C.write_json(out / "results.json", data)
+    print(f"wrote {out / 'summary.md'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

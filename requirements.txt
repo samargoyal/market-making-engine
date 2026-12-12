@@ -1,0 +1,12 @@
+numpy>=1.24
+pandas>=2.0
+pyyaml>=6.0
+matplotlib>=3.7
+scipy>=1.10
+pytest>=7.4
+pyarrow>=15  # Parquet archive of converted stock-days (Phase 3)
+# Real data (Tier 1):
+# databento>=0.34
+# Stretch (RL maker):
+# gymnasium>=0.29
+# stable-baselines3>=2.0

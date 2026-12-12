@@ -1,0 +1,295 @@
+# Robustness report: an Avellaneda–Stoikov market maker on real Nasdaq order-book data
+
+> **Draft for review.** The prose is written by hand. Every number sits in a
+> generated block (`<!-- AUTO:... -->`), which `scripts/make_report.py` rebuilds
+> from the saved results. Results freeze on 2026-12-18. Until then, the blocks
+> show whatever days have finished.
+
+## The question
+
+Can a market maker that quotes around the mid with Avellaneda–Stoikov
+inventory control earn the bid-ask spread on liquid Nasdaq stocks? This report
+tests that when fills come from **true queue position**: our order waits
+behind the orders that were there first, and it fills only when the recorded
+order flow reaches it.
+
+**The key conclusion tested, on every stock-day:**
+- **Our realized half-spread is ≤ 0.** This is what we keep of the spread
+  60 s after each fill.
+- **Our adverse selection is significantly > 0.** The lower end of its 95%
+  block-bootstrap interval, from that stock-day's own run, is above 0.
+
+Together, these mean the fills we get are the ones the market moves against.
+Over a minute, that costs us at least the spread we quoted.
+
+## Setup
+
+- **Data:** Nasdaq TotalView-ITCH 5.0, main venue, 9:30–16:00. The days are
+  Nasdaq's free sample days, converted to LOBSTER format.
+  - Each stock-day passes the export checks and an exact depth audit before
+    it is used.
+  - Stock-days that fail the checks are excluded, with the reason.
+- **Stocks:** a fixed list, the 50 names with the most regular-session trades
+  on 2019-07-30.
+  - BYND was a two-month-old IPO and the most traded name that day, so it is
+    reported apart as a stress case.
+  - The list is not re-ranked on later days (see the limitations).
+- **Quoting:** the Avellaneda–Stoikov quoter, calibrated per stock-day.
+  - Under calibration the quotes reduce to the mid ± the day's median touch
+    half-spread, with a linear inventory skew. Its size is set so that half
+    the inventory cap moves the quotes one spread.
+  - Quotes are $20,000 a side, with a $200,000 inventory cap, at the opening
+    mid.
+  - No quote rests in the first 40 s after the open.
+- **Fills:** the queue model, on order ids.
+  - Our order joins the back of the queue at its price.
+  - It fills only after the volume ahead of it has traded or cancelled.
+- **Measurement:** the Harris decomposition at a 60 s markout. Effective
+  half-spread = realized half-spread + adverse selection.
+  - Intervals come from a block bootstrap on 300 s clock blocks (2000
+    replicates).
+  - PnL is reconciled to the cent against the attribution identity.
+
+## Headline: the top-50 universe
+
+<!-- AUTO:headline -->
+Nasdaq main venue, the fixed top-50 list, 4 of 8 sample days (2019-07-30, 2019-08-30, 2019-10-30, 2019-12-30): **192 stock-days** of 49 stocks, plus the BYND stress case reported apart.
+
+| | all stocks but BYND |
+|---|---|
+| key conclusion holds (per stock-day) | 189 of 192 |
+| inconclusive (an interval includes 0) | 3 |
+| contradicted (significantly against) | 0 |
+| adverse selection > 0 (point estimate) | 192 of 192 |
+| realized half-spread, bps of price | -1.85 [-2.35, -1.41] |
+| adverse selection / effective half-spread | +1.86 [+1.78, +1.95] |
+| net PnL, bps of traded notional | -1.73 [-2.27, -1.30] |
+| stock-days with realized or net PnL significantly > 0 | 0 / 0 |
+
+BYND (stress case): the conclusion holds on 4 of 4 days.
+
+Means across stock-days, with 95% intervals from a cluster bootstrap over stocks (2000 replicates, seed 0). Per stock-day, 'holds' means realized ≤ 0 and the lower end of the adverse-selection interval (that day's own block bootstrap) above 0.
+<!-- /AUTO:headline -->
+
+### By tick size
+
+Large-tick stocks have a median spread of one tick; small-tick stocks, two or
+more.
+
+<!-- AUTO:groups -->
+| group | stock-days (stocks) | holds | inconclusive | contradicted | realized (bps of price) | adverse / half-spread | net PnL (bps of notional) | join-the-touch holds | placebo holds | time-of-day windows hold |
+|---|---|---|---|---|---|---|---|---|---|---|
+| large-tick | 96 (30) | 96 / 96 | 0 | 0 | -1.54 [-2.26, -0.97] | +1.72 [+1.65, +1.80] | -1.65 [-2.67, -0.94] | 96 / 96 | 254 / 288 | 383 / 384 |
+| small-tick | 96 (30) | 93 / 96 | 3 | 0 | -2.17 [-2.90, -1.51] | +2.01 [+1.88, +2.13] | -1.81 [-2.33, -1.37] | 91 / 96 | 215 / 288 | 330 / 384 |
+| all but the stress case | 192 (49) | 189 / 192 | 3 | 0 | -1.85 [-2.35, -1.41] | +1.86 [+1.78, +1.95] | -1.73 [-2.27, -1.30] | 187 / 192 | 469 / 576 | 713 / 768 |
+| stress case (BYND) | 4 (1) | 4 / 4 | 0 | 0 | -3.48 [n/a, n/a] | +1.75 [n/a, n/a] | -3.68 [n/a, n/a] | 4 / 4 | 11 / 12 | 14 / 16 |
+<!-- /AUTO:groups -->
+
+### By day
+
+<!-- AUTO:per_day -->
+| date | stock-days | holds | large-tick / small-tick | mean adverse / half-spread | mean net PnL (bps) | stocks with visible midpoint (½-tick) executions | hidden sub-penny prints |
+|---|---|---|---|---|---|---|---|
+| 2019-01-30 | no results yet | | | | | | |
+| 2019-03-27 | no results yet | | | | | | |
+| 2019-07-30 | 50 | 50 / 50 | 26 / 24 | 2.00 | -2.37 | 6 | 63,583 |
+| 2019-08-30 | 49 | 49 / 49 | 25 / 24 | 1.71 | -1.56 | 4 | 28,561 |
+| 2019-10-18 | no results yet | | | | | | |
+| 2019-10-30 | 49 | 46 / 49 | 23 / 26 | 1.85 | -1.79 | 9 | 39,012 |
+| 2019-12-30 | 48 | 48 / 48 | 22 / 26 | 1.89 | -1.33 | 5 | 29,643 |
+| 2020-01-30 | no results yet | | | | | | |
+<!-- /AUTO:per_day -->
+
+### Stock-days where the conclusion is not confirmed
+
+<!-- AUTO:not_confirmed -->
+A stock-day is **contradicted** only if its own intervals significantly disagree with the conclusion (realized half-spread interval above 0, or adverse-selection interval below 0). Otherwise it is **inconclusive**: an interval includes 0. 'Low fill count' means fewer fills than the block's median stock-day (1,962).
+
+| date | stock | tick | fills | realized ¢ [95% CI] | adverse ¢ [95% CI] | verdict |
+|---|---|---|---|---|---|---|
+| 2019-10-30 | SSNC | small-tick | 551 | +0.337 [-0.141, +0.844] | +0.950 [+0.467, +1.402] | inconclusive (low fill count, CI includes 0) |
+| 2019-10-30 | COF | small-tick | 406 | +0.069 [-2.750, +3.135] | +1.682 [-1.405, +4.495] | inconclusive (low fill count, CI includes 0) |
+| 2019-10-30 | CGNX | small-tick | 442 | -1.133 [-5.441, +3.205] | +3.506 [-0.471, +7.503] | inconclusive (low fill count, CI includes 0) |
+<!-- /AUTO:not_confirmed -->
+
+### Excluded stock-days
+
+A stock-day is excluded, not replaced, when:
+- the name no longer trades (acquired or delisted);
+- it fails the export checks, for example a stock trading below $1, which
+  quotes on a $0.0001 grid.
+
+<!-- AUTO:excluded -->
+| date | stock | reason |
+|---|---|---|
+| 2019-08-30 | WP | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
+| 2019-10-30 | WP | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
+| 2019-12-30 | MDR | skipped: export checks failed; visible executions printing away from the touch (not one tick through, not a cross, not the midpoint): 10; 27,977 displayed messages below $1 (sub-penny tick); 8 halt messages |
+| 2019-12-30 | WP | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
+<!-- /AUTO:excluded -->
+
+## Robustness of the conclusion (13-stock basket, 2019-07-30)
+
+Seven tests run on a 13-stock basket: 12 liquid names and BYND. Each test
+changes one thing and re-tests the key conclusion.
+
+<!-- AUTO:robustness13 -->
+| test | result (13 stocks, 2019-07-30) | details |
+|---|---|---|
+| Block-bootstrap intervals | the key conclusion holds in 13 of 13 runs. | `outputs/robustness/bootstrap/summary.md` |
+| Parameter sensitivity (×0.5, +50%, ×2) | over the queue-model runs (the headline and every variation but A), the key conclusion holds in 240 of 247 runs (7 fail). IntensityFill (the A rows): holds in 0 of 39 runs (39 fail), as expected of a flow-blind model. | `outputs/robustness/sensitivity/summary.md` |
+| Baselines (join-the-touch, random placebo) | on true queue position (A-S, join-the-touch and every placebo seed) the key conclusion holds in 60 of 65 runs (5 fail). IntensityFill: holds in 0 of 13 runs (13 fail). | `outputs/robustness/baselines/summary.md` |
+| Latency, requotes, post-only, hidden fills, fees | without fees, the key conclusion holds in 117 of 117 runs. 65 of 104 realism runs are against the maker (realized half-spread and net PnL no better than the headline's). | `outputs/robustness/realism/summary.md` |
+| Time of day (and first/last 15 min trimmed) | over every window and every trimmed run, the key conclusion holds in 52 of 52 runs. | `outputs/robustness/time_of_day/summary.md` |
+| Queue position: order ids vs proportional | true queue position: the key conclusion holds in 13 of 13 runs. Proportional: holds in 13 of 13 runs. IntensityFill: holds in 0 of 13 runs (13 fail). | `outputs/robustness/queue_mode/summary.md` |
+| Out of sample (2019-07-30 parameters on 2019-08-30) | out of sample (day 2, day 1's parameters), the key conclusion holds in 13 of 13 runs. In-sample on day 2: holds in 13 of 13 runs. | `outputs/robustness/out_of_sample/summary.md` |
+<!-- /AUTO:robustness13 -->
+
+### Realism: the defaults are the best case for the maker on latency and post-only
+
+The defaults are the best case for the maker on latency and post-only: zero
+latency, instant requotes, and crossing limit orders treated as post-only.
+Hidden fills are off, which is the conservative side. Each row below switches
+one option on.
+
+<!-- AUTO:realism_direction -->
+**Which way each option moves the result** (count of stocks, against the headline):
+
+| option | realized half-spread lower | net PnL lower | adverse selection higher | conclusion holds |
+|---|---|---|---|---|
+| latency 1 ms | 11 of 13 | 11 of 13 | 9 of 13 | 13 of 13 |
+| latency 10 ms | 13 of 13 | 11 of 13 | 8 of 13 | 13 of 13 |
+| requote every 100 ms | 13 of 13 | 11 of 13 | 9 of 13 | 13 of 13 |
+| requote every 1000 ms | 13 of 13 | 12 of 13 | 7 of 13 | 13 of 13 |
+| post-only share 0.5 | 5 of 13 | 8 of 13 | 5 of 13 | 13 of 13 |
+| post-only share 0 | 8 of 13 | 12 of 13 | 7 of 13 | 13 of 13 |
+| hidden fills on | 1 of 13 | 5 of 13 | 2 of 13 | 13 of 13 |
+| all on (mildest) | 10 of 13 | 12 of 13 | 0 of 13 | 13 of 13 |
+
+**Fees (assumed):** a maker rebate helps the maker by construction. Net of the rebate, the realized half-spread turns positive for: PFE at $0.0030, MU at $0.0030, SPY at $0.0020, SPY at $0.0030, QQQ at $0.0030. Net PnL turns positive for: MU at $0.0030, SPY at $0.0030, QQQ at $0.0030.
+<!-- /AUTO:realism_direction -->
+
+### Wider quotes do not earn the spread
+
+Halving kappa doubles the quoted half-spread. If adverse selection only came
+from quoting too tightly, wider quotes would turn the realized half-spread
+positive. They do not do so significantly on any stock. Quoting behind the
+touch mostly means not trading.
+
+<!-- AUTO:wider_quotes -->
+Halving kappa doubles the half-spread the quoter targets, so the quotes mostly rest a tick or more behind the touch and fill far less often.
+
+| stock | fills (headline → ×0.5) | realized ¢ headline | realized ¢ ×0.5 [95% CI] | net PnL headline (bps) | net PnL ×0.5 [95% CI] (bps) |
+|---|---|---|---|---|---|
+| AMD | 5,543 → 17 | -0.310 | +0.118 [-1.954, +2.033] | -2,637 (-0.93) | -169 [-1,023, 742] (-12.78 bps) |
+| PFE | 8,748 → 1,318 | -0.257 | -0.239 [-2.398, +1.445] | -3,925 (-0.82) | 102 [-1,437, 1,394] (+0.16 bps) |
+| MU | 5,463 → 70 | -0.265 | -0.608 [-4.283, +0.748] | -1,879 (-0.64) | 281 [-655, 1,240] (+6.17 bps) |
+| INTC | 3,592 → 37 | -0.312 | +0.295 [-1.383, +2.750] | -1,363 (-0.66) | -32 [-224, 161] (-1.91 bps) |
+| AAPL | 7,455 → 1,222 | -0.433 | -0.589 [-1.153, +0.030] | -1,917 (-0.21) | -274 [-786, 68] (-0.17 bps) |
+| MSFT | 4,688 → 199 | -0.447 | -1.376 [-2.706, +1.296] | -1,360 (-0.32) | -150 [-592, 190] (-0.79 bps) |
+| FB | 3,511 → 795 | -1.013 | +0.506 [-1.537, +1.904] | -2,140 (-0.59) | 98 [-500, 568] (+0.11 bps) |
+| TSLA | 2,209 → 367 | -3.853 | -1.794 [-5.769, +3.157] | -4,458 (-1.68) | -602 [-1,616, 285] (-1.27 bps) |
+| NFLX | 1,976 → 396 | -4.416 | -5.670 [-8.596, -3.165] | -3,893 (-1.61) | -1,169 [-2,596, -82] (-2.20 bps) |
+| AMZN | 2,119 → 240 | -10.594 | -13.884 [-29.314, -0.643] | -1,531 (-0.53) | -13 [-338, 262] (-0.04 bps) |
+| SPY | 8,035 → 92 | -0.176 | +1.272 [-0.078, +2.581] | -526 (-0.07) | 94 [-72, 257] (+0.57 bps) |
+| QQQ | 2,713 → 24 | -0.217 | -0.968 [-5.261, +2.369] | -478 (-0.12) | -74 [-209, 50] (-1.92 bps) |
+| BYND | 4,796 → 1,306 | -11.185 | -8.426 [-16.994, -0.112] | -27,779 (-5.81) | -5,570 [-10,784, -1,139] (-4.31 bps) |
+
+With wider quotes our realized half-spread turns positive on 4 of 13 stocks, significantly (interval above 0) on 0.
+<!-- /AUTO:wider_quotes -->
+
+<!-- AUTO:sensitivity_misses -->
+Queue-model runs only (the A rows are expected to miss). The rule: realized ≤ 0 and the lower end of the adverse-selection interval > 0.
+
+| stock | run | fills (headline → run) | realized ¢ [95% CI] | adverse ¢ [95% CI] | net PnL $ [95% CI] (bps of notional) | fails because |
+|---|---|---|---|---|---|---|
+| AMD | kappa × 0.5 | 5,543 → 17 | +0.118 [-1.954, +2.033] | +0.819 [-1.043, +2.905] | -169 [-1,023, 742] (-12.78 bps) | realized > 0 (its interval includes 0); adverse-selection interval reaches 0 |
+| PFE | kappa × 0.5 | 8,748 → 1,318 | -0.239 [-2.398, +1.445] | +1.551 [-0.233, +3.306] | 102 [-1,437, 1,394] (+0.16 bps) | adverse-selection interval reaches 0 |
+| INTC | kappa × 0.5 | 3,592 → 37 | +0.295 [-1.383, +2.750] | +0.586 [-1.750, +2.334] | -32 [-224, 161] (-1.91 bps) | realized > 0 (its interval includes 0); adverse-selection interval reaches 0 |
+| MSFT | kappa × 0.5 | 4,688 → 199 | -1.376 [-2.706, +1.296] | +2.494 [-0.248, +3.826] | -150 [-592, 190] (-0.79 bps) | adverse-selection interval reaches 0 |
+| FB | kappa × 0.5 | 3,511 → 795 | +0.506 [-1.537, +1.904] | +1.460 [-0.117, +3.366] | 98 [-500, 568] (+0.11 bps) | realized > 0 (its interval includes 0); adverse-selection interval reaches 0 |
+| SPY | kappa × 0.5 | 8,035 → 92 | +1.272 [-0.078, +2.581] | -0.291 [-1.609, +1.049] | 94 [-72, 257] (+0.57 bps) | realized > 0 (its interval includes 0); adverse-selection interval reaches 0 |
+| QQQ | kappa × 0.5 | 2,713 → 24 | -0.968 [-5.261, +2.369] | +1.967 [-1.355, +6.207] | -74 [-209, 50] (-1.92 bps) | adverse-selection interval reaches 0 |
+<!-- /AUTO:sensitivity_misses -->
+
+### The random placebo
+
+<!-- AUTO:placebo -->
+A placebo run passes when the key conclusion holds for it, exactly as for A-S: realized ≤ 0 and the lower end of its adverse-selection interval > 0. The placebo rests one side at the touch, chosen at random for each tau-long block, so its direction carries no information. If adverse selection comes from resting at the touch on real order flow, and not from the A-S skew, the placebo must show it too.
+
+Adverse selection is above 0 at the point estimate in 39 of 39 placebo runs. It fills fewer orders than A-S in 36 of 39 runs, and within a block all its fills are on one side, so their markouts move together: its block-bootstrap intervals are wide.
+
+| stock | seed | fills (A-S → placebo) | realized ¢ [95% CI] | adverse ¢ [95% CI] | z | fails because |
+|---|---|---|---|---|---|---|
+| PFE | 0 | 8,748 → 5,105 | +0.080 [-0.302, +0.504] | +0.472 [+0.100, +0.837] | 2.5 | realized > 0 (its interval includes 0) |
+| MSFT | 0 | 4,688 → 3,284 | -0.109 [-0.740, +0.557] | +0.631 [-0.026, +1.259] | 1.9 | adverse-selection interval reaches 0 |
+| FB | 1 | 3,511 → 3,991 | -0.208 [-1.217, +0.855] | +0.986 [-0.052, +1.999] | 1.9 | adverse-selection interval reaches 0 |
+| FB | 2 | 3,511 → 4,142 | +0.266 [-0.547, +1.132] | +0.520 [-0.299, +1.320] | 1.3 | realized > 0 (its interval includes 0); adverse-selection interval reaches 0 |
+| AMZN | 2 | 2,119 → 621 | -11.392 [-45.235, +13.589] | +24.490 [-0.989, +60.393] | 1.5 | adverse-selection interval reaches 0 |
+<!-- /AUTO:placebo -->
+
+## Selection check: a day run with its own top 50
+
+The fixed list was chosen on 2019-07-30. Days before that date therefore carry
+a mild selection look-ahead: their names were chosen partly for later
+activity. One earlier day, 2019-03-27, is run again with that day's own top 50
+by trades.
+
+<!-- AUTO:selection -->
+_Pending: runs once the 2019-03-27 file is downloaded and scanned._
+<!-- /AUTO:selection -->
+
+## Recent-era spot check
+
+<!-- AUTO:recent -->
+_Not run._
+<!-- /AUTO:recent -->
+
+## Limitations
+
+Every number in this report should be read with these limitations in mind.
+
+1. **Calibration is in-sample.** Each stock-day is calibrated on that same
+   day: the quotes sit at the day's median touch half-spread, with a linear
+   inventory skew. The out-of-sample check covers only 13 stocks, from
+   2019-07-30 to 2019-08-30 (day 1's parameters run unchanged on day 2).
+2. **The mid is the venue's own.** Markouts and the mid use Nasdaq's book
+   only, not the consolidated best bid and offer across all exchanges.
+3. **No fees or rebates by default.** The headline results carry no exchange
+   rebate or fee. The rebate and fee levels in the realism test are assumed,
+   not taken from a fee schedule.
+4. **The dates are the free sample days.** The days are those Nasdaq
+   publishes as free ITCH samples. We did not choose them, and they are not a
+   contiguous or random sample of trading days.
+5. **The stock list was fixed on 2019-07-30.** The fixed top-50 list was
+   selected on 2019-07-30 activity. Names that stop trading on later days are
+   excluded with reasons, not replaced. Days before 2019-07-30 carry a mild
+   selection look-ahead (names chosen partly for later activity).
+6. **Latency and post-only are the maker's best case; hidden fills are off.**
+   - The defaults are the best case for the maker on latency and post-only:
+     zero latency, instant requotes, and crossing limit orders treated as
+     post-only.
+   - Hidden fills are off, the conservative choice: turning them on helps the
+     maker.
+   - The realism test switches each option on and reports the direction it
+     moves the result.
+7. **No quotes in the first 40 s after the open.** Orders released at the
+   open trade with priority from their pre-open order numbers, not their
+   position in the file. So the engine does not quote there (docs/03).
+8. **Our orders do not move the market.** The backtest replays the recorded
+   order flow. Our order joins the queue as one extra order, but every recorded
+   order ahead of and behind us behaves as it did without us. No trader reacts
+   to our quotes.
+9. **One session window.** Every day is 9:30–16:00. Pre-market and
+   after-hours trading are not modelled.
+10. **The placebo baseline has low power.** It quotes one random side at a
+    time and fills less than A–S, so its intervals are wide.
+    `outputs/robustness/baselines/summary.md` lists each run that misses and
+    why.
+
+## Reproducing every number
+
+_(One command, written at the freeze: it reruns each universe day and test
+from the committed configs, then `scripts/robustness/universe_report.py` and
+`scripts/make_report.py`. The raw ITCH days must be downloaded first; see
+`data/README.md`.)_

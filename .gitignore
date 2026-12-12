@@ -1,0 +1,36 @@
+# data (never commit large/raw data)
+data/raw/
+data/processed/
+*.dbn
+*.dbn.zst
+*.csv.gz
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# outputs: generated, except the robustness reports and their per-test
+# summaries + results (small; the README's numbers come from them)
+outputs/*
+!outputs/robustness/
+outputs/robustness/**
+!outputs/robustness/**/
+!outputs/robustness/*.md
+!outputs/robustness/*/summary.md
+!outputs/robustness/*/results.json
+outputs/robustness/fixes/
+outputs/robustness/phase1_evidence/
+# review notes for the author (they discuss the private-notes cleanup): local only
+outputs/robustness/phase1_audit.md
+outputs/robustness/phase2_report.md
+results*.csv
+*.png
+
+# local config / secrets
+config.yaml
+.env
+*.key

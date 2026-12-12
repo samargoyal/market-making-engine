@@ -1,0 +1,212 @@
+"""The Phase 2 robustness harness (scripts/robustness/): its pieces by hand,
+and every test end to end on a fixture day (no real data)."""
+import importlib.util
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from mm_engine import simulator, synth
+from mm_engine.adverse_selection import block_bootstrap_se, spread_decomposition
+from mm_engine.avellaneda_stoikov import ASQuoter
+from mm_engine.fill_model import IntensityFill
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+ROBUSTNESS = REPO_ROOT / "scripts" / "robustness"
+
+
+def load(name: str):
+    sys.path.insert(0, str(ROBUSTNESS))
+    spec = importlib.util.spec_from_file_location(name, ROBUSTNESS / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="module")
+def C():
+    return load("common")
+
+
+SIM = dict(quote_size=1.0, max_inventory=20, use_signal=False, use_toxicity=False)
+
+
+def synthetic_run(seed=0):
+    df = synth.generate(n=6000, seed=seed, sigma=0.001, info_strength=0.3, mo_rate=2.0)
+    quoter = ASQuoter(gamma=0.1, kappa=250.0, sigma=0.01, horizon=9.0)
+    return simulator.run(df, quoter, IntensityFill(A=2.8, kappa=250.0, rng=1), {**SIM, "tick_size": 0.01})
+
+
+# --- pieces --------------------------------------------------------------------
+
+def test_block_bootstrap_matches_the_engines_standard_error(C):
+    rng = np.random.default_rng(3)
+    t = np.sort(rng.uniform(0, 5000, 3000))
+    x, w = rng.normal(size=3000), rng.integers(1, 5, 3000).astype(float)
+    reps = C.block_bootstrap(t, w * x, w, 300.0, 2000, 0)
+    assert np.array_equal(reps, C.block_bootstrap(t, w * x, w, 300.0, 2000, 0))
+    assert np.std(reps, ddof=1) == pytest.approx(block_bootstrap_se(t, x, w, 300.0), rel=1e-12)
+    total = C.block_bootstrap(t, x, None, 300.0, 500, 0)  # sums: centred on the total
+    assert np.mean(total) == pytest.approx(x.sum(), abs=4 * np.std(total))
+    assert np.isnan(C.block_bootstrap(t[:3], x[:3], None, 1e6, 10, 0)).all()  # one block
+
+
+def test_fill_markouts_agree_with_the_engines_split(C):
+    res = synthetic_run()
+    m = C.fill_markouts(res, 5.0)
+    eng = spread_decomposition(res, 5.0)
+    w = m["volume"]
+    assert len(w) == eng["n_fills"]
+    assert w @ (m["effective"] - m["realized"]) / w.sum() == pytest.approx(eng["adverse_selection"], abs=1e-12)
+    assert w @ m["realized"] / w.sum() == pytest.approx(eng["realized_half_spread"], abs=1e-12)
+
+
+def test_join_touch_and_placebo_quoters(C):
+    book = {"mid": 100.005, "best_bid": 100.0, "best_ask": 100.01, "bid_sz": 5.0, "ask_sz": 5.0}
+    assert C.JoinTouchQuoter().quotes_for_book(book, 7.0, 3.0) == (100.0, 100.01)
+    a, b = C.RandomSideQuoter(10.0, seed=5), C.RandomSideQuoter(10.0, seed=5)
+    seen = [-math.inf] + list(np.arange(0.0, 200.0, 0.7))
+    qa = [a.quotes_for_book(book, 0.0, s) for s in seen]
+    assert qa == [b.quotes_for_book(book, 0.0, s) for s in seen]  # seeded
+    assert all(math.isnan(bid) != math.isnan(ask) for bid, ask in qa)  # exactly one side
+    sides = [math.isnan(bid) for bid, _ in qa[1:]]
+    blocks = [math.floor(s / 10.0) for s in seen[1:]]
+    for i in range(1, len(sides)):  # the side changes only when a new block starts
+        if blocks[i] == blocks[i - 1]:
+            assert sides[i] == sides[i - 1]
+    assert 0.2 < np.mean(sides) < 0.8
+    with pytest.raises(ValueError):
+        C.RandomSideQuoter(0.0, 1)
+
+
+def test_window_quoter_pulls_both_sides_outside_its_window(C):
+    inner = ASQuoter(gamma=0.1, kappa=250.0, sigma=0.01, horizon=9.0)
+    w = C.WindowQuoter(inner, 10.0, 20.0)
+    book = {"mid": 100.0, "best_bid": 99.99, "best_ask": 100.01, "bid_sz": 1.0, "ask_sz": 1.0}
+    assert all(math.isnan(v) for v in w.quotes_for_book(book, 0.0, 9.99))
+    assert all(math.isnan(v) for v in w.quotes_for_book(book, 0.0, 20.0))
+    assert w.quotes_for_book(book, 2.0, 10.0) == inner.quotes(100.0, 2.0, 0.0)
+    with pytest.raises(ValueError):
+        C.WindowQuoter(ASQuoter(gamma=0.1, kappa=250.0, sigma=0.01, mode="finite"), 0, 1)
+
+
+def test_conclusion_rule(C):
+    assert C.conclusion_holds(-0.001, [0.002, 0.004]) is True
+    assert C.conclusion_holds(0.0, [0.002, 0.004]) is True
+    assert C.conclusion_holds(0.0001, [0.002, 0.004]) is False   # realized above 0
+    assert C.conclusion_holds(-0.001, [-0.0001, 0.004]) is False  # not significant
+    assert C.conclusion_holds(math.nan, [math.nan, math.nan]) is None
+
+
+# --- end to end on a fixture day -----------------------------------------------------
+
+@pytest.fixture(scope="module")
+def fixture_universe(tmp_path_factory):
+    """A fixture stock run through the universe worker, and a robustness config."""
+    from test_run_universe import load_script, universe_config, write_symbol
+
+    ru = load_script()
+    tmp = tmp_path_factory.mktemp("robust")
+    lobster_dir = tmp / "lobster"
+    write_symbol(lobster_dir, "TEST")
+    cfg, _ = universe_config(tmp, lobster_dir, ["TEST"])
+    (tmp / "out").mkdir()
+    rec = ru.worker("TEST", cfg, tmp / "out")
+    assert rec["status"] == "ok", rec.get("skip_reason")
+    (tmp / "out" / "TEST.json").write_text(json.dumps(ru._jsonable(rec)))
+    span = (rec["day"]["span_seconds"], rec["day"]["open_mid"])
+    t0 = 34200.0
+    third = span[0] / 3
+    cfg["robustness"].update(
+        out_dir=str(tmp / "robustness"), bootstrap_reps=200, block_seconds=60, se_blocks=[30, 60],
+        sensitivity_factors=[0.5, 2.0], placebo_seeds=[0], trim_seconds=third / 2,
+        windows={"first": [t0, t0 + third], "rest": [t0 + third, 57600]},
+    )
+    # day 2 = the same day under its own universe output: a self-check of the frozen path
+    cfg2_path = tmp / "day2.yaml"
+    import yaml
+
+    cfg2 = json.loads(json.dumps(cfg))
+    cfg2["universe"]["out_dir"] = str(tmp / "out")
+    cfg2_path.write_text(yaml.safe_dump(cfg2))
+    cfg["robustness"]["oos_config"] = str(cfg2_path)
+    return cfg, tmp
+
+
+def test_every_robustness_test_runs_end_to_end(C, fixture_universe):
+    cfg, tmp = fixture_universe
+    run_all = load("run_all")
+    rows = C.run_tests(list(run_all.MODULES.values()), cfg)
+    for name in run_all.MODULES:
+        d = tmp / "robustness" / name
+        assert (d / "summary.md").stat().st_size > 500 and (d / "results.json").is_file()
+        assert len(rows[name]) == 1 and rows[name][0]["symbol"] == "TEST"
+    boot = rows["bootstrap"][0]
+    e = boot["eval"]
+    assert e["reconciled"] and e["n_fills"] > 0
+    assert e["adverse_ci"][0] <= e["adverse"] <= e["adverse_ci"][1]
+    assert e["pnl_ci"][0] <= e["pnl_net"] <= e["pnl_ci"][1] or e["pnl_ci"][0] is None
+    assert boot["se"]["block_60s"] > 0
+    sens = rows["sensitivity"][0]
+    assert {v["note"] for v in sens["variants"]["tau"]} == {"quotes bit-identical"}
+    real = rows["realism"][0]
+    assert [f["rebate"] for f in real["fees"]] == cfg["robustness"]["maker_rebates"]
+    for f in real["fees"]:
+        assert f["realized_net_of_rebate"] == pytest.approx(f["realized"] + f["rebate"])
+        assert f["fees"] == pytest.approx(f["rebate"] * e["filled_volume"]
+                                          - f["taker_fee"] * abs(e["final_inventory"]), abs=1e-6)
+    tod = rows["time_of_day"][0]
+    windows = tod["windows"]
+    assert sum(w["pnl_gross"] for w in windows) == pytest.approx(e["pnl_gross"], abs=1e-6)
+    oos = rows["out_of_sample"][0]
+    # the same day with day 1's own parameters reproduces day 1 exactly
+    for k in ("n_fills", "adverse", "realized", "pnl_net"):
+        assert oos["day2_oos"][k] == pytest.approx(oos["day1"][k], abs=1e-12)
+    # --summaries-only: a summary rebuilt from results.json is the fresh one, byte for byte
+    for name, module in run_all.MODULES.items():
+        path = tmp / "robustness" / name / "summary.md"
+        fresh = path.read_bytes()
+        path.unlink()
+        assert C.write_summary(module, cfg) == path and path.read_bytes() == fresh
+    real_summary = (tmp / "robustness" / "realism" / "summary.md").read_text(encoding="utf-8")
+    assert "Which way each option moves the result" in real_summary
+    # the defaults are framed as measured: best case on latency and post-only only,
+    # hidden fills off as the conservative side, and the hidden-fills-ON row shown
+    assert "BEST CASE" not in real_summary
+    assert "best case for the maker on latency and post-only" in real_summary
+    assert "hidden fills off (conservative)" in real_summary
+    assert "hidden fills on" in real_summary
+
+
+def test_merge_replaces_the_run_stocks_and_drops_stocks_out_of_the_basket(C, fixture_universe):
+    cfg, tmp = fixture_universe
+    saved = [{"symbol": "GONE", "x": 1}, {"symbol": "TEST", "x": 2}]
+    rows, excluded = C.merged_rows(cfg, saved, [{"symbol": "TEST", "x": 3}])
+    assert rows == [{"symbol": "TEST", "x": 3}] and excluded == []
+    rows, _ = C.merged_rows(cfg, saved, [])
+    assert rows == [{"symbol": "TEST", "x": 2}]
+
+
+def test_summary_cells_survive_a_no_fill_row(C):
+    """JSON stores NaN as null: a no-fill row must print n/a, not crash."""
+    e = {"n_fills": 0, "fill_rate": 0.0, "adverse": None, "adverse_ci": [None, None],
+         "adverse_z": None, "realized": None, "realized_ci": [None, None],
+         "adverse_over_half_spread": None, "pnl_net": 0.0, "pnl_ci": [None, None],
+         "pnl_bps_of_notional": None, "conclusion_holds": None}
+    cells = C.metric_cells(e)
+    assert cells.count("n/a") == 8 and cells.endswith("no fills")
+    assert C.num(math.nan, ".2f") == "n/a" and C.num(0.0123, ".3f", 100) == "1.230"
+
+
+
+def test_miss_reason_names_the_failed_half_of_the_rule(C):
+    ok = {"realized": -0.001, "realized_ci": [-0.002, 0.0], "adverse_ci": [0.001, 0.003]}
+    assert C.miss_reason(ok) == "n/a"
+    assert C.miss_reason({**ok, "realized": 0.001}) == "realized > 0 (its interval includes 0)"
+    assert C.miss_reason({**ok, "realized": 0.002, "realized_ci": [0.001, 0.003]}) == \
+        "realized > 0 (significant)"
+    assert C.miss_reason({**ok, "adverse_ci": [-0.001, 0.003]}) == "adverse-selection interval reaches 0"

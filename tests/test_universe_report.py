@@ -1,0 +1,71 @@
+"""scripts/robustness/universe_report.py: the cross-day aggregation (Phase 3)."""
+import importlib.util
+import math
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="module")
+def U():
+    sys.path.insert(0, str(ROOT / "scripts" / "robustness"))
+    spec = importlib.util.spec_from_file_location("universe_report", ROOT / "scripts" / "robustness" / "universe_report.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def row(sym, x, holds=True, stress=False, tick="large-tick"):
+    return {"symbol": sym, "stress": stress, "tick_type": tick, "realized_bps": x,
+            "adverse_over_half_spread": x, "pnl_bps_of_notional": x, "conclusion_holds": holds,
+            "join_touch_holds": True, "placebo_holds": [True, False], "time_of_day_holds": {"a": True},
+            "adverse": 0.01, "realized_ci": [-0.02, -0.01], "pnl_ci": [-5.0, -1.0]}
+
+
+def test_cluster_bootstrap_resamples_stocks_with_all_their_days(U):
+    rows = [row("A", 1.0), row("A", 3.0), row("B", 10.0)]
+    s = U.cluster_bootstrap(rows, "realized_bps")
+    assert s["mean"] == pytest.approx(14.0 / 3)          # mean over stock-days
+    assert s["n"] == 3 and s["n_stocks"] == 2
+    # any resample is all-A (mean 2), all-B (10) or a mix: the interval stays inside [2, 10]
+    assert 2.0 - 1e-12 <= s["ci"][0] <= s["ci"][1] <= 10.0 + 1e-12
+    assert U.cluster_bootstrap(rows, "realized_bps") == s   # seeded
+
+
+def test_cluster_bootstrap_skips_missing_values_and_needs_two_stocks(U):
+    s = U.cluster_bootstrap([row("A", 1.0), row("A", math.nan)], "realized_bps")
+    assert s["mean"] == 1.0 and s["n"] == 1 and all(math.isnan(v) for v in s["ci"])
+    assert U.cluster_bootstrap([], "realized_bps")["n"] == 0
+
+
+def test_group_stats_counts_and_groups_keep_the_stress_case_apart(U):
+    rows = [row("A", -1.0), row("B", -2.0, holds=False, tick="small-tick"), row("Z", -9.0, stress=True)]
+    s = U.group_stats(rows[:2])
+    assert (s["holds"], s["evaluated"], s["stock_days"], s["stocks"]) == (1, 2, 2, 2)
+    assert s["placebo_holds"] == [2, 4] and s["time_of_day_holds"] == [2, 2]
+    names = dict(U.groups(rows))
+    assert [r["symbol"] for r in names["all but the stress case"]] == ["A", "B"]
+    assert [r["symbol"] for r in names["stress case (BYND)"]] == ["Z"]
+
+
+def test_exclusion_reason_carries_the_evidence(U):
+    rec = {"skip_details": ["executions away from the touch: 10"],
+           "export_checks": {"displayed_below_one_dollar": 27977, "halt_messages": 8}}
+    why = U.exclusion_reason("skipped: export checks failed", rec)
+    assert why == ("skipped: export checks failed; executions away from the touch: 10; "
+                   "27,977 displayed messages below $1 (sub-penny tick); 8 halt messages")
+    assert U.exclusion_reason("skipped: x", None) == "skipped: x"
+
+
+def test_a_miss_is_inconclusive_unless_its_intervals_contradict(U):
+    base = {"conclusion_holds": False, "n_fills": 400, "realized": 0.001,
+            "realized_ci": [-0.01, 0.02], "adverse": 0.01, "adverse_ci": [-0.001, 0.03]}
+    assert U.verdict(base, 3000) == "inconclusive (low fill count, CI includes 0)"
+    assert U.verdict(base, 100) == "inconclusive (CI includes 0)"
+    sig = {**base, "realized_ci": [0.0005, 0.002]}
+    assert U.verdict(sig, 3000).startswith("contradicted (realized > 0 (significant)")
+    assert U.verdict({**base, "adverse_ci": [-0.03, -0.001]}, 3000).startswith("contradicted")
+    assert U.verdict({**base, "conclusion_holds": True}, 3000) == "holds"

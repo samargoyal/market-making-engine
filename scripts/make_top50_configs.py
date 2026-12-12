@@ -1,0 +1,177 @@
+"""Write one universe config per Phase 3 day: the FIXED top-50 list.
+
+The list is fixed once, from the 2019-07-30 ITCH scan
+(``outputs/nasdaq_symbols_2019-07-30_rows.csv``): the 50 symbols with the most
+regular-session trades. It is not re-ranked per day, so a stock missing from a
+later day's file is an excluded stock-day (with its reason), not a substitute.
+BYND (the day-1 most traded name, a two-month-old IPO) is the stress case and is
+reported separately, as in the 13-stock runs.
+
+Each config copies the headline config (``configs/nasdaq_2019-07-30.yaml``):
+same sizing, calibration and robustness settings. It changes only the universe
+day, the symbols and where converted files and outputs go. Converted files are
+archived as Parquet under ``D:/mmdata/<date>`` (outside the repo).
+
+    .venv/Scripts/python scripts/make_top50_configs.py
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+TEMPLATE = REPO_ROOT / "configs" / "nasdaq_2019-07-30.yaml"
+TABLE = REPO_ROOT / "outputs" / "nasdaq_symbols_2019-07-30_rows.csv"
+OUT = REPO_ROOT / "configs" / "top50"
+ARCHIVE = "D:/mmdata"
+TOP_N = 50
+STRESS = ["BYND"]
+
+# date -> (ITCH file, reference conversions compared byte for byte or None)
+# The 2019-20 main-venue block (Nasdaq's sample ITCH days), in download order.
+DAYS = {
+    "2019-07-30": ("data/raw/itch/07302019.NASDAQ_ITCH50.gz", "data/raw/lobster/nasdaq_universe"),
+    "2019-08-30": ("data/raw/itch/08302019/08302019.NASDAQ_ITCH50.gz",
+                   "data/raw/lobster/nasdaq_universe_2019-08-30"),
+    "2019-12-30": ("data/raw/itch/12302019/12302019.NASDAQ_ITCH50.gz", None),
+    "2019-10-30": ("data/raw/itch/10302019/10302019.NASDAQ_ITCH50.gz", None),
+    "2019-10-18": ("data/raw/itch/S101819-v50/S101819-v50.txt.gz", None),
+    "2019-01-30": ("data/raw/itch/01302019/01302019.NASDAQ_ITCH50.gz", None),
+    "2019-03-27": ("data/raw/itch/03272019/03272019.NASDAQ_ITCH50.gz", None),
+    "2020-01-30": ("data/raw/itch/01302020/01302020.NASDAQ_ITCH50.gz", None),
+}
+
+
+# The recent-era spot check (December 2025), run only if the 2019-20 block is
+# done in time. RENAMES maps a fixed-list name to the ticker it trades under on
+# those days; a name that merged, was acquired or delisted is NOT mapped (a
+# successor company is not the same stock) and is excluded with its reason.
+RECENT_DAYS = {
+    "2025-12-08": "data/raw/itch/S120825-v50/S120825-v50.txt.gz",
+    "2025-12-09": "data/raw/itch/S120925-v50/S120925-v50.txt.gz",
+    "2025-12-11": "data/raw/itch/S121125-v50/S121125-v50.txt.gz",
+}
+RENAMES = {"FB": "META"}  # Meta Platforms, ticker change of 2022-06-09
+# Not mapped, pending the day's own stock directory: FISV (Fiserv traded as FI
+# from 2023; run as FISV only if that ticker is Fiserv's on the day).
+# Names gone by December 2025, dropped by name, not looked up by ticker (a
+# reused ticker would be another company). Reasons from public corporate
+# actions; check them before relying on this list.
+RETIRED = {
+    "MYL": "merged with Upjohn into Viatris (VTRS), 2020-11",
+    "TVIX": "ETN delisted, 2020-07",
+    "GRUB": "acquired by Just Eat Takeaway, 2021-06",
+    "LK": "delisted from Nasdaq, 2020-06",
+    "MDR": "delisted after Chapter 11, 2020",
+    "WP": "acquired by FIS, 2019-07",
+    "DISH": "merged into EchoStar, 2023-12",
+    "BERY": "acquired by Amcor, 2025-04",
+}
+OWN_DAYS = ("2019-03-27",)  # days run again with their own top 50 (selection check)
+
+
+def top_symbols(table: Path = TABLE, n: int = TOP_N) -> list[str]:
+    """The n symbols with the most regular-session trades (ties: by symbol)."""
+    t = pd.read_csv(table).sort_values(["rth_trades", "symbol"], ascending=[False, True])
+    return list(t["symbol"].head(n))
+
+
+def _set(text: str, section: str, key: str, value: str) -> str:
+    """Replace the value of ``  key:`` inside the top-level ``section:``,
+    keeping the line's comment."""
+    start = re.search(rf"^{section}:.*$", text, re.M)
+    if start is None:
+        raise ValueError(f"no '{section}:' section in the template")
+    nxt = re.search(r"^\S", text[start.end() + 1:], re.M)
+    end = start.end() + 1 + nxt.start() if nxt else len(text)
+    block = text[start.end():end]
+    pattern = re.compile(rf"^(  {key}:[ ]*)([^#\n]*?)([ ]*#.*)?$", re.M)
+    if len(pattern.findall(block)) != 1:
+        raise ValueError(f"expected one '  {key}:' line in '{section}:'")
+    block = pattern.sub(lambda m: f"{m.group(1)}{value}{m.group(3) or ''}", block)
+    return text[:start.end()] + block + text[end:]
+
+
+def config_text(template: str, date: str, itch: str, reference: str | None,
+                symbols: list[str], notes: bool, stress: list[str] = STRESS,
+                kind: str = "top50", table: str | None = None) -> str:
+    """``kind`` "top50": the fixed list; "top50_own": that day's own top 50
+    (the selection check), written to configs/top50_own and outputs/top50_own."""
+    text = template
+    what = (f"the FIXED top-{TOP_N} list by 2019-07-30 trades" if kind == "top50"
+            else f"that day's OWN top-{TOP_N} list by its own trades (selection check)")
+    head = (f"# Phase 3 universe day {date}: {what}\n"
+            f"# (written by scripts/make_top50_configs.py from {TEMPLATE.name}; edit that, not this).\n"
+            f"#   .venv/Scripts/python scripts/run_universe.py --config configs/{kind}/{date}.yaml "
+            f"--itch-python PATH\n")
+    text = head + re.sub(r"\A(#.*\n)+", "", text)
+    u = "universe"
+    text = _set(text, u, "itch_path", itch)
+    text = _set(text, u, "date", f'"{date}"')
+    text = _set(text, u, "symbols", "[" + ", ".join(symbols) + "]")
+    text = _set(text, u, "stress_symbols", "[" + ", ".join(stress) + "]")
+    if not notes:  # the AAPL earnings note belongs to 2019-07-30 only
+        text = re.sub(r"^  notes:.*\n(    - .*\n)*", "  notes: []\n", text, flags=re.M)
+    text = _set(text, u, "lobster_dir", f"{ARCHIVE}/{date}")
+    text = _set(text, u, "reference_lobster_dir", reference or f"{ARCHIVE}/{date}/_no_reference")
+    text = _set(text, u, "out_dir", f"outputs/{kind}/{date}")
+    if table:
+        text = _set(text, u, "symbol_table", table)
+    text = text.replace(
+        "  lobster_dir:", "  archive_parquet: true   # pack each converted pair as Parquet after its run\n"
+        "  lobster_dir:", 1)
+    text = _set(text, "robustness", "out_dir", f"outputs/{kind}/{date}/robustness")
+    nxt = {"2019-07-30": "configs/top50/2019-08-30.yaml"}.get(date, "null") if kind == "top50" \
+        else "null"
+    text = _set(text, "robustness", "oos_config", nxt)
+    return text
+
+
+def main() -> int:
+    template = TEMPLATE.read_text(encoding="utf-8")
+    ranked = top_symbols()
+    symbols = [s for s in ranked if s not in STRESS]
+    OUT.mkdir(parents=True, exist_ok=True)
+    for date, (itch, reference) in DAYS.items():
+        path = OUT / f"{date}.yaml"
+        path.write_text(config_text(template, date, itch, reference, symbols, date == "2019-07-30"),
+                        encoding="utf-8")
+        print(f"{path.relative_to(REPO_ROOT)}: {len(symbols)} symbols + stress {STRESS}")
+    for date, itch in RECENT_DAYS.items():
+        day = [RENAMES.get(s, s) for s in symbols if s not in RETIRED]
+        stress = [RENAMES.get(s, s) for s in STRESS]
+        text = config_text(template, date, itch, None, day, False, stress=stress)
+        tmap = {new: old for old, new in RENAMES.items()}
+        text = text.replace("  archive_parquet: true", "  ticker_map: {" + ", ".join(
+            f"{k}: {v}" for k, v in tmap.items()) + "}   # day ticker: fixed-list name (renames only)\n"
+            "  retired:                 # fixed-list names gone by this day: excluded, not replaced\n"
+            + "".join(f'    {k}: "{v}"\n' for k, v in RETIRED.items())
+            + "  archive_parquet: true", 1)
+        path = OUT / f"{date}.yaml"
+        path.write_text(text, encoding="utf-8")
+        print(f"{path.relative_to(REPO_ROOT)}: recent-era spot check, renames {RENAMES}")
+    # The selection check: a day before 2019-07-30 run with its OWN top 50
+    # (from that day's itchscan table, when present). No stress case: every
+    # name is ranked by that day's own trades.
+    for date in OWN_DAYS:
+        table = REPO_ROOT / "outputs" / f"nasdaq_symbols_{date}_rows.csv"
+        if not table.is_file():
+            print(f"configs/top50_own/{date}.yaml: not written, no {table.name} yet")
+            continue
+        own = top_symbols(table)
+        itch, _ = DAYS[date]
+        path = OUT.parent / "top50_own" / f"{date}.yaml"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(config_text(template, date, itch, None, own, False, stress=[],
+                                    kind="top50_own", table=f"outputs/{table.name}"),
+                        encoding="utf-8")
+        print(f"{path.relative_to(REPO_ROOT)}: that day's own top {len(own)}; "
+              f"{len(set(own) - set(ranked))} not in the fixed list")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

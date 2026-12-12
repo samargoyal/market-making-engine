@@ -1,0 +1,308 @@
+"""Backtest event loop: market state -> quotes -> fills -> inventory and cash.
+
+Per step ``t`` (timing convention in ``schema.py``):
+
+1. the quoter sees only the book at ``t`` (plus, from Stage 4/5, signal and
+   toxicity built from information up to ``t``) and posts ``(bid, ask)``;
+   with ``cfg["tick_size"]`` set, quotes are rounded passively onto the tick
+   grid and never cross the touch (``quote_on_grid``);
+2. sides that would breach ``max_inventory`` if filled are pulled (NaN);
+3. the fill model applies the flow during ``t`` to those quotes;
+4. inventory ``q`` and ``cash`` update at our quoted prices; ``equity`` is
+   marked to ``mid[t]``.
+
+Results rows hold end-of-step ``q``/``cash``. The loop only ever hands row
+``t`` to the quoter and fill model, so nothing from ``t+1...`` can leak into
+step ``t``; ``tests/test_simulator.py`` checks this by corrupting the future.
+"""
+from __future__ import annotations
+
+import math
+from collections import deque
+
+import numpy as np
+import pandas as pd
+
+from mm_engine.fill_model import is_quoted
+from mm_engine.schema import MARKET_STATE_COLUMNS, RESULT_COLUMNS, validate_market_state
+
+REQUIRED_CFG_KEYS = ("quote_size", "max_inventory", "use_signal", "use_toxicity")
+
+# Tolerance, in ticks, for prices that sit on the grid up to float error.
+_GRID_EPS = 1e-9
+
+# The pre-state fields a ``quotes_for_book`` quoter sees: the book only. The
+# step's flow columns and its ``time`` (when its last message arrives) are
+# the future at decision time, so they are never handed to a quoter.
+QUOTER_BOOK_FIELDS = ("mid", "best_bid", "best_ask", "bid_sz", "ask_sz")
+
+
+def quote_on_grid(
+    bid_px: float, ask_px: float, best_bid: float, best_ask: float, tick: float
+) -> tuple[float, float]:
+    """Round quotes passively onto the tick grid and keep them post-only.
+
+    The bid rounds down and the ask rounds up, so rounding never makes a quote
+    more aggressive. Post-only: the bid stays at least a tick below the best
+    ask and the ask a tick above the best bid, so we never take liquidity.
+    Pulled (NaN) sides stay pulled.
+    """
+    if tick <= 0:
+        raise ValueError("tick must be > 0")
+    if is_quoted(bid_px):
+        ticks = math.floor(bid_px / tick + _GRID_EPS)
+        bid_px = min(ticks, round(best_ask / tick) - 1) * tick
+    if is_quoted(ask_px):
+        ticks = math.ceil(ask_px / tick - _GRID_EPS)
+        ask_px = max(ticks, round(best_bid / tick) + 1) * tick
+    return bid_px, ask_px
+
+
+def quote_clock_fraction(time: np.ndarray) -> np.ndarray:
+    """Session fraction elapsed when each step's quotes are posted, in [0, 1].
+
+    Quotes for step ``t`` go up before its events, so the clock reads the
+    time of the last event already seen, ``time[t-1]`` (``time[0]`` for the
+    first step). The session is taken to run from ``time[0]`` to
+    ``time[-1]``: its close is known in advance. On clock time this keeps the
+    finite-horizon ``tau = horizon * (1 - t_frac)`` in the same unit as sigma.
+    """
+    time = np.asarray(time, dtype=float)
+    span = time[-1] - time[0]
+    if span <= 0:
+        return np.zeros(len(time))
+    seen = np.concatenate((time[:1], time[:-1]))
+    return np.clip((seen - time[0]) / span, 0.0, 1.0)
+
+
+def apply_inventory_cap(
+    bid_px: float,
+    ask_px: float,
+    q: float,
+    quote_size: float,
+    max_inventory: float | None,
+) -> tuple[float, float]:
+    """Pull (set NaN) any side whose full fill would push ``|q|`` past the cap."""
+    if max_inventory is None:
+        return bid_px, ask_px
+    if q + quote_size > max_inventory:
+        bid_px = math.nan
+    if q - quote_size < -max_inventory:
+        ask_px = math.nan
+    return bid_px, ask_px
+
+
+def track_open_orders(
+    open_qty: tuple[float, float],
+    previous: tuple[float, float],
+    posted: tuple[float, float],
+    quote_size: float,
+) -> tuple[float, float]:
+    """Unfilled size of our order per side once this step's quotes are posted.
+
+    A side gets a new order of ``quote_size`` when its price changes (a
+    pulled side, NaN, counts as no order) or when its last order filled in
+    full; an unchanged price keeps the resting order's unfilled size. The
+    queue model makes the same distinction, keeping its time priority only
+    for a resting order at an unchanged price.
+    """
+    out = []
+    for left, before, now in zip(open_qty, previous, posted):
+        if not is_quoted(now):
+            out.append(0.0)
+        elif left <= 0.0 or not is_quoted(before) or now != before:
+            out.append(float(quote_size))
+        else:
+            out.append(left)
+    return out[0], out[1]
+
+
+def frozen_quotes(
+    bid_px: float, ask_px: float, open_qty: tuple[float, float]
+) -> tuple[float, float]:
+    """The quotes inside one matching event: the last posted ones, minus any
+    side whose order filled in full during the event (a new one cannot
+    arrive before the event ends)."""
+    if open_qty[0] <= 0.0:
+        bid_px = math.nan
+    if open_qty[1] <= 0.0:
+        ask_px = math.nan
+    return bid_px, ask_px
+
+
+def _decide(quoter, state: dict, q: float, t_frac: float, signal: float, toxicity: float,
+            tick: float | None, seen: float) -> tuple[float, float]:
+    """The maker's quotes for a pre-state: the quoter's, on the grid when ``tick`` is set.
+
+    A quoter with ``quotes_for_book(book, q, seen)`` (the robustness baselines)
+    gets the pre-state book (``QUOTER_BOOK_FIELDS``) and ``seen``, the time of
+    the last event already seen (``time[t-1]``; -inf at the first step),
+    instead of ``quotes(mid, q, t_frac, signal, toxicity)``.
+    """
+    hook = getattr(quoter, "quotes_for_book", None)
+    if hook is not None:
+        bid, ask = hook({k: state[k] for k in QUOTER_BOOK_FIELDS}, q, seen)
+    else:
+        bid, ask = quoter.quotes(state["mid"], q, t_frac, signal, toxicity)
+    if tick is not None:
+        bid, ask = quote_on_grid(bid, ask, state["best_bid"], state["best_ask"], tick)
+    return bid, ask
+
+
+def _check_fill(qty: float, px: float, quote_size: float, side: str) -> None:
+    """Enforce the fill-model contract; the inventory cap relies on it."""
+    if not 0.0 <= qty <= quote_size:
+        raise RuntimeError(f"fill model returned {side} fill {qty} outside [0, {quote_size}]")
+    if qty > 0.0 and not is_quoted(px):
+        raise RuntimeError(f"fill model filled the pulled {side} side")
+
+
+def run(df: pd.DataFrame, quoter, fill_model, cfg: dict) -> pd.DataFrame:
+    """Run one backtest over the market-state frame ``df``.
+
+    Args:
+        df: canonical market-state frame (validated).
+        quoter: object with ``quotes(mid, q, t_frac, signal, toxicity)``, or
+            with ``quotes_for_book(book, q, seen)`` (``_decide``).
+        fill_model: object with ``fills(state, bid_px, ask_px, quote_size)``.
+        cfg: the ``sim`` config section. Required keys: ``quote_size``,
+            ``max_inventory`` (None disables the cap), ``use_signal``,
+            ``use_toxicity``. Optional ``tick_size`` (None: continuous
+            quotes) turns on ``quote_on_grid``. Optional
+            ``freeze_within_timestamp`` (default False): while the clock
+            does not advance (``time[t] == time[t-1]``), step ``t`` keeps
+            step ``t-1``'s posted quotes. Events sharing a timestamp are one
+            matching event, e.g. a market order sweeping several resting
+            orders, and a maker cannot act inside it: no re-quote, and no
+            new order on a side whose order filled in full during the event
+            (``frozen_quotes``). The inventory cap still applies, so a side
+            can be pulled but never re-posted.
+            Optional ``latency`` and ``requote_interval`` (seconds, in the
+            frame's time unit; default 0; need the freeze). The maker decides
+            new quotes when it sees a new pre-state, at most once per
+            ``requote_interval``; a decision made on the state seen at
+            ``time[t-1]`` takes effect only for messages after
+            ``time[t-1] + latency``. Until then the last effective quotes
+            stand, exactly as inside a matching event (``frozen_quotes``), and
+            cancels are late too. At 0 and 0 this is the freeze rule above:
+            zero latency and instant requotes (the maker's best case on latency,
+            measured on most stocks, docs/03).
+            The fill model is told (``frozen=True``) on every step where no
+            new decision takes effect, so no new order appears there.
+            Optional ``open_hold`` (default 0, in the frame's time unit): no
+            quotes rest on any step before ``time[0] + open_hold``. On a
+            LOBSTER day that starts at the open, 40 s skips the opening
+            release, when orders entered before the open trade with priority
+            from their old order numbers, not their file position (docs/03).
+
+    Returns:
+        DataFrame with ``schema.RESULT_COLUMNS``; ``bid``/``ask`` are NaN on
+        steps where that side was pulled.
+    """
+    validate_market_state(df)
+    missing = [k for k in REQUIRED_CFG_KEYS if k not in cfg]
+    if missing:
+        raise KeyError(f"sim cfg missing keys: {missing}")
+    if cfg["use_signal"]:
+        raise NotImplementedError("use_signal needs signals.py (Stage 5); set it false")
+    if cfg["use_toxicity"]:
+        raise NotImplementedError(
+            "use_toxicity needs adverse_selection.ToxicityEstimator (Stage 4); set it false"
+        )
+    quote_size = float(cfg["quote_size"])
+    max_inventory = cfg["max_inventory"]
+    if quote_size <= 0:
+        raise ValueError("quote_size must be > 0")
+    if max_inventory is not None and quote_size > max_inventory:
+        raise ValueError("quote_size > max_inventory: no quote could ever be posted")
+    tick = cfg.get("tick_size")
+    freeze = bool(cfg.get("freeze_within_timestamp", False))
+    latency = float(cfg.get("latency") or 0.0)
+    requote = float(cfg.get("requote_interval") or 0.0)
+    if latency < 0 or requote < 0:
+        raise ValueError("latency and requote_interval must be >= 0")
+    if (latency > 0 or requote > 0) and not freeze:
+        raise ValueError("latency and requote_interval need freeze_within_timestamp")
+    time = df["time"].to_numpy()
+    open_hold = float(cfg.get("open_hold") or 0.0)
+    if open_hold < 0:
+        raise ValueError("open_hold must be >= 0")
+    hold_until = time[0] + open_hold if len(time) and open_hold > 0 else -math.inf
+
+    cols = list(MARKET_STATE_COLUMNS)
+    rows = df[cols].to_numpy(dtype=float).tolist()
+    n = len(rows)
+    q_out, cash_out = np.empty(n), np.empty(n)
+    bid_out, ask_out = np.empty(n), np.empty(n)
+    fb_out, fs_out = np.empty(n), np.empty(n)
+    signal_out, tox_out = np.zeros(n), np.zeros(n)
+
+    t_frac = quote_clock_fraction(df["time"].to_numpy())
+
+    q = 0.0
+    cash = 0.0
+    posted = (math.nan, math.nan)  # last posted quotes (freeze bookkeeping)
+    open_qty = (0.0, 0.0)  # unfilled size of our order on each side (freeze bookkeeping)
+    in_flight: deque = deque()  # (takes effect after this time, quotes) decisions
+    last_decision = -math.inf
+    for t, row in enumerate(rows):
+        state = dict(zip(cols, row))
+        signal = 0.0
+        toxicity = 0.0
+        seen = time[t - 1] if t > 0 else -math.inf  # when this pre-state appeared
+        if not freeze:
+            decided = True
+            bid, ask = _decide(quoter, state, q, float(t_frac[t]), signal, toxicity, tick, seen)
+        else:
+            if (t == 0 or time[t] != time[t - 1]) and seen >= last_decision + requote:
+                quotes = _decide(quoter, state, q, float(t_frac[t]), signal, toxicity, tick, seen)
+                in_flight.append((seen + latency, quotes))
+                last_decision = seen
+            decided = False
+            while in_flight and in_flight[0][0] < time[t]:
+                bid, ask = in_flight.popleft()[1]
+                decided = True
+            if not decided:  # inside one matching event, or a decision still in flight
+                bid, ask = frozen_quotes(bid_out[t - 1], ask_out[t - 1], open_qty)
+        if time[t] < hold_until:  # the opening release: nothing rests yet
+            bid, ask = math.nan, math.nan
+        bid, ask = apply_inventory_cap(bid, ask, q, quote_size, max_inventory)
+        if freeze:
+            open_qty = track_open_orders(open_qty, posted, (bid, ask), quote_size)
+            posted = (bid, ask)
+
+        fill_buy, fill_sell = fill_model.fills(state, bid, ask, quote_size, frozen=not decided)
+        _check_fill(fill_buy, bid, quote_size, "bid")
+        _check_fill(fill_sell, ask, quote_size, "ask")
+        if freeze:
+            open_qty = (open_qty[0] - fill_buy, open_qty[1] - fill_sell)
+        if fill_buy > 0.0:
+            cash -= fill_buy * bid
+            q += fill_buy
+        if fill_sell > 0.0:
+            cash += fill_sell * ask
+            q -= fill_sell
+
+        q_out[t], cash_out[t] = q, cash
+        bid_out[t], ask_out[t] = bid, ask
+        fb_out[t], fs_out[t] = fill_buy, fill_sell
+        signal_out[t], tox_out[t] = signal, toxicity
+
+    mid = df["mid"].to_numpy(dtype=float)
+    results = pd.DataFrame(
+        {
+            "time": df["time"].to_numpy(),
+            "mid": mid,
+            "q": q_out,
+            "cash": cash_out,
+            "bid": bid_out,
+            "ask": ask_out,
+            "fill_buy": fb_out,
+            "fill_sell": fs_out,
+            "signal": signal_out,
+            "toxicity": tox_out,
+            "equity": cash_out + q_out * mid,
+        },
+        columns=list(RESULT_COLUMNS),
+    )
+    return results

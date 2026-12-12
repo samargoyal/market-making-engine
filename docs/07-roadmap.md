@@ -1,0 +1,327 @@
+# 07 — Roadmap: build order, milestones, definition of done
+
+Work the stages in order. Each stage: build to the spec, write its tests, keep
+the smoke test green, commit. A stage is DONE only when its result is
+reproducible from one command and its tests pass.
+
+## Stage 0 — Scaffold + synthetic generator  ✅ DONE
+- `mm_engine/` package skeleton, `config.yaml`, `synth.py` (informed-flow LOB),
+  `simulator.py`, `attribution.py`, `tests/test_smoke.py`.
+- Pulled forward from Stage 2 (the loop can't run without them):
+  `avellaneda_stoikov.ASQuoter` and `fill_model.IntensityFill`, exactly per
+  docs/02, with their unit tests.
+- **Done when:** `pytest tests/` passes and `scripts/run_backtest.py` runs on
+  synthetic data and reconciles PnL to ~0.
+
+## Stage 1 — Real data in + stylized facts  🔶 ACCEPTED: loader done and verified; BX long-memory caveat
+- `lob.py::load_lobster` (+ `databento.py::load_databento_mbo` when ready);
+  `stylized_facts` + `scripts/stylized_facts.py`.
+- Built: the loader with real add/cancel columns, the exact row-alignment
+  audit, `stylized_facts.py`, `validation.calibrate_sigma` (from Stage 6),
+  and sigma-mismatch warnings in both scripts. Tested on LOBSTER-format files
+  produced by a reference order book.
+- **Done when:** a free LOBSTER sample loads into the canonical schema and the
+  stylized facts look right (slow order-sign ACF decay). Re-estimate `sigma`.
+- Real run: the Nasdaq BX sample day 2019-07-30, AAPL and MSFT, converted by
+  itch-book (docs/05, Tier 1.5).
+  - The export was checked against the loader's contract message by message.
+  - The exact depth audit has 0 violations on both symbols.
+  - `tests/test_lob_hand_excerpt.py` pins hand-derived values on fictional
+    rows built to cover the same edge cases; `tests/test_lob_real_excerpt.py`
+    does it on real rows when the licensed file is present locally.
+  - Reproduce: set `data.source: lobster` and the paths, then run
+    `scripts/stylized_facts.py`.
+- Open:
+  - **Long memory** clears the bar on AAPL, narrowly, and not on its
+    afternoon half alone. It does not clear it on MSFT. One BX symbol-day has
+    only about 2k market orders, too few to separate a lag-100 ACF from noise.
+  - **Main Nasdaq book, same day** (2026-12-03):
+    - AAPL clears it: 31.2k market orders, gamma 0.83, R² 0.973 (shuffled
+      signs: R² 0.07).
+    - MSFT still does not: 16.6k orders, gamma 0.53, R² 0.52. That is no
+      better than its own shuffled signs (R² 0.52).
+    - **Power, on matched synthetic signs.** A true gamma = 0.5
+      order-splitting process with AAPL's ACF level passes 13 of 20 seeds at
+      AAPL's size, with a median fitted gamma of 0.84. At MSFT's size it
+      passes 5 of 20. Short memory plus AAPL's hourly buy-share drift
+      (0.62 → 0.51) passes 0 of 20. So AAPL's pass is not a drift artifact,
+      and MSFT's fail is what one venue-day of MSFT gives even with long
+      memory.
+    - Settling MSFT needs more days. The verdict and its fit window stay as
+      they are.
+- Carry into Stage 2:
+  - **Sigma.** BX's thin book flickers: a touch empties and the mid jumps for
+    an instant. The volatility signature falls about tenfold from 1-second to
+    30-minute sampling. So `calibrate_sigma` on raw event-time steps measures
+    microstructure noise, not diffusive volatility. Calibrate sigma at a
+    coarser scale (the signature plateau) before quoting.
+
+## Stage 2 — AS quoter + intensity fill: calibration + acceptance  ✅ acceptance passed on the main Nasdaq book (AAPL, MSFT)
+- The code was built in Stage 0; this stage calibrates it to the real data and
+  meets the acceptance bar below. One command:
+  `scripts/run_backtest.py` with `calibration.enabled: true`.
+- Built (`calibration.py`):
+  - **Units:** sigma per sqrt(second), estimated from clock-sampled mid changes
+    over exactly `tau` = `quoter.horizon` = 60 s. So `q*gamma*sigma^2*tau` is a
+    real price shift.
+  - **kappa** solves the AS half-spread formula for the market's median touch
+    half-spread. Under AS it is the market's intensity decay, so
+    `IntensityFill` gets the same value.
+  - **gamma:** the reservation price moves one spread at half the cap.
+  - **A:** a quote at the touch fills at the empirical per-event probability
+    that a market order hits that side.
+  - **Fitting is in-sample.** Stage 6 fits on train days only.
+  - **What calibration reduces the quotes to.** Under calibration, the quotes are the mid ± the day's median touch half-spread `h`, with a linear inventory skew: `bid, ask = mid - k*q ∓ h`, `k = 4*S*h / cap` (`S = skew_spreads_at_half_cap`), then rounded passively onto the tick grid, kept post-only and capped. kappa is backed out so the AS half-spread is exactly `h`, and gamma so that `q = cap/2` moves the reservation price `S` spreads, so sigma and tau cancel out of the posted quotes. The Avellaneda–Stoikov machinery only sets those two numbers. It adds no information about where to quote beyond the median spread and the cap.
+- Also built:
+  - **Quotes:** passive tick rounding plus post-only (`simulator.quote_on_grid`).
+  - **Clock:** finite-mode `t_frac` uses the clock of the last seen event.
+  - **Harris split pulled forward from Stage 4:** `spread_decomposition` for
+    our fills and `market_spread_decomposition` for the market's trades, at
+    the 60 s markout plus a 1–300 s markout curve.
+  - **Inventory dynamics:** AR(1) toward zero on a 60 s clock grid, and the
+    share of steps at the cap.
+  - **Holding time:** FIFO lot matching of our fills, compared with `tau`.
+- Decisions (2026-12-03):
+  - **Step size:** event-time steps (`bin_events: 1`). The fill rate is
+    reported per step and per second, and is not tuned into 5–20%.
+  - **Horizon:** `tau` = 60 s at first. Since the refinements below, `tau` is
+    the measured holding time.
+  - **Quotes:** on the tick grid, post-only.
+  - **Our effective > realized** moves to Stage 3. `IntensityFill` is
+    flow-blind, so its gap is noise by construction. Stage 2 checks the
+    MARKET's split instead. (At Stage 3 it became report-only; the gate there
+    compares the queue model's adverse selection with IntensityFill's.)
+- Refinements (2026-12-03):
+  - **The market check is split.** Effective ≥ realized is gated: that is the
+    decomposition's sign being right. The realized level is reported, not
+    gated, with the 1–300 s markout curve and the horizon where realized
+    reaches zero. The 60 s markout horizon is never moved to make a check
+    pass.
+  - **Our realized > 0** stays as a Stage 2 sanity gate, flagged for removal
+    at Stage 3.
+  - **Holding time:** the backtest reports the FIFO holding time against
+    `tau`. If it is outside 2×, sigma is re-estimated at the holding time and
+    the run is repeated. Under the skew-target gamma, `gamma*sigma^2*tau` is
+    pinned, so only gamma changes; the quotes do not.
+- Dev check on BX AAPL 2019-07-30 (thin venue; not the acceptance run):
+  - every gated check passes;
+  - the market's realized half-spread is −0.045 at 60 s and reaches zero at
+    ~30 s; effective 0.089 ≥ realized;
+  - the maker holds a mean of 16.6 s (median 9.6 s), against `tau` = 60 s;
+  - at `tau` = 16.6 s: sigma 0.0937 (0.0661 at 60 s), gamma 9.6e-4 (5.3e-4),
+    kappa unchanged. Quotes, fills, inventory and PnL are bit-identical, and
+    the holding time comes back at 16.6 s;
+  - so `tau` only matters once gamma is held fixed across days (Stage 6).
+    There, `tau` should be the measured holding time.
+- **Acceptance run: the main Nasdaq book, 2019-07-30** (2026-12-03). One
+  command: `scripts/run_backtest.py` with `config.yaml` pointing at
+  `data/raw/lobster/nasdaq/AAPL_…` and `quoter.horizon: 1.5`. MSFT: the same
+  with its files and 2.2.
+  - **The book** (`scripts/stylized_facts.py`):
+    - AAPL: median spread 1 tick (56% of events at 1 tick, mean 1.58);
+      median touch depth 230 / 235 shares.
+    - MSFT: median spread 1 tick (78% of events at 1 tick, mean 1.26);
+      median touch depth 500 / 500 shares.
+    - BX, for comparison: median spreads of 7 and 6 ticks, and touch depth
+      of 30 and 100 shares.
+    - The volatility signature is flat, so there is no BX-style flicker.
+      Sigma per sqrt(s) at 1 s / 60 s / 30 min:
+      AAPL 0.0113 / 0.0116 / 0.0112 (about $1.75 over the session);
+      MSFT 0.0075 / 0.0069 / 0.0065 ($1.14 → $0.99).
+  - **Every gated check passes on both symbols**, at `tau` = 60 s and at
+    `tau` = the holding time. Reconciliation residuals are 2.6e-10 and
+    4.4e-10.
+  - **Holding time:** AAPL holds a mean of 1.5 s (median 0.8 s), MSFT 2.2 s
+    (median 1.2 s). Both are far below 60 s, so sigma was re-estimated at the
+    holding time and `tau` set to it:
+    - AAPL: sigma 0.0115, gamma 0.10 (it was 0.0025 at 60 s);
+    - MSFT: sigma 0.0076, gamma 0.16 (it was 0.0071 at 60 s).
+    - Quotes are unchanged. kappa's finite-gamma term moves it by 0.03%
+      (200.40 → 200.35). That shifts `IntensityFill`'s odds for a quote one
+      tick off the touch. On AAPL that flips one fill at step 655,346 (54% of
+      the day), and the paths differ for 640 steps before they re-merge:
+      29,940 → 29,942 fills, PnL +3. MSFT is bit-identical.
+    - On a `tau` clock grid, inventory half-lives are 2.1 s (AAPL) and 2.6 s
+      (MSFT). On a 60 s grid inventory is already decorrelated (phi < 0).
+  - **Inventory:** |time-weighted mean| ≤ 0.2% of the cap; never at the cap;
+    |q| ≤ 600 shares against the 1000-share cap.
+  - **The market's split at 60 s** (effective ≥ realized passes):
+    - AAPL: effective 0.0077, realized −0.0002, adverse selection
+      0.0080 ± 0.0006. Realized is ≤ 0 from 1 s to 60 s (about −0.004 at
+      1–15 s) and +0.0046 by 300 s, so the impact partly reverts.
+    - MSFT: effective 0.0062, realized −0.0039, adverse selection
+      0.0101 ± 0.0005. Realized is ≤ 0 at every markout from 1 s to 300 s.
+  - **Our fills (flow-blind):**
+    - AAPL: effective 0.0066 ≈ realized 0.0066; adverse selection
+      −0.00003 ± 0.00065.
+    - MSFT: effective 0.0061 ≈ realized 0.0062.
+    - Net PnL is 19,797 (AAPL) and 11,107 (MSFT): not evidence of edge.
+  - **Fill rate:** 1.2% (AAPL) and 0.8% (MSFT) per event step. Per second,
+    our touch quotes fill 0.64 and 0.39 times a side, against market-order
+    hits of 0.93–1.28 and 0.58–0.63. That is 50–70% of all touch hits,
+    although 230–500 shares rest ahead of us: `IntensityFill` puts us at the
+    front of the queue. Stage 3's queue model is the fix.
+- **Done when:**
+  - reconciliation ~0;
+  - inventory around zero (|time-weighted mean| ≤ 10% of the cap);
+  - the cap not pinned (≤ 5% of steps);
+  - inventory mean-reverting (half-life ≤ 30 min);
+  - our realized half-spread > 0 (sanity gate; removed at Stage 3);
+  - the market's effective ≥ realized;
+  - all of the above on a liquid main-venue book. ✅ Met on main-venue AAPL
+    and MSFT.
+  - Reported as INFO: the fill rate, our effective − realized, the market's
+    realized level and markout zero crossing, the holding time vs `tau`, and
+    PnL.
+
+## Stage 3 — Queue-carry fill model  ✅ acceptance passed on the main Nasdaq book (AAPL, MSFT)
+- `fill_model.QueueCarryFill` per `03-spec-fill-model.md`; add/cancel columns in
+  loaders; `tests/test_fill_queue.py`.
+- Built:
+  - **Order mode: TRUE queue position** from order ids (`lob.OrderFlow`, the
+    docs/05 hook). A hypothetical order placed at step `t` has ahead of it
+    exactly the displayed size at its price. That size is depleted by the real
+    cancels and executions of those orders, at any visible level, so priority
+    is real.
+  - **Proportional mode**, the fallback without ids (docs/03). It
+    includes the net-size fallback when add/cancel volumes are absent
+    (synthetic data).
+  - **Price-to-comply orders** display at `p` but rank and print a tick
+    better. "Did the aggressor reach us" is decided on the print price;
+    ahead is kept on the displayed price. Deciding it on the displayed price
+    gave AAPL 249 false priority anomalies and 86 false fills (5,420 shares).
+    Now there are 0 anomalies on both symbols.
+  - **Inside one matching event** (`sim.freeze_within_timestamp`; about 40% of
+    visible executions continue a same-timestamp sweep):
+    - quotes stay frozen;
+    - a side filled in full is not replaced until the clock advances;
+    - the cap still pulls.
+  - **`validation.stage3_acceptance`.** `run_backtest.py` runs the
+    IntensityFill baseline on the same data and quoter, and prints both
+    markout curves next to the market's.
+  - **Tests:** `tests/test_fill_queue.py` and `tests/test_lob_order_flow.py`.
+    Order mode reproduces, exactly, a FIFO exchange that replays random days
+    with our order really in the book. Mutation-checked (docs/06).
+- Decisions (2026-12-03):
+  - Freeze within a timestamp, for both fill models.
+  - Hidden executions never fill our displayed order.
+  - Order mode keeps true priority at any visible level. Proportional mode
+    keeps docs/03's touch-only rule.
+  - docs/03 item 7 (our adverse selection beyond its own s.e.) is reported,
+    not gated.
+  - Stage 2's "our realized > 0" gate is removed. There is no profitability
+    gate.
+  - Spec gaps fixed: proportional cancels are apportioned over the OTHER
+    orders only (docs/03 divided by a total that included ours), and the
+    level reset is spelled out.
+  - The adverse-selection comparison needs z > `stage3_min_z` = 2. docs/03
+    asked only for the direction.
+- **Acceptance run: the main Nasdaq book, 2019-07-30** (2026-12-03). One
+  command: `scripts/run_backtest.py` with `config.yaml` at
+  `data/raw/lobster/nasdaq/AAPL_…`, `fill.fill_model: queue`,
+  `queue_mode: auto` and `quoter.horizon: 6.7`. MSFT: the same with its files
+  and 9.0. Order mode; reconciliation residuals 4.5e-13 and 3.6e-12.
+  - **Both gates pass on both symbols:**
+
+    | | AAPL queue | AAPL intensity | MSFT queue | MSFT intensity |
+    |---|---|---|---|---|
+    | fill rate per quoted side-step | 0.32% | 1.23% | 0.16% | 0.77% |
+    | fills per second | 0.33 | 1.27 | 0.16 | 0.78 |
+    | adverse selection, 60 s | 0.0102 ± 0.0016 | 0.0000 ± 0.0006 | 0.0111 ± 0.0015 | −0.0001 ± 0.0005 |
+    | gap z | 5.9 | | 7.0 | |
+
+  - **Fill rate collapsed, as expected.** Our touch quotes now take 13–17%
+    of the market's touch hits per side (AAPL 0.16 of 0.93 and 0.17 of 1.28
+    per second; MSFT 0.08 of 0.58 and 0.63). IntensityFill took 50–70%,
+    because it put us at the front of a 230–500 share queue.
+  - **Our effective vs realized at 60 s** (reported):
+    - AAPL: effective 0.0065, realized −0.0037; adverse selection z = 6.4
+      against its own s.e.
+    - MSFT: effective 0.0055, realized −0.0056; z = 7.2.
+  - **Markout curves, realized half-spread, 1 / 5 / 15 / 60 / 300 s:**
+
+    | | 1 s | 5 s | 15 s | 60 s | 300 s |
+    |---|---|---|---|---|---|
+    | AAPL ours | −0.0040 | −0.0046 | −0.0042 | −0.0037 | −0.0042 |
+    | AAPL market | −0.0040 | −0.0044 | −0.0035 | −0.0002 | +0.0046 |
+    | MSFT ours | −0.0041 | −0.0050 | −0.0064 | −0.0056 | −0.0057 |
+    | MSFT market | −0.0041 | −0.0055 | −0.0061 | −0.0039 | −0.0008 |
+
+    - Ours is ≤ 0 at every markout. IntensityFill's stays at +0.006 to
+      +0.007.
+    - The market's AAPL impact partly reverts by 300 s; ours does not. A
+      queue fill is the trade that ate through the queue, the most informed
+      slice of the flow.
+  - **Holding time lengthened**, as expected with rarer offsetting fills:
+    AAPL mean 6.7 s (median 3.7 s), against 1.5 s under IntensityFill; MSFT
+    9.0 s (median 5.2 s), against 2.2 s. That is 4.5× and 4.1× tau, outside
+    2×.
+    - So sigma was re-estimated at the holding time and tau set to it
+      (AAPL 6.7 s: sigma 0.0116, gamma 0.100 → 0.022; MSFT 9.0 s: sigma
+      0.0080, gamma 0.159 → 0.035).
+    - The queue runs are bit-identical: same fills, PnL and holding time, so
+      tau = holding time is self-consistent at once.
+    - With the queue model kappa never enters the fills. The quotes, pinned by
+      `gamma*sigma^2*tau` and the half-spread target, do not move.
+    - **Verdict: recalibrate tau to the queue-model holding time** (done in
+      the configs) for consistency. It changes nothing in-sample, and starts
+      to matter at Stage 6 when gamma is held fixed across days.
+  - **Inventory:** |time-weighted mean| 2.4% (AAPL) and 0.6% (MSFT) of the
+    cap; never at the cap. Half-lives on the tau grid are 8.9 s and 6.0 s.
+    Positions now swing wider: |q| reaches 975 and 986 against the 1000 cap,
+    up from 600 under IntensityFill.
+  - **PnL** (reported, never gated):
+    - AAPL: net −1,677; spread capture 3,048, inventory holding −4,717.
+    - MSFT: net −1,389; spread capture 1,404, inventory holding −2,792.
+    - IntensityFill's +19,536 and +11,041 were the flow-blind artifact.
+  - **Proportional mode** (diagnostic, same data):
+    - it fills 1.6× as often as true queue position (AAPL 12,049 vs 7,663
+      fills; MSFT 6,148 vs 3,720), with slightly less adverse selection
+      (0.0096 and 0.0109);
+    - uniform cancellation advances the queue too fast. It also passes both
+      gates.
+  - **The freeze also changes the IntensityFill baseline slightly**: AAPL net
+    19,797 → 19,536 and MSFT 11,107 → 11,041, against Stage 2's numbers.
+- Synthetic example (`config.yaml.example`, the fallback command):
+  - The fill-rate gate passes (6.6% vs 49% per quoted side-step).
+  - The adverse-selection gate FAILS: z = 1.1 at the fixed 60-step markout.
+    The synthetic flow's information covers about one step, and 60 steps of
+    diffusion swamp it.
+  - The markout is not moved to pass. The regression on synthetic flow is
+    proven in `tests/test_fill_queue.py` instead (5-step markout, 3 seeds,
+    with an uninformed control).
+- **Done when:** the six acceptance tests pass, including the regression vs
+  `IntensityFill` as the naive baseline (lower fill-rate, higher adverse
+  selection), and the same regression holds on main-venue data. ✅ Met on
+  main-venue AAPL and MSFT.
+  - Moved here from Stage 2: OUR effective half-spread > realized at the
+    markout horizon. By decision it is reported, not gated (z = 6.4 and 7.2).
+  - Stage 2's "our realized > 0" sanity gate is removed: adverse selection
+    on our fills is expected and real, so our realized half-spread is
+    reported, not gated.
+
+## Stage 4 — Adverse selection + ablation
+- `ToxicityEstimator`, quote widening (`spread_decomposition` was pulled
+  forward into Stage 2).
+- **Done when:** `--ablation` shows toxicity ON beats OFF (lower adverse-selection
+  cost, higher Sharpe, lower drawdown), with the numbers recorded.
+
+## Stage 5 — Microstructure signal + skew
+- `signals.microprice_signal` → reservation-price skew; its own ablation; a tiny
+  fitted predictor (train-only) as a stretch.
+- **Done when:** signal ON improves risk-adjusted PnL, validated with no look-ahead.
+
+## Stage 6 — Walk-forward validation
+- `validation.py` + `scripts/walk_forward.py` per `04-spec-walkforward.md`.
+- **Done when:** per-day out-of-sample table with train−test gap and parameter
+  stability; mean test-day PnL positive across days.
+
+## Stage 7 — Stretch (pick one)
+- RL market maker (PPO/DQN) in the same simulator, benchmarked honestly vs AS.
+- Square-root-law + propagator inventory unwind replacing linear terminal impact.
+
+## Final title (pick when the data source is committed)
+- Default: *Inventory- and Adverse-Selection-Aware Equity Market Making via
+  Avellaneda–Stoikov Control with Microstructure Signals.*
+- If run on Nasdaq data: append *"on Nasdaq Limit Order Book Data"* — only once
+  it's actually been run on LOBSTER/Databento.
