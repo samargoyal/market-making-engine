@@ -73,6 +73,15 @@ RETIRED = {
 OWN_DAYS = ("2019-03-27",)  # days run again with their own top 50 (selection check)
 
 
+
+def write_if_changed(path: Path, text: str) -> None:
+    """Write a config only when its text changes: a run in progress re-reads its
+    config in each per-symbol worker, so rewriting it, even with the same text,
+    can hand a worker a half-written file."""
+    if path.exists() and path.read_text(encoding="utf-8") == text:
+        return
+    path.write_text(text, encoding="utf-8")
+
 def top_symbols(table: Path = TABLE, n: int = TOP_N) -> list[str]:
     """The n symbols with the most regular-session trades (ties: by symbol)."""
     t = pd.read_csv(table).sort_values(["rth_trades", "symbol"], ascending=[False, True])
@@ -137,8 +146,8 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     for date, (itch, reference) in DAYS.items():
         path = OUT / f"{date}.yaml"
-        path.write_text(config_text(template, date, itch, reference, symbols, date == "2019-07-30"),
-                        encoding="utf-8")
+        write_if_changed(path, config_text(template, date, itch, reference, symbols,
+                                           date == "2019-07-30"))
         print(f"{path.relative_to(REPO_ROOT)}: {len(symbols)} symbols + stress {STRESS}")
     for date, itch in RECENT_DAYS.items():
         day = [RENAMES.get(s, s) for s in symbols if s not in RETIRED]
@@ -151,7 +160,7 @@ def main() -> int:
             + "".join(f'    {k}: "{v}"\n' for k, v in RETIRED.items())
             + "  archive_parquet: true", 1)
         path = OUT / f"{date}.yaml"
-        path.write_text(text, encoding="utf-8")
+        write_if_changed(path, text)
         print(f"{path.relative_to(REPO_ROOT)}: recent-era spot check, renames {RENAMES}")
     # The selection check: a day before 2019-07-30 run with its OWN top 50
     # (from that day's itchscan table, when present). No stress case: every
@@ -165,9 +174,8 @@ def main() -> int:
         itch, _ = DAYS[date]
         path = OUT.parent / "top50_own" / f"{date}.yaml"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(config_text(template, date, itch, None, own, False, stress=[],
-                                    kind="top50_own", table=f"outputs/{table.name}"),
-                        encoding="utf-8")
+        write_if_changed(path, config_text(template, date, itch, None, own, False, stress=[],
+                                           kind="top50_own", table=f"outputs/{table.name}"))
         print(f"{path.relative_to(REPO_ROOT)}: that day's own top {len(own)}; "
               f"{len(set(own) - set(ranked))} not in the fixed list")
     return 0
