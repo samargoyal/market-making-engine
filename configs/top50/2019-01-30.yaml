@@ -102,8 +102,8 @@ universe:                  # scripts/run_universe.py: many stocks from one ITCH 
   itch_path: data/raw/itch/01302019/01302019.NASDAQ_ITCH50.gz   # the Nasdaq main-venue sample day (docs/05)
   date: "2019-01-30"
   window: [34200, 57600]   # seconds after midnight: 9:30-16:00, the export's file window
-  symbols: [SPY, AAPL, PFE, FB, AMD, BABA, SSNC, MSFT, PYPL, MU, TSLA, AMZN, FISV, MDR, IWM, NFLX, FIS, UAA, INTC, QCOM, MYL, VXX, COF, QQQ, GRUB, TVIX, DISH, PG, NOV, MO, GILD, WP, UVXY, BERY, EA, LK, V, NXPI, TXN, OXY, CGNX, CNX, GLW, TMUS, NVDA, AOS, BMY, JPM, PTEN]
-  stress_symbols: [BYND]   # reported separately
+  symbols: ["SPY", "AAPL", "PFE", "FB", "AMD", "BABA", "SSNC", "MSFT", "PYPL", "MU", "TSLA", "AMZN", "FISV", "MDR", "IWM", "NFLX", "FIS", "UAA", "INTC", "QCOM", "MYL", "VXX", "COF", "QQQ", "GRUB", "TVIX", "DISH", "PG", "NOV", "MO", "GILD", "WP", "UVXY", "BERY", "EA", "LK", "V", "NXPI", "TXN", "OXY", "CGNX", "CNX", "GLW", "TMUS", "NVDA", "AOS", "BMY", "JPM", "PTEN"]
+  stress_symbols: ["BYND"]   # reported separately
   notes: []
   archive_parquet: true   # pack each converted pair as Parquet after its run
   lobster_dir: D:/mmdata/2019-01-30   # converted files (git-ignored, untrusted data)

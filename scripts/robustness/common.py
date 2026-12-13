@@ -95,12 +95,26 @@ def universe_symbols(cfg: dict, out_dir: str | None = None) -> list[tuple[str, b
     for symbol, stress in [(s, False) for s in uni["symbols"]] + [(s, True) for s in uni["stress_symbols"]]:
         path = base / f"{symbol}.json"
         if not path.is_file():
-            rows.append((symbol, stress, f"no universe result in {base}"))
+            rows.append((symbol, stress, run_error(base / f"{symbol}.run.json")
+                         or f"no universe result in {base}"))
             continue
         rec = json.loads(path.read_text(encoding="utf-8"))
         ok = rec.get("status") == "ok"
         rows.append((symbol, stress, None if ok else f"{rec.get('status')}: {rec.get('skip_reason')}"))
     return rows
+
+
+def run_error(path: Path) -> str | None:
+    """A failed worker's reason from its ``.run.json`` (no ``.json`` is written
+    when the worker crashes): the last line of its error, e.g. a calibration
+    that cannot run on a stock too thin that day."""
+    if not path.is_file():
+        return None
+    err = json.loads(path.read_text(encoding="utf-8")).get("error")
+    if not err:
+        return None
+    lines = [x.strip() for x in str(err).splitlines() if x.strip()]
+    return "worker error: " + (lines[-1] if lines else str(err))
 
 
 def load_day(cfg: dict, symbol: str, date: str | None = None, lobster_dir: str | None = None):

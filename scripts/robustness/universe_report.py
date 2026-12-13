@@ -146,7 +146,10 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
             **toxicity_fields(tox_by.get(s["symbol"]), s["open_mid"]),
         })
     excluded = [{"date": date, "symbol": sym,
-                 "reason": exclusion_reason(why, _read(C.REPO_ROOT / uni["out_dir"] / f"{sym}.json"))}
+                 "reason": exclusion_reason(
+                     C.run_error(C.REPO_ROOT / uni["out_dir"] / f"{sym}.run.json") or why
+                     if why.startswith("no universe result") else why,
+                     _read(C.REPO_ROOT / uni["out_dir"] / f"{sym}.json"))}
                 for sym, why in boot.get("excluded", [])]
     excluded += [{"date": date, "symbol": sym, "reason": f"not run: {why}"}
                  for sym, why in (uni.get("retired") or {}).items()]

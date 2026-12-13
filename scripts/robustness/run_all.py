@@ -31,7 +31,7 @@ from mm_engine.config import load_config  # noqa: E402
 
 MODULES = {m.NAME: m for m in (bootstrap_ci, sensitivity, baselines, realism, time_of_day,
                                queue_mode, out_of_sample, toxicity)}
-CHEAP = ("bootstrap", "baselines", "time_of_day", "queue_mode")
+CHEAP = ("bootstrap", "baselines", "time_of_day", "queue_mode", "toxicity")
 
 
 def main(argv=None) -> int:

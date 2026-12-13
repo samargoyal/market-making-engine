@@ -241,6 +241,15 @@ def test_summary_cells_survive_a_no_fill_row(C):
 
 
 
+def test_run_error_reads_a_crashed_workers_reason(C, tmp_path):
+    p = tmp_path / "X.run.json"
+    p.write_text(json.dumps({"error": "worker exited 1: Traceback ...\n  raise ValueError(\n"
+                                      "ValueError: only 4 intervals of 5264.08 in the data; need 10\n"}))
+    assert C.run_error(p) == "worker error: ValueError: only 4 intervals of 5264.08 in the data; need 10"
+    p.write_text(json.dumps({"status": "ok"}))
+    assert C.run_error(p) is None and C.run_error(tmp_path / "missing.run.json") is None
+
+
 def test_miss_reason_names_the_failed_half_of_the_rule(C):
     ok = {"realized": -0.001, "realized_ci": [-0.002, 0.0], "adverse_ci": [0.001, 0.003]}
     assert C.miss_reason(ok) == "n/a"

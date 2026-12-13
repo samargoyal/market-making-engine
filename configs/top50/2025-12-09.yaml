@@ -102,19 +102,19 @@ universe:                  # scripts/run_universe.py: many stocks from one ITCH 
   itch_path: data/raw/itch/S120925-v50/S120925-v50.txt.gz   # the Nasdaq main-venue sample day (docs/05)
   date: "2025-12-09"
   window: [34200, 57600]   # seconds after midnight: 9:30-16:00, the export's file window
-  symbols: [SPY, AAPL, PFE, META, AMD, BABA, SSNC, MSFT, PYPL, MU, TSLA, AMZN, FISV, IWM, NFLX, FIS, UAA, INTC, QCOM, VXX, COF, QQQ, PG, NOV, MO, GILD, UVXY, EA, V, NXPI, TXN, OXY, CGNX, CNX, GLW, TMUS, NVDA, AOS, BMY, JPM, PTEN]
-  stress_symbols: [BYND]   # reported separately
+  symbols: ["SPY", "AAPL", "PFE", "META", "AMD", "BABA", "SSNC", "MSFT", "PYPL", "MU", "TSLA", "AMZN", "FISV", "IWM", "NFLX", "FIS", "UAA", "INTC", "QCOM", "VXX", "COF", "QQQ", "PG", "NOV", "MO", "GILD", "UVXY", "EA", "V", "NXPI", "TXN", "OXY", "CGNX", "CNX", "GLW", "TMUS", "NVDA", "AOS", "BMY", "JPM", "PTEN"]
+  stress_symbols: ["BYND"]   # reported separately
   notes: []
-  ticker_map: {META: FB}   # day ticker: fixed-list name (renames only)
+  ticker_map: {"META": "FB"}   # day ticker: fixed-list name (renames only)
   retired:                 # fixed-list names gone by this day: excluded, not replaced
-    MYL: "merged with Upjohn into Viatris (VTRS), 2020-11"
-    TVIX: "ETN delisted, 2020-07"
-    GRUB: "acquired by Just Eat Takeaway, 2021-06"
-    LK: "delisted from Nasdaq, 2020-06"
-    MDR: "delisted after Chapter 11, 2020"
-    WP: "acquired by FIS, 2019-07"
-    DISH: "merged into EchoStar, 2023-12"
-    BERY: "acquired by Amcor, 2025-04"
+    "MYL": "merged with Upjohn into Viatris (VTRS), 2020-11"
+    "TVIX": "ETN delisted, 2020-07"
+    "GRUB": "acquired by Just Eat Takeaway, 2021-06"
+    "LK": "delisted from Nasdaq, 2020-06"
+    "MDR": "delisted after Chapter 11, 2020"
+    "WP": "acquired by FIS, 2019-07"
+    "DISH": "merged into EchoStar, 2023-12"
+    "BERY": "acquired by Amcor, 2025-04"
   archive_parquet: true   # pack each converted pair as Parquet after its run
   lobster_dir: D:/mmdata/2025-12-09   # converted files (git-ignored, untrusted data)
   reference_lobster_dir: D:/mmdata/2025-12-09/_no_reference  # earlier conversions, compared byte for byte

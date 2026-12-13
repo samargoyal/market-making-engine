@@ -53,20 +53,20 @@ Over a minute, that costs us at least the spread we quoted.
 ## Headline: the top-50 universe
 
 <!-- AUTO:headline -->
-Nasdaq main venue, the fixed top-50 list, 5 of 8 sample days (2019-03-27, 2019-07-30, 2019-08-30, 2019-10-30, 2019-12-30): **239 stock-days** of 49 stocks, plus the BYND stress case reported apart.
+Nasdaq main venue, the fixed top-50 list, 6 of 8 sample days (2019-03-27, 2019-07-30, 2019-08-30, 2019-10-18, 2019-10-30, 2019-12-30): **286 stock-days** of 49 stocks, plus the BYND stress case reported apart.
 
 | | all stocks but BYND |
 |---|---|
-| key conclusion holds (per stock-day) | 234 of 239 |
-| inconclusive (an interval includes 0) | 5 |
+| key conclusion holds (per stock-day) | 280 of 286 |
+| inconclusive (an interval includes 0) | 6 |
 | contradicted (significantly against) | 0 |
-| adverse selection > 0 (point estimate) | 239 of 239 |
-| realized half-spread, bps of price | -1.75 [-2.20, -1.34] |
-| adverse selection / effective half-spread | +1.83 [+1.75, +1.91] |
-| net PnL, bps of traded notional | -1.68 [-2.16, -1.28] |
+| adverse selection > 0 (point estimate) | 286 of 286 |
+| realized half-spread, bps of price | -1.77 [-2.24, -1.32] |
+| adverse selection / effective half-spread | +1.81 [+1.74, +1.90] |
+| net PnL, bps of traded notional | -1.70 [-2.21, -1.28] |
 | stock-days with realized or net PnL significantly > 0 | 0 / 0 |
 
-BYND (stress case): the conclusion holds on 4 of 4 days.
+BYND (stress case): the conclusion holds on 5 of 5 days.
 
 Means across stock-days, with 95% intervals from a cluster bootstrap over stocks (2000 replicates, seed 0). Per stock-day, 'holds' means realized ≤ 0 and the lower end of the adverse-selection interval (that day's own block bootstrap) above 0.
 <!-- /AUTO:headline -->
@@ -79,10 +79,10 @@ more.
 <!-- AUTO:groups -->
 | group | stock-days (stocks) | holds | inconclusive | contradicted | realized (bps of price) | adverse / half-spread | net PnL (bps of notional) | join-the-touch holds | placebo holds | time-of-day windows hold |
 |---|---|---|---|---|---|---|---|---|---|---|
-| large-tick | 118 (31) | 118 / 118 | 0 | 0 | -1.47 [-2.14, -0.95] | +1.72 [+1.66, +1.78] | -1.58 [-2.47, -0.93] | 118 / 118 | 314 / 354 | 471 / 472 |
-| small-tick | 121 (32) | 116 / 121 | 5 | 0 | -2.03 [-2.70, -1.45] | +1.94 [+1.82, +2.06] | -1.78 [-2.26, -1.39] | 116 / 121 | 279 / 363 | 414 / 484 |
-| all but the stress case | 239 (49) | 234 / 239 | 5 | 0 | -1.75 [-2.20, -1.34] | +1.83 [+1.75, +1.91] | -1.68 [-2.16, -1.28] | 234 / 239 | 593 / 717 | 885 / 956 |
-| stress case (BYND) | 4 (1) | 4 / 4 | 0 | 0 | -3.48 [n/a, n/a] | +1.75 [n/a, n/a] | -3.68 [n/a, n/a] | 4 / 4 | 11 / 12 | 14 / 16 |
+| large-tick | 142 (31) | 142 / 142 | 0 | 0 | -1.51 [-2.29, -0.93] | +1.69 [+1.64, +1.75] | -1.60 [-2.54, -0.93] | 142 / 142 | 384 / 426 | 566 / 568 |
+| small-tick | 144 (32) | 138 / 144 | 6 | 0 | -2.02 [-2.69, -1.44] | +1.94 [+1.81, +2.06] | -1.81 [-2.36, -1.39] | 137 / 144 | 331 / 432 | 489 / 575 |
+| all but the stress case | 286 (49) | 280 / 286 | 6 | 0 | -1.77 [-2.24, -1.32] | +1.81 [+1.74, +1.90] | -1.70 [-2.21, -1.28] | 279 / 286 | 715 / 858 | 1055 / 1143 |
+| stress case (BYND) | 5 (1) | 5 / 5 | 0 | 0 | -3.55 [n/a, n/a] | +1.74 [n/a, n/a] | -3.74 [n/a, n/a] | 5 / 5 | 13 / 15 | 18 / 20 |
 <!-- /AUTO:groups -->
 
 ### By day
@@ -94,7 +94,7 @@ more.
 | 2019-03-27 | 47 | 45 / 47 | 22 / 25 | 1.69 | -1.49 | 4 | 25,542 |
 | 2019-07-30 | 50 | 50 / 50 | 26 / 24 | 2.00 | -2.37 | 6 | 63,583 |
 | 2019-08-30 | 49 | 49 / 49 | 25 / 24 | 1.71 | -1.56 | 4 | 28,561 |
-| 2019-10-18 | no results yet | | | | | | |
+| 2019-10-18 | 48 | 47 / 48 | 24 / 24 | 1.74 | -1.85 | 8 | 36,033 |
 | 2019-10-30 | 49 | 46 / 49 | 23 / 26 | 1.85 | -1.79 | 9 | 39,012 |
 | 2019-12-30 | 48 | 48 / 48 | 22 / 26 | 1.89 | -1.33 | 5 | 29,643 |
 | 2020-01-30 | no results yet | | | | | | |
@@ -103,12 +103,13 @@ more.
 ### Stock-days where the conclusion is not confirmed
 
 <!-- AUTO:not_confirmed -->
-A stock-day is **contradicted** only if its own intervals significantly disagree with the conclusion (realized half-spread interval above 0, or adverse-selection interval below 0). Otherwise it is **inconclusive**: an interval includes 0. 'Low fill count' means fewer fills than the block's median stock-day (1,916).
+A stock-day is **contradicted** only if its own intervals significantly disagree with the conclusion (realized half-spread interval above 0, or adverse-selection interval below 0). Otherwise it is **inconclusive**: an interval includes 0. 'Low fill count' means fewer fills than the block's median stock-day (1,899).
 
 | date | stock | tick | fills | realized ¢ [95% CI] | adverse ¢ [95% CI] | verdict |
 |---|---|---|---|---|---|---|
 | 2019-03-27 | FISV | small-tick | 603 | +0.036 [-0.363, +0.395] | +1.172 [+0.837, +1.538] | inconclusive (low fill count, CI includes 0) |
 | 2019-03-27 | OXY | small-tick | 206 | +0.046 [-0.953, +1.495] | +1.143 [-0.282, +2.114] | inconclusive (low fill count, CI includes 0) |
+| 2019-10-18 | COF | small-tick | 188 | +0.234 [-0.805, +1.613] | +1.913 [+0.581, +2.868] | inconclusive (low fill count, CI includes 0) |
 | 2019-10-30 | SSNC | small-tick | 551 | +0.337 [-0.141, +0.844] | +0.950 [+0.467, +1.402] | inconclusive (low fill count, CI includes 0) |
 | 2019-10-30 | COF | small-tick | 406 | +0.069 [-2.750, +3.135] | +1.682 [-1.405, +4.495] | inconclusive (low fill count, CI includes 0) |
 | 2019-10-30 | CGNX | small-tick | 442 | -1.133 [-5.441, +3.205] | +3.506 [-0.471, +7.503] | inconclusive (low fill count, CI includes 0) |
@@ -128,6 +129,8 @@ A stock-day is excluded, not replaced, when:
 | 2019-03-27 | LK | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
 | 2019-03-27 | BYND | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
 | 2019-08-30 | WP | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
+| 2019-10-18 | WP | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
+| 2019-10-18 | BERY | worker error: ValueError: only 4 intervals of 5264.08 in the data; need 10 |
 | 2019-10-30 | WP | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
 | 2019-12-30 | MDR | skipped: export checks failed; visible executions printing away from the touch (not one tick through, not a cross, not the midpoint): 10; 27,977 displayed messages below $1 (sub-penny tick); 8 halt messages |
 | 2019-12-30 | WP | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
@@ -297,7 +300,12 @@ activity. One earlier day, 2019-03-27, is run again with that day's own top 50
 by trades.
 
 <!-- AUTO:selection -->
-_Pending: runs once the 2019-03-27 file is downloaded and scanned._
+| list | day | stock-days | holds | inconclusive | contradicted | realized (bps) | adverse / half-spread | net PnL (bps) |
+|---|---|---|---|---|---|---|---|---|
+| fixed top 50 (chosen on 2019-07-30) | 2019-03-27 | 47 | 45 / 47 | 2 | 0 | -1.32 [-1.76, -0.98] | +1.69 [+1.60, +1.79] | -1.49 [-1.93, -1.09] |
+| that day's own top 50 | 2019-03-27 | 49 | 49 / 49 | 0 | 0 | -1.00 [-1.25, -0.79] | +1.66 [+1.61, +1.72] | -1.13 [-1.41, -0.88] |
+
+Names in that day's own top 50 but not in the fixed list: 29.
 <!-- /AUTO:selection -->
 
 ## Recent-era spot check
