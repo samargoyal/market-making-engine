@@ -66,9 +66,14 @@ sim:
   latency: 0.0             # seconds from seeing a state to our new quotes taking effect; 0 = instant (needs the freeze)
   requote_interval: 0.0    # at most one quote decision per this many seconds; 0 = instant (needs the freeze)
   open_hold: 40.0          # s after the first row with no resting quote: skips the opening release (docs/03)
-  use_signal: false        # not built (scope frozen at Stage 3); must stay false
-  use_toxicity: false      # not built (scope frozen at Stage 3); must stay false
-  toxicity_window: 50
+  use_signal: false        # microprice skew: Stage 5, not built yet; must stay false
+  use_toxicity: false      # Stage 4, OFF by default. ON = the pre-registered PRIMARY SPEC
+                           # (docs/02): never switched on results (scripts/robustness/toxicity.py)
+  toxicity_window: 50      # trades in the VPIN-style imbalance window
+  toxicity_trigger: 0.9    # widen while toxicity is in the day's top 10% so far
+  toxicity_min_values: 1000  # warm-up: no trigger before 1,000 values that day (~20 windows)
+  toxicity_scale: 1.0      # half-spread x (1 + scale * toxicity) while triggered
+  toxicity_side: both      # both | hit (the pre-declared one-sided variant)
   terminal_impact_bps: 1.0 # flat exit cost on the notional of |final inventory|
 
 fees:                      # ASSUMED exchange fees, per share; 0 = off. Not in the reconciliation identity
