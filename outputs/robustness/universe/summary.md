@@ -32,18 +32,26 @@ Days with results: 2019-01-30, 2019-03-27, 2019-07-30, 2019-08-30, 2019-10-18, 2
 
 ### Stage 4: toxicity-aware quoting, ON − OFF
 
-Each stock-day run OFF (the headline) and under the pre-registered primary spec and the pre-declared one-sided variant (docs/02), same calibration and fills (`scripts/robustness/toxicity.py`). Means of the change with 95% cluster-bootstrap intervals over stocks; per stock-day, 'lower / higher' counts its paired block-bootstrap interval excluding 0 that way. Measured, not gated.
+Each stock-day run OFF (the headline) and under the pre-registered primary spec and the pre-declared one-sided variant (docs/02), same calibration and fills (`scripts/robustness/toxicity.py`). Means of the change with 95% cluster-bootstrap intervals over stocks; per stock-day, 'lower / higher' counts its paired block-bootstrap interval excluding 0 that way. Measured, not gated. The random-timing control was added AFTER these results (docs/02 fixes its design and reading): the primary's widening shuffled in time; 'timed − random' is primary minus control, and its 'OFF → ON' column reads random → primary.
 
 | group | run | stock-days (stocks) | warm-up reached (median min) | widened (median share of quoted time) | Δ realized half-spread (bps of price) | Δ adverse selection / effective half-spread | Δ net PnL (bps of traded notional) | adverse sel. lower / higher | realized lower / higher | net PnL lower / higher | max drawdown lower | conclusion holds OFF → ON |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | large-tick | primary spec (both sides) | 164 (31) | 164 / 164 (17.2) | 7.3% | +0.025 [-0.017, +0.096] | -0.000 [-0.009, +0.009] | +0.024 [-0.029, +0.090] | 3 / 6 | 5 / 3 | 0 / 55 | 144 / 164 | 164 / 164 → 164 / 164 |
 | large-tick | one-sided (side being hit) | 164 (31) | 164 / 164 (17.2) | 7.3% | +0.023 [+0.005, +0.052] | -0.007 [-0.011, -0.002] | +0.008 [-0.002, +0.021] | 1 / 7 | 7 / 1 | 1 / 30 | 118 / 164 | 164 / 164 → 164 / 164 |
+| large-tick | random timing − OFF (control, added after the results) | 164 (31) | 164 / 164 (17.2) | 8.4% | +0.024 [-0.007, +0.072] | -0.007 [-0.013, -0.002] | -0.015 [-0.062, +0.021] | 4 / 4 | 4 / 5 | 0 / 66 | 145 / 164 | 164 / 164 → 164 / 164 |
+| large-tick | timed (primary) − random timing (control) | 164 (31) | 164 / 164 (17.2) | 7.3% | +0.001 [-0.025, +0.035] | +0.007 [-0.001, +0.016] | +0.039 [-0.030, +0.142] | 5 / 6 | 5 / 4 | 5 / 1 | 77 / 164 | 164 / 164 → 164 / 164 |
 | small-tick | primary spec (both sides) | 169 (32) | 169 / 169 (20.5) | 5.1% | -0.012 [-0.049, +0.022] | -0.002 [-0.016, +0.011] | +0.009 [-0.039, +0.057] | 0 / 7 | 5 / 2 | 3 / 16 | 104 / 169 | 162 / 169 → 161 / 169 |
 | small-tick | one-sided (side being hit) | 169 (32) | 169 / 169 (20.5) | 5.1% | +0.001 [-0.020, +0.026] | -0.002 [-0.011, +0.007] | -0.009 [-0.056, +0.027] | 1 / 6 | 6 / 2 | 4 / 12 | 96 / 169 | 162 / 169 → 163 / 169 |
+| small-tick | random timing − OFF (control, added after the results) | 169 (32) | 169 / 169 (20.5) | 6.1% | -0.021 [-0.050, +0.003] | +0.003 [-0.006, +0.015] | +0.024 [-0.024, +0.085] | 2 / 7 | 5 / 3 | 4 / 16 | 107 / 169 | 162 / 169 → 163 / 169 |
+| small-tick | timed (primary) − random timing (control) | 169 (32) | 169 / 169 (20.5) | 5.1% | +0.009 [-0.024, +0.045] | -0.006 [-0.020, +0.007] | -0.015 [-0.107, +0.051] | 5 / 6 | 6 / 6 | 6 / 3 | 81 / 169 | 163 / 169 → 161 / 169 |
 | all but the stress case | primary spec (both sides) | 333 (49) | 333 / 333 (18.7) | 6.0% | +0.006 [-0.021, +0.044] | -0.001 [-0.009, +0.006] | +0.016 [-0.019, +0.057] | 3 / 13 | 10 / 5 | 3 / 71 | 248 / 333 | 326 / 333 → 325 / 333 |
 | all but the stress case | one-sided (side being hit) | 333 (49) | 333 / 333 (18.7) | 6.0% | +0.012 [-0.003, +0.031] | -0.004 [-0.010, +0.001] | -0.001 [-0.026, +0.018] | 2 / 13 | 13 / 3 | 5 / 42 | 214 / 333 | 326 / 333 → 327 / 333 |
+| all but the stress case | random timing − OFF (control, added after the results) | 333 (49) | 333 / 333 (18.7) | 7.2% | +0.001 [-0.020, +0.027] | -0.002 [-0.007, +0.003] | +0.005 [-0.028, +0.043] | 6 / 11 | 9 / 8 | 4 / 82 | 252 / 333 | 326 / 333 → 327 / 333 |
+| all but the stress case | timed (primary) − random timing (control) | 333 (49) | 333 / 333 (18.7) | 6.0% | +0.005 [-0.016, +0.030] | +0.001 [-0.008, +0.008] | +0.012 [-0.048, +0.072] | 10 / 12 | 11 / 10 | 11 / 4 | 158 / 333 | 327 / 333 → 325 / 333 |
 | stress case (BYND) | primary spec (both sides) | 5 (1) | 5 / 5 (10.4) | 3.2% | -0.038 [n/a, n/a] | +0.007 [n/a, n/a] | +0.083 [n/a, n/a] | 0 / 1 | 1 / 0 | 0 / 1 | 4 / 5 | 5 / 5 → 5 / 5 |
 | stress case (BYND) | one-sided (side being hit) | 5 (1) | 5 / 5 (10.4) | 3.2% | -0.098 [n/a, n/a] | +0.022 [n/a, n/a] | +0.044 [n/a, n/a] | 0 / 0 | 0 / 0 | 0 / 1 | 4 / 5 | 5 / 5 → 5 / 5 |
+| stress case (BYND) | random timing − OFF (control, added after the results) | 5 (1) | 5 / 5 (10.4) | 5.2% | +0.061 [n/a, n/a] | -0.019 [n/a, n/a] | +0.113 [n/a, n/a] | 0 / 0 | 0 / 0 | 0 / 2 | 4 / 5 | 5 / 5 → 5 / 5 |
+| stress case (BYND) | timed (primary) − random timing (control) | 5 (1) | 5 / 5 (10.4) | 3.2% | -0.100 [n/a, n/a] | +0.027 [n/a, n/a] | -0.030 [n/a, n/a] | 0 / 1 | 0 / 0 | 0 / 0 | 2 / 5 | 5 / 5 → 5 / 5 |
 
 
 ### Stock-days where the conclusion is not confirmed

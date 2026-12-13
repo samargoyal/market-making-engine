@@ -172,12 +172,16 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
    1 s to 300 s. tau = the queue-model holding time (6.7 s / 9.0 s).
 4. Toxicity-aware quoting + the ON/OFF ablation (`sim.use_toxicity`, OFF by
    default; spec pre-registered in docs/02). ✅ Built, tested, measured on the
-   13-stock basket and 239 top-50 stock-days; the regression check passes.
-   Result: widening in the day's top 10% of VPIN-style toxicity cuts fills by
-   ~3-12% but leaves the per-fill split unchanged (Δ realized −0.014 bps
-   [−0.035, +0.008] across stock-days); dollar PnL and drawdown improve only
-   because fewer losing fills are taken (PnL per traded notional +0.013 bps,
-   n.s.). See `outputs/robustness/universe/summary.md`.
+   13-stock basket and 333 top-50 stock-days (7 days); the regression check
+   passes. Result: widening in the day's top 10% of VPIN-style toxicity cuts
+   fills by ~3-12% but leaves the per-fill split unchanged (Δ realized
+   +0.006 bps [−0.021, +0.044] across stock-days); dollar PnL and drawdown
+   improve only because fewer losing fills are taken (PnL per traded notional
+   +0.016 bps, n.s.). A random-timing control (added after the results,
+   labelled post-hoc) shuffles the same widening in time: timed − random is
+   0 on every measure (Δ adverse/effective +0.001 [−0.008, +0.008]), so there
+   is no evidence the detector's timing matters. See
+   `outputs/robustness/universe/summary.md`.
 5. Microstructure signal + reservation-price skew + its ablation.
 6. **Walk-forward validation** (`docs/04`) — makes the result defensible.
 7. Stretch: RL maker, or square-root/propagator inventory unwind.

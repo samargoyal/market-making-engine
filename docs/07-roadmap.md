@@ -325,8 +325,14 @@ intervals".
   cluster-bootstrap intervals; the regression check passes.
 - **Status (2026-12-13): done.** Regression check: 4 of 4 Stage 3 tests
   identical on the 13 stocks. The ablation ran on the 13-stock basket (with
-  the grid) and on the five top-50 days with results (239 stock-days); the
-  numbers are in `outputs/robustness/toxicity/` and the universe summary.
+  the grid) and on every top-50 day with results (7 days, 333 stock-days);
+  the numbers are in `outputs/robustness/toxicity/` and the universe summary.
+  The random-timing control (docs/02; added after the results at review,
+  labelled post-hoc, design and reading committed before it ran) ran on all
+  of them. Its pre-declared reading: no evidence that the timing matters.
+  Timed − random is indistinguishable from 0 on adverse selection, realized
+  half-spread and PnL. The regression check passed again with it (4 of 4
+  identical), and every earlier Stage 4 number re-ran byte-identical.
 
 ## Stage 5 — Microstructure signal + skew
 - `signals.microprice_signal` → reservation-price skew; its own ablation.

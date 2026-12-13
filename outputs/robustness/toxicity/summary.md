@@ -17,6 +17,13 @@ Setup (the headline): $20,000 quotes and a $200,000 cap at the opening mid; in-s
 | primary spec (both sides) | 0 / 2 | 1 / 0 | 0 / 5 | 11 of 12 | holds in 12 of 12 runs | 5.5% |
 | one-sided (the side being hit) | 0 / 1 | 1 / 0 | 0 / 3 | 10 of 12 | holds in 12 of 12 runs | 5.5% |
 
+**Random-timing control (added after the Stage 4 results; not pre-registered).** Its design and reading were fixed in docs/02 before it ran: the primary run's widening episodes and the gaps between them are shuffled in time (seeded, one draw per stock-day), so the same amount of widening lands at moments unrelated to the flow. 'timed − random' asks whether the detector's timing matters beyond widening as often.
+
+| run | adverse sel. lower / higher | realized lower / higher | net PnL lower / higher | max drawdown lower than the base | conclusion under ON | widened (median share of quoted time) |
+|---|---|---|---|---|---|---|
+| random timing − OFF (control) | 0 / 0 | 0 / 0 | 0 / 8 | 12 of 12 | holds in 12 of 12 runs | 6.6% |
+| timed (primary) − random timing | 0 / 1 | 1 / 0 | 1 / 0 | 2 of 12 | holds in 12 of 12 runs | 5.5% |
+
 ## Sensitivity: threshold × widening size (symmetric)
 
 Pre-registered grid (docs/02). The top-10% × 1.0 row is the primary spec (the same runs). On a one-tick stock any triggered widening moves the quote one tick back unless scale × toxicity exceeds 1, so sizes differ mainly on small-tick stocks.
@@ -37,7 +44,7 @@ Pre-registered grid (docs/02). The top-10% × 1.0 row is the primary spec (the s
 
 **primary spec (both sides)**
 
-| stock | widened (quoted time) | fills OFF → ON | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown OFF → ON | conclusion ON |
+| stock | widened (quoted time) | fills base → run | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown base → run | conclusion (run) |
 |---|---|---|---|---|---|---|---|
 | AMD | 11.5% | 5,543 → 4,995 | +0.026 [-0.019, +0.068] | -0.027 [-0.069, +0.019] | $271 [$59, $483] | $2,672 → $2,400 | holds |
 | PFE | 9.7% | 8,748 → 8,140 | +0.002 [-0.030, +0.032] | +0.007 [-0.027, +0.037] | $495 [$178, $871] | $3,972 → $3,478 | holds |
@@ -50,7 +57,7 @@ Pre-registered grid (docs/02). The top-10% × 1.0 row is the primary spec (the s
 
 **one-sided (the side being hit)**
 
-| stock | widened (quoted time) | fills OFF → ON | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown OFF → ON | conclusion ON |
+| stock | widened (quoted time) | fills base → run | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown base → run | conclusion (run) |
 |---|---|---|---|---|---|---|---|
 | AMD | 11.5% | 5,543 → 5,313 | -0.013 [-0.044, +0.018] | +0.013 [-0.018, +0.045] | $146 [-$15, $329] | $2,672 → $2,526 | holds |
 | PFE | 9.7% | 8,748 → 8,477 | -0.013 [-0.044, +0.012] | +0.017 [-0.009, +0.045] | $307 [$119, $517] | $3,972 → $3,666 | holds |
@@ -61,38 +68,72 @@ Pre-registered grid (docs/02). The top-10% × 1.0 row is the primary spec (the s
 | SPY | 10.2% | 8,035 → 7,658 | -0.007 [-0.041, +0.027] | +0.007 [-0.026, +0.041] | $22 [-$29, $76] | $531 → $509 | holds |
 | QQQ | 5.3% | 2,713 → 2,576 | -0.004 [-0.036, +0.027] | +0.005 [-0.026, +0.037] | $1 [-$68, $68] | $480 → $479 | holds |
 
+**random timing − OFF (control)** (added after the results)
+
+| stock | widened (quoted time) | fills base → run | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown base → run | conclusion (run) |
+|---|---|---|---|---|---|---|---|
+| AMD | 13.7% | 5,543 → 4,706 | -0.028 [-0.079, +0.021] | +0.028 [-0.021, +0.079] | $441 [$235, $666] | $2,672 → $2,250 | holds |
+| PFE | 10.9% | 8,748 → 7,912 | +0.018 [-0.015, +0.051] | -0.009 [-0.044, +0.023] | $244 [-$83, $572] | $3,972 → $3,727 | holds |
+| MU | 9.3% | 5,463 → 4,987 | +0.007 [-0.030, +0.047] | -0.007 [-0.047, +0.030] | $205 [$76, $337] | $1,896 → $1,686 | holds |
+| INTC | 13.0% | 3,592 → 3,088 | +0.002 [-0.058, +0.055] | -0.000 [-0.053, +0.059] | $216 [$89, $361] | $1,371 → $1,155 | holds |
+| AAPL | 4.9% | 7,455 → 7,125 | -0.003 [-0.036, +0.030] | +0.010 [-0.024, +0.043] | $145 [$25, $268] | $1,923 → $1,776 | holds |
+| MSFT | 6.1% | 4,688 → 4,314 | -0.048 [-0.109, +0.006] | +0.052 [-0.002, +0.112] | $113 [$14, $226] | $1,376 → $1,265 | holds |
+| SPY | 11.4% | 8,035 → 7,002 | +0.001 [-0.030, +0.036] | +0.000 [-0.035, +0.032] | $69 [$15, $119] | $531 → $460 | holds |
+| QQQ | 7.0% | 2,713 → 2,503 | +0.003 [-0.042, +0.049] | -0.002 [-0.048, +0.042] | $28 [-$54, $105] | $480 → $450 | holds |
+
+**timed (primary) − random timing** (added after the results)
+
+| stock | widened (quoted time) | fills base → run | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown base → run | conclusion (run) |
+|---|---|---|---|---|---|---|---|
+| AMD | 11.5% | 4,706 → 4,995 | +0.054 [-0.006, +0.114] | -0.054 [-0.113, +0.006] | -$170 [-$464, $114] | $2,250 → $2,400 | holds |
+| PFE | 9.7% | 7,912 → 8,140 | -0.016 [-0.059, +0.028] | +0.016 [-0.029, +0.059] | $251 [-$165, $706] | $3,727 → $3,478 | holds |
+| MU | 7.8% | 4,987 → 4,868 | +0.032 [-0.013, +0.078] | -0.031 [-0.078, +0.015] | -$136 [-$302, $12] | $1,686 → $1,823 | holds |
+| INTC | 9.9% | 3,088 → 3,213 | +0.007 [-0.057, +0.067] | -0.009 [-0.069, +0.055] | -$73 [-$192, $49] | $1,155 → $1,229 | holds |
+| AAPL | 3.8% | 7,125 → 7,137 | -0.004 [-0.056, +0.049] | +0.002 [-0.051, +0.055] | -$37 [-$197, $120] | $1,776 → $1,814 | holds |
+| MSFT | 5.7% | 4,314 → 4,309 | +0.039 [-0.042, +0.126] | -0.039 [-0.126, +0.042] | $7 [-$136, $138] | $1,265 → $1,252 | holds |
+| SPY | 10.2% | 7,002 → 7,107 | +0.027 [-0.016, +0.074] | -0.027 [-0.074, +0.017] | -$57 [-$119, $3] | $460 → $520 | holds |
+| QQQ | 5.3% | 2,503 → 2,441 | +0.006 [-0.056, +0.065] | -0.005 [-0.065, +0.057] | -$25 [-$119, $59] | $450 → $475 | holds |
+
 | stock | run | fills | fill rate | adverse sel. (¢) [95% CI] | z | realized (¢) [95% CI] | AS / half-spread | net PnL [95% CI] | PnL (bps of notional) | conclusion |
 |---|---|---|---|---|---|---|---|---|---|---|
 | AMD | OFF (headline) | 5,543 | 0.0032 | +0.813 [+0.729, +0.893] | 19.7 | -0.310 [-0.389, -0.228] | 1.62 | -$2,637 [-$3,683, -$1,849] | -0.93 | holds |
 | AMD | primary spec (both sides) | 4,995 | 0.0029 | +0.839 [+0.745, +0.930] | 17.3 | -0.337 [-0.427, -0.243] | 1.67 | -$2,366 [-$3,457, -$1,539] | -0.93 | holds |
 | AMD | one-sided (the side being hit) | 5,313 | 0.0031 | +0.800 [+0.711, +0.893] | 17.2 | -0.297 [-0.388, -0.209] | 1.59 | -$2,491 [-$3,563, -$1,685] | -0.91 | holds |
+| AMD | random timing (control) | 4,706 | 0.0027 | +0.785 [+0.687, +0.884] | 15.1 | -0.283 [-0.380, -0.186] | 1.56 | -$2,196 [-$3,170, -$1,458] | -0.90 | holds |
 | PFE | OFF (headline) | 8,748 | 0.0053 | +0.837 [+0.631, +1.020] | 8.3 | -0.257 [-0.379, -0.076] | 1.44 | -$3,925 [-$7,731, -$1,217] | -0.82 | holds |
 | PFE | primary spec (both sides) | 8,140 | 0.0049 | +0.838 [+0.632, +1.018] | 8.3 | -0.250 [-0.371, -0.069] | 1.43 | -$3,430 [-$6,925, -$969] | -0.77 | holds |
 | PFE | one-sided (the side being hit) | 8,477 | 0.0051 | +0.824 [+0.605, +1.017] | 7.7 | -0.241 [-0.370, -0.045] | 1.41 | -$3,618 [-$7,322, -$898] | -0.78 | holds |
+| PFE | random timing (control) | 7,912 | 0.0048 | +0.854 [+0.632, +1.047] | 8.1 | -0.266 [-0.395, -0.065] | 1.45 | -$3,681 [-$7,344, -$1,052] | -0.85 | holds |
 | MU | OFF (headline) | 5,463 | 0.0024 | +0.775 [+0.718, +0.839] | 25.6 | -0.265 [-0.333, -0.203] | 1.52 | -$1,879 [-$2,359, -$1,437] | -0.64 | holds |
 | MU | primary spec (both sides) | 4,868 | 0.0021 | +0.814 [+0.751, +0.889] | 23.5 | -0.303 [-0.382, -0.237] | 1.59 | -$1,810 [-$2,270, -$1,395] | -0.69 | holds |
 | MU | one-sided (the side being hit) | 5,262 | 0.0023 | +0.821 [+0.762, +0.881] | 27.2 | -0.311 [-0.374, -0.251] | 1.61 | -$1,975 [-$2,458, -$1,545] | -0.69 | holds |
+| MU | random timing (control) | 4,987 | 0.0022 | +0.782 [+0.709, +0.861] | 20.3 | -0.272 [-0.357, -0.194] | 1.53 | -$1,674 [-$2,158, -$1,246] | -0.62 | holds |
 | INTC | OFF (headline) | 3,592 | 0.0023 | +0.819 [+0.734, +0.914] | 18.5 | -0.312 [-0.399, -0.230] | 1.61 | -$1,363 [-$1,819, -$1,005] | -0.66 | holds |
 | INTC | primary spec (both sides) | 3,213 | 0.0021 | +0.827 [+0.737, +0.927] | 17.3 | -0.321 [-0.411, -0.237] | 1.63 | -$1,221 [-$1,648, -$884] | -0.67 | holds |
 | INTC | one-sided (the side being hit) | 3,565 | 0.0023 | +0.827 [+0.747, +0.920] | 18.7 | -0.321 [-0.406, -0.245] | 1.63 | -$1,353 [-$1,797, -$1,010] | -0.67 | holds |
+| INTC | random timing (control) | 3,088 | 0.0020 | +0.820 [+0.717, +0.942] | 14.8 | -0.312 [-0.424, -0.212] | 1.61 | -$1,147 [-$1,560, -$829] | -0.65 | holds |
 | AAPL | OFF (headline) | 7,455 | 0.0032 | +1.082 [+0.876, +1.316] | 9.6 | -0.433 [-0.652, -0.240] | 1.67 | -$1,917 [-$2,857, -$1,209] | -0.21 | holds |
 | AAPL | primary spec (both sides) | 7,137 | 0.0030 | +1.075 [+0.870, +1.311] | 9.5 | -0.421 [-0.639, -0.232] | 1.64 | -$1,809 [-$2,726, -$1,137] | -0.21 | holds |
 | AAPL | one-sided (the side being hit) | 7,289 | 0.0031 | +1.106 [+0.916, +1.324] | 10.4 | -0.455 [-0.659, -0.275] | 1.70 | -$1,863 [-$2,764, -$1,193] | -0.21 | holds |
+| AAPL | random timing (control) | 7,125 | 0.0030 | +1.079 [+0.872, +1.319] | 9.3 | -0.423 [-0.645, -0.230] | 1.65 | -$1,772 [-$2,687, -$1,106] | -0.20 | holds |
 | MSFT | OFF (headline) | 4,688 | 0.0020 | +0.984 [+0.807, +1.211] | 9.6 | -0.447 [-0.653, -0.282] | 1.83 | -$1,360 [-$1,943, -$961] | -0.32 | holds |
 | MSFT | primary spec (both sides) | 4,309 | 0.0018 | +0.975 [+0.783, +1.220] | 8.7 | -0.434 [-0.653, -0.254] | 1.80 | -$1,239 [-$1,837, -$837] | -0.32 | holds |
 | MSFT | one-sided (the side being hit) | 4,534 | 0.0019 | +0.962 [+0.784, +1.195] | 9.2 | -0.422 [-0.632, -0.258] | 1.78 | -$1,254 [-$1,813, -$875] | -0.31 | holds |
+| MSFT | random timing (control) | 4,314 | 0.0018 | +0.936 [+0.735, +1.179] | 8.4 | -0.395 [-0.615, -0.204] | 1.73 | -$1,247 [-$1,849, -$838] | -0.32 | holds |
 | SPY | OFF (headline) | 8,035 | 0.0021 | +0.691 [+0.640, +0.747] | 24.7 | -0.176 [-0.232, -0.124] | 1.34 | -$526 [-$625, -$425] | -0.07 | holds |
 | SPY | primary spec (both sides) | 7,107 | 0.0018 | +0.720 [+0.660, +0.781] | 22.8 | -0.203 [-0.266, -0.144] | 1.39 | -$514 [-$621, -$417] | -0.08 | holds |
 | SPY | one-sided (the side being hit) | 7,658 | 0.0020 | +0.685 [+0.633, +0.737] | 25.8 | -0.169 [-0.223, -0.118] | 1.33 | -$504 [-$598, -$418] | -0.07 | holds |
+| SPY | random timing (control) | 7,002 | 0.0018 | +0.692 [+0.632, +0.753] | 22.5 | -0.176 [-0.237, -0.115] | 1.34 | -$457 [-$562, -$360] | -0.07 | holds |
 | QQQ | OFF (headline) | 2,713 | 0.0008 | +0.724 [+0.647, +0.798] | 18.7 | -0.217 [-0.293, -0.138] | 1.43 | -$478 [-$628, -$341] | -0.12 | holds |
 | QQQ | primary spec (both sides) | 2,441 | 0.0007 | +0.732 [+0.649, +0.812] | 17.3 | -0.224 [-0.305, -0.140] | 1.44 | -$476 [-$646, -$312] | -0.14 | holds |
 | QQQ | one-sided (the side being hit) | 2,576 | 0.0008 | +0.720 [+0.639, +0.799] | 17.1 | -0.212 [-0.294, -0.129] | 1.42 | -$477 [-$628, -$346] | -0.13 | holds |
+| QQQ | random timing (control) | 2,503 | 0.0008 | +0.726 [+0.642, +0.809] | 16.6 | -0.219 [-0.303, -0.135] | 1.43 | -$451 [-$587, -$317] | -0.13 | holds |
 
 ## Small-tick: median spread of two ticks or more
 
 **primary spec (both sides)**
 
-| stock | widened (quoted time) | fills OFF → ON | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown OFF → ON | conclusion ON |
+| stock | widened (quoted time) | fills base → run | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown base → run | conclusion (run) |
 |---|---|---|---|---|---|---|---|
 | FB | 3.9% | 3,511 → 3,342 | -0.103 [-0.208, +0.032] | +0.122 [-0.015, +0.227] | $226 [$39, $452] | $2,193 → $1,979 | holds |
 | TSLA | 3.2% | 2,209 → 2,124 | +0.063 [-0.252, +0.434] | -0.010 [-0.381, +0.295] | $155 [-$96, $389] | $4,507 → $4,353 | holds |
@@ -101,45 +142,80 @@ Pre-registered grid (docs/02). The top-10% × 1.0 row is the primary spec (the s
 
 **one-sided (the side being hit)**
 
-| stock | widened (quoted time) | fills OFF → ON | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown OFF → ON | conclusion ON |
+| stock | widened (quoted time) | fills base → run | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown base → run | conclusion (run) |
 |---|---|---|---|---|---|---|---|
 | FB | 3.9% | 3,511 → 3,457 | +0.021 [-0.089, +0.156] | -0.018 [-0.152, +0.092] | $26 [-$153, $201] | $2,193 → $2,158 | holds |
 | TSLA | 3.2% | 2,209 → 2,176 | +0.028 [-0.256, +0.336] | -0.014 [-0.333, +0.274] | $95 [-$69, $261] | $4,507 → $4,414 | holds |
 | NFLX | 2.9% | 1,976 → 1,964 | -0.185 [-0.479, +0.025] | +0.194 [-0.018, +0.493] | $106 [$7, $213] | $3,904 → $3,802 | holds |
 | AMZN | 4.4% | 2,119 → 2,083 | +0.185 [-0.553, +0.854] | -0.174 [-0.844, +0.572] | $3 [-$61, $72] | $1,541 → $1,549 | holds |
 
+**random timing − OFF (control)** (added after the results)
+
+| stock | widened (quoted time) | fills base → run | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown base → run | conclusion (run) |
+|---|---|---|---|---|---|---|---|
+| FB | 4.8% | 3,511 → 3,341 | +0.035 [-0.093, +0.218] | -0.019 [-0.201, +0.105] | $216 [$4, $457] | $2,193 → $1,977 | holds |
+| TSLA | 5.1% | 2,209 → 2,167 | -0.107 [-0.451, +0.196] | +0.134 [-0.174, +0.476] | $256 [$4, $510] | $4,507 → $4,261 | holds |
+| NFLX | 5.4% | 1,976 → 1,921 | -0.235 [-0.673, +0.095] | +0.239 [-0.097, +0.676] | $123 [-$12, $267] | $3,904 → $3,778 | holds |
+| AMZN | 5.1% | 2,119 → 2,008 | -0.103 [-1.307, +1.082] | +0.235 [-0.941, +1.445] | $45 [-$45, $146] | $1,541 → $1,505 | holds |
+
+**timed (primary) − random timing** (added after the results)
+
+| stock | widened (quoted time) | fills base → run | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown base → run | conclusion (run) |
+|---|---|---|---|---|---|---|---|
+| FB | 3.9% | 3,341 → 3,342 | -0.138 [-0.295, +0.020] | +0.141 [-0.018, +0.298] | $10 [-$217, $236] | $1,977 → $1,979 | holds |
+| TSLA | 3.2% | 2,167 → 2,124 | +0.170 [-0.142, +0.564] | -0.145 [-0.551, +0.176] | -$101 [-$444, $206] | $4,261 → $4,353 | holds |
+| NFLX | 2.9% | 1,921 → 1,920 | +0.540 [+0.193, +1.003] | -0.521 [-0.984, -0.176] | -$208 [-$375, -$55] | $3,778 → $3,993 | holds |
+| AMZN | 4.4% | 2,008 → 2,075 | +0.133 [-1.569, +1.709] | -0.208 [-1.836, +1.463] | -$25 [-$173, $121] | $1,505 → $1,539 | holds |
+
 | stock | run | fills | fill rate | adverse sel. (¢) [95% CI] | z | realized (¢) [95% CI] | AS / half-spread | net PnL [95% CI] | PnL (bps of notional) | conclusion |
 |---|---|---|---|---|---|---|---|---|---|---|
 | FB | OFF (headline) | 3,511 | 0.0023 | +2.098 [+1.512, +2.640] | 7.3 | -1.013 [-1.557, -0.464] | 1.93 | -$2,140 [-$4,128, -$846] | -0.59 | holds |
 | FB | primary spec (both sides) | 3,342 | 0.0022 | +1.995 [+1.453, +2.531] | 7.3 | -0.891 [-1.425, -0.385] | 1.81 | -$1,915 [-$3,711, -$758] | -0.55 | holds |
 | FB | one-sided (the side being hit) | 3,457 | 0.0023 | +2.119 [+1.558, +2.648] | 7.5 | -1.031 [-1.550, -0.505] | 1.95 | -$2,114 [-$4,096, -$851] | -0.59 | holds |
+| FB | random timing (control) | 3,341 | 0.0022 | +2.133 [+1.508, +2.742] | 6.7 | -1.032 [-1.642, -0.444] | 1.94 | -$1,925 [-$3,738, -$714] | -0.56 | holds |
 | TSLA | OFF (headline) | 2,209 | 0.0026 | +7.464 [+5.690, +9.418] | 7.7 | -3.853 [-5.776, -2.098] | 2.07 | -$4,458 [-$7,138, -$2,199] | -1.68 | holds |
 | TSLA | primary spec (both sides) | 2,124 | 0.0025 | +7.527 [+5.653, +9.465] | 7.6 | -3.863 [-5.794, -2.023] | 2.05 | -$4,304 [-$6,883, -$2,081] | -1.66 | holds |
 | TSLA | one-sided (the side being hit) | 2,176 | 0.0026 | +7.492 [+5.550, +9.434] | 7.4 | -3.866 [-5.824, -1.933] | 2.07 | -$4,363 [-$7,036, -$2,108] | -1.66 | holds |
+| TSLA | random timing (control) | 2,167 | 0.0026 | +7.357 [+5.430, +9.329] | 7.2 | -3.719 [-5.670, -1.819] | 2.02 | -$4,202 [-$6,912, -$1,960] | -1.62 | holds |
 | NFLX | OFF (headline) | 1,976 | 0.0029 | +8.056 [+6.318, +9.492] | 9.7 | -4.416 [-5.831, -2.723] | 2.21 | -$3,893 [-$7,015, -$1,553] | -1.61 | holds |
 | NFLX | primary spec (both sides) | 1,920 | 0.0028 | +8.361 [+6.605, +9.717] | 10.4 | -4.698 [-6.039, -2.973] | 2.28 | -$3,978 [-$7,094, -$1,654] | -1.69 | holds |
 | NFLX | one-sided (the side being hit) | 1,964 | 0.0029 | +7.871 [+6.001, +9.319] | 9.1 | -4.222 [-5.635, -2.391] | 2.16 | -$3,788 [-$6,908, -$1,451] | -1.58 | holds |
+| NFLX | random timing (control) | 1,921 | 0.0028 | +7.821 [+5.881, +9.328] | 8.7 | -4.178 [-5.665, -2.294] | 2.15 | -$3,770 [-$6,913, -$1,430] | -1.61 | holds |
 | AMZN | OFF (headline) | 2,119 | 0.0028 | +25.032 [+20.604, +29.078] | 11.5 | -10.594 [-14.613, -6.154] | 1.73 | -$1,531 [-$2,429, -$898] | -0.53 | holds |
 | AMZN | primary spec (both sides) | 2,075 | 0.0028 | +25.061 [+20.210, +29.431] | 10.7 | -10.567 [-14.903, -5.742] | 1.73 | -$1,511 [-$2,439, -$828] | -0.54 | holds |
 | AMZN | one-sided (the side being hit) | 2,083 | 0.0028 | +25.217 [+20.622, +29.341] | 11.4 | -10.767 [-14.871, -6.205] | 1.75 | -$1,528 [-$2,433, -$883] | -0.54 | holds |
+| AMZN | random timing (control) | 2,008 | 0.0027 | +24.928 [+21.106, +28.419] | 13.4 | -10.359 [-13.745, -6.635] | 1.71 | -$1,486 [-$2,399, -$843] | -0.54 | holds |
 
 ## Stress case, reported separately
 
 **primary spec (both sides)**
 
-| stock | widened (quoted time) | fills OFF → ON | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown OFF → ON | conclusion ON |
+| stock | widened (quoted time) | fills base → run | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown base → run | conclusion (run) |
 |---|---|---|---|---|---|---|---|
 | BYND | 3.2% | 4,796 → 4,662 | -0.437 [-1.008, +0.156] | +0.536 [-0.057, +1.113] | $2,233 [$1,150, $3,500] | $27,846 → $25,614 | holds |
 
 **one-sided (the side being hit)**
 
-| stock | widened (quoted time) | fills OFF → ON | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown OFF → ON | conclusion ON |
+| stock | widened (quoted time) | fills base → run | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown base → run | conclusion (run) |
 |---|---|---|---|---|---|---|---|
 | BYND | 3.2% | 4,796 → 4,684 | -0.121 [-0.674, +0.420] | +0.151 [-0.399, +0.705] | $1,575 [$540, $2,718] | $27,846 → $26,296 | holds |
+
+**random timing − OFF (control)** (added after the results)
+
+| stock | widened (quoted time) | fills base → run | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown base → run | conclusion (run) |
+|---|---|---|---|---|---|---|---|
+| BYND | 6.7% | 4,796 → 4,640 | +0.104 [-0.616, +0.724] | +0.092 [-0.565, +0.869] | $1,140 [$138, $2,342] | $27,846 → $26,706 | holds |
+
+**timed (primary) − random timing** (added after the results)
+
+| stock | widened (quoted time) | fills base → run | Δ adverse sel. (¢) [95% CI] | Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown base → run | conclusion (run) |
+|---|---|---|---|---|---|---|---|
+| BYND | 3.2% | 4,640 → 4,662 | -0.541 [-1.376, +0.457] | +0.444 [-0.594, +1.314] | $1,093 [-$449, $2,746] | $26,706 → $25,614 | holds |
 
 | stock | run | fills | fill rate | adverse sel. (¢) [95% CI] | z | realized (¢) [95% CI] | AS / half-spread | net PnL [95% CI] | PnL (bps of notional) | conclusion |
 |---|---|---|---|---|---|---|---|---|---|---|
 | BYND | OFF (headline) | 4,796 | 0.0064 | +22.236 [+18.592, +25.653] | 12.1 | -11.185 [-14.490, -7.642] | 2.01 | -$27,779 [-$40,775, -$17,501] | -5.81 | holds |
 | BYND | primary spec (both sides) | 4,662 | 0.0062 | +21.800 [+18.162, +25.150] | 12.0 | -10.649 [-13.878, -7.171] | 1.96 | -$25,546 [-$37,508, -$16,192] | -5.52 | holds |
 | BYND | one-sided (the side being hit) | 4,684 | 0.0063 | +22.116 [+18.527, +25.421] | 12.3 | -11.035 [-14.227, -7.601] | 2.00 | -$26,205 [-$38,570, -$16,436] | -5.63 | holds |
+| BYND | random timing (control) | 4,640 | 0.0062 | +22.341 [+18.315, +26.010] | 11.5 | -11.093 [-14.706, -7.237] | 1.99 | -$26,639 [-$39,571, -$16,448] | -5.74 | holds |
 

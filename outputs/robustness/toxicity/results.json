@@ -187,6 +187,175 @@
      },
      "widened_share_steps": 0.1318558481141212,
      "widened_share_time": 0.11485712363116256
+    },
+    "random": {
+     "settings": {
+      "control": "random_timing",
+      "seed": 3778433569,
+      "use_toxicity": false
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 4706,
+      "fills_per_minute": 12.066677358063039,
+      "fill_rate": 0.0027071726268375956,
+      "filled_volume": 732723.0,
+      "traded_notional": 24478521.740000002,
+      "effective": 0.005022354077549252,
+      "realized": -0.0028274803366910638,
+      "realized_ci": [
+       -0.003801514364025334,
+       -0.0018637824336637193
+      ],
+      "adverse": 0.007849834414240316,
+      "adverse_se": 0.0005203831892026679,
+      "adverse_ci": [
+       0.006874059310699176,
+       0.008836134960249731
+      ],
+      "adverse_z": 15.08471944735157,
+      "adverse_over_half_spread": 1.562979091683393,
+      "pnl_gross": -2194.6550000000825,
+      "pnl_net": -2196.3922745000823,
+      "pnl_ci": [
+       -3170.3648995000435,
+       -1457.7423995001195
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.8972732495161214,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 513.0,
+      "inventory_min": -856.0,
+      "inventory_max": 600.0,
+      "mean_holding_time": 15.503063249398862,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 2250.100000000072
+     },
+     "diff": {
+      "adverse": -0.0002793013064767494,
+      "adverse_ci": [
+       -0.0007926709855458234,
+       0.00020954243245305482
+      ],
+      "realized": 0.0002763110681558716,
+      "realized_ci": [
+       -0.00020930724680154995,
+       0.0007883271472821025
+      ],
+      "pnl_net": 441.06285250004885,
+      "pnl_net_ci": [
+       234.90497749998679,
+       665.6468525000938
+      ],
+      "fills": -837
+     },
+     "widened_share_steps": 0.1318558481141212,
+     "widened_share_time": 0.13693498887643513
+    },
+    "timed_vs_random": {
+     "settings": {
+      "control": "timed_minus_random"
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 4995,
+      "fills_per_minute": 12.807703655657646,
+      "fill_rate": 0.002873472299324346,
+      "filled_volume": 758999.0,
+      "traded_notional": 25348330.12,
+      "effective": 0.0050243286154600525,
+      "realized": -0.003368937159845596,
+      "realized_ci": [
+       -0.00427346390331873,
+       -0.0024336396646496366
+      ],
+      "adverse": 0.008393265775305648,
+      "adverse_se": 0.0004857583480655965,
+      "adverse_ci": [
+       0.007450015207856923,
+       0.009303189396181327
+      ],
+      "adverse_z": 17.278685603097916,
+      "adverse_over_half_spread": 1.6705248437531028,
+      "pnl_gross": -2364.3450000000776,
+      "pnl_net": -2366.0213175000777,
+      "pnl_ci": [
+       -3456.906692500037,
+       -1538.9701924999986
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.9334032286542107,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 495.0,
+      "inventory_min": -856.0,
+      "inventory_max": 602.0,
+      "mean_holding_time": 15.21387563995587,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 2400.010000000075
+     },
+     "base_eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 4706,
+      "fills_per_minute": 12.066677358063039,
+      "fill_rate": 0.0027071726268375956,
+      "filled_volume": 732723.0,
+      "traded_notional": 24478521.740000002,
+      "effective": 0.005022354077549252,
+      "realized": -0.0028274803366910638,
+      "realized_ci": [
+       -0.003801514364025334,
+       -0.0018637824336637193
+      ],
+      "adverse": 0.007849834414240316,
+      "adverse_se": 0.0005203831892026679,
+      "adverse_ci": [
+       0.006874059310699176,
+       0.008836134960249731
+      ],
+      "adverse_z": 15.08471944735157,
+      "adverse_over_half_spread": 1.562979091683393,
+      "pnl_gross": -2194.6550000000825,
+      "pnl_net": -2196.3922745000823,
+      "pnl_ci": [
+       -3170.3648995000435,
+       -1457.7423995001195
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.8972732495161214,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 513.0,
+      "inventory_min": -856.0,
+      "inventory_max": 600.0,
+      "mean_holding_time": 15.503063249398862,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 2250.100000000072
+     },
+     "diff": {
+      "adverse": 0.0005434313610653326,
+      "adverse_ci": [
+       -5.758031138981009e-05,
+       0.0011360904923809014
+      ],
+      "realized": -0.0005414568231545324,
+      "realized_ci": [
+       -0.0011292397127097634,
+       6.221694776612009e-05
+      ],
+      "pnl_net": -169.62904299999536,
+      "pnl_net_ci": [
+       -463.8197930000075,
+       113.93183200005107
+      ],
+      "fills": 289
+     },
+     "widened_share_steps": 0.1318558481141212,
+     "widened_share_time": 0.11485712363116256
     }
    },
    "warmup_seconds": 87.00565664699388,
@@ -998,6 +1167,175 @@
        517.1048829999045
       ],
       "fills": -271
+     },
+     "widened_share_steps": 0.101101509610288,
+     "widened_share_time": 0.09677466053699346
+    },
+    "random": {
+     "settings": {
+      "control": "random_timing",
+      "seed": 1726446839,
+      "use_toxicity": false
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 7912,
+      "fills_per_minute": 20.287287470203133,
+      "fill_rate": 0.004784093011668785,
+      "filled_volume": 1107609.0,
+      "traded_notional": 43392331.519999996,
+      "effective": 0.005880167185335002,
+      "realized": -0.0026635213411171452,
+      "realized_ci": [
+       -0.003947663708870582,
+       -0.0006467604816264601
+      ],
+      "adverse": 0.008543688526452146,
+      "adverse_se": 0.0010550131105340644,
+      "adverse_ci": [
+       0.006320189739529793,
+       0.010465274380246038
+      ],
+      "adverse_z": 8.098182326973355,
+      "adverse_over_half_spread": 1.4529669407631647,
+      "pnl_gross": -3678.360000000008,
+      "pnl_net": -3680.9570580000077,
+      "pnl_ci": [
+       -7343.616683000038,
+       -1052.0650579999688
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.8482966757164028,
+      "share_steps_at_cap": 8.924780981050519e-05,
+      "final_inventory": -669.0,
+      "inventory_min": -4543.0,
+      "inventory_max": 3116.0,
+      "mean_holding_time": 9.748698871327612,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 3727.4950000000026
+     },
+     "diff": {
+      "adverse": 0.0001756624395170183,
+      "adverse_ci": [
+       -0.00014858680635235536,
+       0.0005084065292415485
+      ],
+      "realized": -8.864422954358393e-05,
+      "realized_ci": [
+       -0.00044432244980080417,
+       0.00023326581339286535
+      ],
+      "pnl_net": 244.07717400002502,
+      "pnl_net_ci": [
+       -82.74982599992701,
+       571.5544240001052
+      ],
+      "fills": -836
+     },
+     "widened_share_steps": 0.101101509610288,
+     "widened_share_time": 0.10948364955326934
+    },
+    "timed_vs_random": {
+     "settings": {
+      "control": "timed_minus_random"
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 8140,
+      "fills_per_minute": 20.87190596656389,
+      "fill_rate": 0.004921816283230573,
+      "filled_volume": 1133414.0,
+      "traded_notional": 44412439.32000001,
+      "effective": 0.005879624287973735,
+      "realized": -0.002503922912114343,
+      "realized_ci": [
+       -0.0037067187844149678,
+       -0.0006906774371091371
+      ],
+      "adverse": 0.008383547200088078,
+      "adverse_se": 0.0010160349749372634,
+      "adverse_ci": [
+       0.00631606617860245,
+       0.010184616187198738
+      ],
+      "adverse_z": 8.251238792843457,
+      "adverse_over_half_spread": 1.425864441242598,
+      "pnl_gross": -3429.0200000000614,
+      "pnl_net": -3429.6877040000613,
+      "pnl_ci": [
+       -6925.29470400028,
+       -968.7272039999672
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.7722358322380164,
+      "share_steps_at_cap": 8.924780981050519e-05,
+      "final_inventory": -172.0,
+      "inventory_min": -4543.0,
+      "inventory_max": 3116.0,
+      "mean_holding_time": 9.147512778089894,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 3478.155000000056
+     },
+     "base_eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 7912,
+      "fills_per_minute": 20.287287470203133,
+      "fill_rate": 0.004784093011668785,
+      "filled_volume": 1107609.0,
+      "traded_notional": 43392331.519999996,
+      "effective": 0.005880167185335002,
+      "realized": -0.0026635213411171452,
+      "realized_ci": [
+       -0.003947663708870582,
+       -0.0006467604816264601
+      ],
+      "adverse": 0.008543688526452146,
+      "adverse_se": 0.0010550131105340644,
+      "adverse_ci": [
+       0.006320189739529793,
+       0.010465274380246038
+      ],
+      "adverse_z": 8.098182326973355,
+      "adverse_over_half_spread": 1.4529669407631647,
+      "pnl_gross": -3678.360000000008,
+      "pnl_net": -3680.9570580000077,
+      "pnl_ci": [
+       -7343.616683000038,
+       -1052.0650579999688
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.8482966757164028,
+      "share_steps_at_cap": 8.924780981050519e-05,
+      "final_inventory": -669.0,
+      "inventory_min": -4543.0,
+      "inventory_max": 3116.0,
+      "mean_holding_time": 9.748698871327612,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 3727.4950000000026
+     },
+     "diff": {
+      "adverse": -0.0001601413263640685,
+      "adverse_ci": [
+       -0.000587169535416915,
+       0.0002788912545088668
+      ],
+      "realized": 0.0001595984290028024,
+      "realized_ci": [
+       -0.00029058150380149704,
+       0.0005852619289601153
+      ],
+      "pnl_net": 251.26935399994636,
+      "pnl_net_ci": [
+       -164.71464599992936,
+       706.131103999846
+      ],
+      "fills": 228
      },
      "widened_share_steps": 0.101101509610288,
      "widened_share_time": 0.09677466053699346
@@ -1815,6 +2153,175 @@
      },
      "widened_share_steps": 0.08709187447746364,
      "widened_share_time": 0.0775777281565923
+    },
+    "random": {
+     "settings": {
+      "control": "random_timing",
+      "seed": 1962072688,
+      "use_toxicity": false
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 4987,
+      "fills_per_minute": 12.787194973297211,
+      "fill_rate": 0.002184412223597609,
+      "filled_volume": 572549.0,
+      "traded_notional": 26951899.18,
+      "effective": 0.005099164770817918,
+      "realized": -0.002724603103385609,
+      "realized_ci": [
+       -0.0035684701608667056,
+       -0.0019384702218648868
+      ],
+      "adverse": 0.007823767874203528,
+      "adverse_se": 0.00038490907763009404,
+      "adverse_ci": [
+       0.007090090344548218,
+       0.008614551680068505
+      ],
+      "adverse_z": 20.326275291751728,
+      "adverse_over_half_spread": 1.5343234089979363,
+      "pnl_gross": -1672.8549999999323,
+      "pnl_net": -1673.9799204999322,
+      "pnl_ci": [
+       -2157.965920499919,
+       -1246.0777954999028
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.6210990584819828,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 237.0,
+      "inventory_min": -731.0,
+      "inventory_max": 818.0,
+      "mean_holding_time": 13.023430531554734,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1685.7799999999334
+     },
+     "diff": {
+      "adverse": 7.317180065224971e-05,
+      "adverse_ci": [
+       -0.00029800288634020177,
+       0.00046502713568310973
+      ],
+      "realized": -7.149299015186137e-05,
+      "realized_ci": [
+       -0.00046566351012305453,
+       0.00030011360312658006
+      ],
+      "pnl_net": 204.66174800003796,
+      "pnl_net_ci": [
+       75.5853730000511,
+       337.1904980000683
+      ],
+      "fills": -476
+     },
+     "widened_share_steps": 0.08709187447746364,
+     "widened_share_time": 0.0932662992768248
+    },
+    "timed_vs_random": {
+     "settings": {
+      "control": "timed_minus_random"
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 4868,
+      "fills_per_minute": 12.482066398638626,
+      "fill_rate": 0.0021322634054892205,
+      "filled_volume": 556752.0,
+      "traded_notional": 26217878.259999998,
+      "effective": 0.005106257742489371,
+      "realized": -0.0030332447097515943,
+      "realized_ci": [
+       -0.0038155971650905766,
+       -0.002369786819387435
+      ],
+      "adverse": 0.008139502452240965,
+      "adverse_se": 0.0003458675144324803,
+      "adverse_ci": [
+       0.007512530930971655,
+       0.008891766895539615
+      ],
+      "adverse_z": 23.533584718405073,
+      "adverse_over_half_spread": 1.594024991044194,
+      "pnl_gross": -1809.169999999971,
+      "pnl_net": -1810.432568999971,
+      "pnl_ci": [
+       -2270.2916940000187,
+       -1394.5600690000083
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.6905335935448695,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 266.0,
+      "inventory_min": -726.0,
+      "inventory_max": 820.0,
+      "mean_holding_time": 13.844665411779244,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1823.1749999999738
+     },
+     "base_eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 4987,
+      "fills_per_minute": 12.787194973297211,
+      "fill_rate": 0.002184412223597609,
+      "filled_volume": 572549.0,
+      "traded_notional": 26951899.18,
+      "effective": 0.005099164770817918,
+      "realized": -0.002724603103385609,
+      "realized_ci": [
+       -0.0035684701608667056,
+       -0.0019384702218648868
+      ],
+      "adverse": 0.007823767874203528,
+      "adverse_se": 0.00038490907763009404,
+      "adverse_ci": [
+       0.007090090344548218,
+       0.008614551680068505
+      ],
+      "adverse_z": 20.326275291751728,
+      "adverse_over_half_spread": 1.5343234089979363,
+      "pnl_gross": -1672.8549999999323,
+      "pnl_net": -1673.9799204999322,
+      "pnl_ci": [
+       -2157.965920499919,
+       -1246.0777954999028
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.6210990584819828,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 237.0,
+      "inventory_min": -731.0,
+      "inventory_max": 818.0,
+      "mean_holding_time": 13.023430531554734,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1685.7799999999334
+     },
+     "diff": {
+      "adverse": 0.00031573457803743717,
+      "adverse_ci": [
+       -0.00012935992810525325,
+       0.0007808390915851214
+      ],
+      "realized": -0.0003086416063659853,
+      "realized_ci": [
+       -0.0007818801030991141,
+       0.00015329018980824233
+      ],
+      "pnl_net": -136.45264850003878,
+      "pnl_net_ci": [
+       -301.9657735000369,
+       12.381851499929246
+      ],
+      "fills": -119
+     },
+     "widened_share_steps": 0.08709187447746364,
+     "widened_share_time": 0.0775777281565923
     }
    },
    "warmup_seconds": 136.56733781300136,
@@ -2626,6 +3133,175 @@
        97.95240999995028
       ],
       "fills": -27
+     },
+     "widened_share_steps": 0.11844501150664907,
+     "widened_share_time": 0.09850572555770029
+    },
+    "random": {
+     "settings": {
+      "control": "random_timing",
+      "seed": 1246344536,
+      "use_toxicity": false
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 3088,
+      "fills_per_minute": 7.917951545634644,
+      "fill_rate": 0.0019751608176193556,
+      "filled_volume": 341351.0,
+      "traded_notional": 17735723.89,
+      "effective": 0.005086104208329596,
+      "realized": -0.0031188322048711146,
+      "realized_ci": [
+       -0.00423587520701083,
+       -0.0021234075550869316
+      ],
+      "adverse": 0.008204936413200711,
+      "adverse_se": 0.0005556348745653985,
+      "adverse_ci": [
+       0.007172800657512517,
+       0.009416628206462344
+      ],
+      "adverse_z": 14.766777228694249,
+      "adverse_over_half_spread": 1.6132065087780452,
+      "pnl_gross": -1146.8049999999694,
+      "pnl_net": -1147.1927124999693,
+      "pnl_ci": [
+       -1560.2190875000006,
+       -828.9542124999424
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.6468259878283261,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 75.0,
+      "inventory_min": -969.0,
+      "inventory_max": 542.0,
+      "mean_holding_time": 21.40149972986059,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1155.324999999969
+     },
+     "diff": {
+      "adverse": 1.7401718737855912e-05,
+      "adverse_ci": [
+       -0.0005800104149042429,
+       0.0005488750517342895
+      ],
+      "realized": -2.479260257378258e-06,
+      "realized_ci": [
+       -0.0005338840357055969,
+       0.0005912047277858818
+      ],
+      "pnl_net": 216.2855935000316,
+      "pnl_net_ci": [
+       89.05296850000836,
+       360.93946850005545
+      ],
+      "fills": -504
+     },
+     "widened_share_steps": 0.11844501150664907,
+     "widened_share_time": 0.13032938506793953
+    },
+    "timed_vs_random": {
+     "settings": {
+      "control": "timed_minus_random"
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 3213,
+      "fills_per_minute": 8.238464480610139,
+      "fill_rate": 0.002055073146020846,
+      "filled_volume": 350870.0,
+      "traded_notional": 18233684.220000003,
+      "effective": 0.005065304393419968,
+      "realized": -0.003206491632920887,
+      "realized_ci": [
+       -0.004105978181131879,
+       -0.00236693719070403
+      ],
+      "adverse": 0.008271796026340855,
+      "adverse_se": 0.00047843529678807777,
+      "adverse_ci": [
+       0.007374186774312496,
+       0.009266983259907532
+      ],
+      "adverse_z": 17.289267915374637,
+      "adverse_over_half_spread": 1.6330303934125354,
+      "pnl_gross": -1220.4700000000032,
+      "pnl_net": -1220.5630510000033,
+      "pnl_ci": [
+       -1647.6289260000271,
+       -884.1625509999917
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.6694001257635047,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 18.0,
+      "inventory_min": -969.0,
+      "inventory_max": 542.0,
+      "mean_holding_time": 20.483969609831675,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1229.2749999999987
+     },
+     "base_eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 3088,
+      "fills_per_minute": 7.917951545634644,
+      "fill_rate": 0.0019751608176193556,
+      "filled_volume": 341351.0,
+      "traded_notional": 17735723.89,
+      "effective": 0.005086104208329596,
+      "realized": -0.0031188322048711146,
+      "realized_ci": [
+       -0.00423587520701083,
+       -0.0021234075550869316
+      ],
+      "adverse": 0.008204936413200711,
+      "adverse_se": 0.0005556348745653985,
+      "adverse_ci": [
+       0.007172800657512517,
+       0.009416628206462344
+      ],
+      "adverse_z": 14.766777228694249,
+      "adverse_over_half_spread": 1.6132065087780452,
+      "pnl_gross": -1146.8049999999694,
+      "pnl_net": -1147.1927124999693,
+      "pnl_ci": [
+       -1560.2190875000006,
+       -828.9542124999424
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.6468259878283261,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 75.0,
+      "inventory_min": -969.0,
+      "inventory_max": 542.0,
+      "mean_holding_time": 21.40149972986059,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1155.324999999969
+     },
+     "diff": {
+      "adverse": 6.685961314014353e-05,
+      "adverse_ci": [
+       -0.000571629169749425,
+       0.0006677083785732524
+      ],
+      "realized": -8.765942804977219e-05,
+      "realized_ci": [
+       -0.000685942624228392,
+       0.0005479980372215044
+      ],
+      "pnl_net": -73.370338500034,
+      "pnl_net_ci": [
+       -192.30771350003232,
+       49.00941149996898
+      ],
+      "fills": 125
      },
      "widened_share_steps": 0.11844501150664907,
      "widened_share_time": 0.09850572555770029
@@ -3443,6 +4119,175 @@
      },
      "widened_share_steps": 0.05239118435910723,
      "widened_share_time": 0.03801646871787588
+    },
+    "random": {
+     "settings": {
+      "control": "random_timing",
+      "seed": 1635334350,
+      "use_toxicity": false
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 7125,
+      "fills_per_minute": 18.269237398996488,
+      "fill_rate": 0.003011611505919877,
+      "filled_volume": 418479.0,
+      "traded_notional": 87300018.78,
+      "effective": 0.006556328607164159,
+      "realized": -0.004234082126925136,
+      "realized_ci": [
+       -0.006453810449974317,
+       -0.002299154831703324
+      ],
+      "adverse": 0.010790410734089297,
+      "adverse_se": 0.0011578827556763679,
+      "adverse_ci": [
+       0.008721647426336496,
+       0.013192578913140083
+      ],
+      "adverse_z": 9.319087516582078,
+      "adverse_over_half_spread": 1.6458007797685,
+      "pnl_gross": -1762.3300000002928,
+      "pnl_net": -1771.9589070002928,
+      "pnl_ci": [
+       -2687.1191570003834,
+       -1106.460782000299
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.202973485202301,
+      "share_steps_at_cap": 0.0006494864200539016,
+      "final_inventory": -461.0,
+      "inventory_min": -941.0,
+      "inventory_max": 912.0,
+      "mean_holding_time": 7.242001280027685,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1776.230000000246
+     },
+     "diff": {
+      "adverse": -3.131529564401672e-05,
+      "adverse_ci": [
+       -0.0003596117483169563,
+       0.00029849764572635086
+      ],
+      "realized": 9.808336953561533e-05,
+      "realized_ci": [
+       -0.00023922798670198412,
+       0.0004286330321446145
+      ],
+      "pnl_net": 144.97363299991434,
+      "pnl_net_ci": [
+       25.231382999993198,
+       268.40125799990943
+      ],
+      "fills": -330
+     },
+     "widened_share_steps": 0.05239118435910723,
+     "widened_share_time": 0.049305257989756
+    },
+    "timed_vs_random": {
+     "settings": {
+      "control": "timed_minus_random"
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 7137,
+      "fills_per_minute": 18.300006640931638,
+      "fill_rate": 0.0030166046396622012,
+      "filled_volume": 419251.0,
+      "traded_notional": 87461001.34,
+      "effective": 0.006538484422529103,
+      "realized": -0.004211333982859156,
+      "realized_ci": [
+       -0.0063906184797344594,
+       -0.002318763530946637
+      ],
+      "adverse": 0.010749818405388259,
+      "adverse_se": 0.0011340273297819649,
+      "adverse_ci": [
+       0.008700978138365793,
+       0.01311409207459274
+      ],
+      "adverse_z": 9.479329221682061,
+      "adverse_over_half_spread": 1.644084119608593,
+      "pnl_gross": -1799.8300000000309,
+      "pnl_net": -1809.250037000031,
+      "pnl_ci": [
+       -2725.8999120000267,
+       -1137.230537000099
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.20686363170788172,
+      "share_steps_at_cap": 0.0006083275848160118,
+      "final_inventory": -451.0,
+      "inventory_min": -941.0,
+      "inventory_max": 799.0,
+      "mean_holding_time": 7.269419970863849,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1814.0799999999972
+     },
+     "base_eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 7125,
+      "fills_per_minute": 18.269237398996488,
+      "fill_rate": 0.003011611505919877,
+      "filled_volume": 418479.0,
+      "traded_notional": 87300018.78,
+      "effective": 0.006556328607164159,
+      "realized": -0.004234082126925136,
+      "realized_ci": [
+       -0.006453810449974317,
+       -0.002299154831703324
+      ],
+      "adverse": 0.010790410734089297,
+      "adverse_se": 0.0011578827556763679,
+      "adverse_ci": [
+       0.008721647426336496,
+       0.013192578913140083
+      ],
+      "adverse_z": 9.319087516582078,
+      "adverse_over_half_spread": 1.6458007797685,
+      "pnl_gross": -1762.3300000002928,
+      "pnl_net": -1771.9589070002928,
+      "pnl_ci": [
+       -2687.1191570003834,
+       -1106.460782000299
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.202973485202301,
+      "share_steps_at_cap": 0.0006494864200539016,
+      "final_inventory": -461.0,
+      "inventory_min": -941.0,
+      "inventory_max": 912.0,
+      "mean_holding_time": 7.242001280027685,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1776.230000000246
+     },
+     "diff": {
+      "adverse": -4.059232870103763e-05,
+      "adverse_ci": [
+       -0.0005582311073945804,
+       0.00048804082690680136
+      ],
+      "realized": 2.2748144065980018e-05,
+      "realized_ci": [
+       -0.00050557620039641,
+       0.0005515437710121872
+      ],
+      "pnl_net": -37.29112999973813,
+      "pnl_net_ci": [
+       -197.19862999976633,
+       119.72887000021291
+      ],
+      "fills": 12
+     },
+     "widened_share_steps": 0.05239118435910723,
+     "widened_share_time": 0.03801646871787588
     }
    },
    "warmup_seconds": 77.17152563200216,
@@ -4254,6 +5099,175 @@
        202.09701100003983
       ],
       "fills": -154
+     },
+     "widened_share_steps": 0.0662912186402929,
+     "widened_share_time": 0.056996435656304203
+    },
+    "random": {
+     "settings": {
+      "control": "random_timing",
+      "seed": 3181808622,
+      "use_toxicity": false
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 4314,
+      "fills_per_minute": 11.061559769099599,
+      "fill_rate": 0.0018466438083497066,
+      "filled_volume": 276615.0,
+      "traded_notional": 38891186.07,
+      "effective": 0.005411919517466721,
+      "realized": -0.003949201424709278,
+      "realized_ci": [
+       -0.006145516462822035,
+       -0.0020369603749624396
+      ],
+      "adverse": 0.009361120942175997,
+      "adverse_se": 0.0011156585703041093,
+      "adverse_ci": [
+       0.007346217002628637,
+       0.011788758643883627
+      ],
+      "adverse_z": 8.390668248641981,
+      "adverse_over_half_spread": 1.729722866713633,
+      "pnl_gross": -1244.28999999999,
+      "pnl_net": -1246.54979599999,
+      "pnl_ci": [
+       -1849.3255460000928,
+       -838.4291709998848
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.3205224427345396,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 161.0,
+      "inventory_min": -606.0,
+      "inventory_max": 776.0,
+      "mean_holding_time": 10.257445497618583,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1264.869999999988
+     },
+     "diff": {
+      "adverse": -0.00048227601655775887,
+      "adverse_ci": [
+       -0.0010916341234415733,
+       6.453822612125574e-05
+      ],
+      "realized": 0.0005240350150405087,
+      "realized_ci": [
+       -2.0275152692507897e-05,
+       0.0011243023652142364
+      ],
+      "pnl_net": 113.01169600005073,
+      "pnl_net_ci": [
+       14.284321000102272,
+       225.90669600003605
+      ],
+      "fills": -374
+     },
+     "widened_share_steps": 0.0662912186402929,
+     "widened_share_time": 0.06113555339843322
+    },
+    "timed_vs_random": {
+     "settings": {
+      "control": "timed_minus_random"
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 4309,
+      "fills_per_minute": 11.048739231583257,
+      "fill_rate": 0.0018444521968414452,
+      "filled_volume": 276645.0,
+      "traded_notional": 38896982.24,
+      "effective": 0.00541339232153593,
+      "realized": -0.004338238602279549,
+      "realized_ci": [
+       -0.006526900208605359,
+       -0.002540337463936429
+      ],
+      "adverse": 0.00975163092381548,
+      "adverse_se": 0.0011245457747900988,
+      "adverse_ci": [
+       0.007826124537920502,
+       0.012201439689953866
+      ],
+      "adverse_z": 8.671617592121283,
+      "adverse_over_half_spread": 1.8013900239635081,
+      "pnl_gross": -1235.080000000089,
+      "pnl_net": -1239.417124000089,
+      "pnl_ci": [
+       -1837.4036240001576,
+       -837.3978740001304
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.3186409465785047,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 309.0,
+      "inventory_min": -582.0,
+      "inventory_max": 703.0,
+      "mean_holding_time": 10.483853566299114,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1252.37000000009
+     },
+     "base_eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 4314,
+      "fills_per_minute": 11.061559769099599,
+      "fill_rate": 0.0018466438083497066,
+      "filled_volume": 276615.0,
+      "traded_notional": 38891186.07,
+      "effective": 0.005411919517466721,
+      "realized": -0.003949201424709278,
+      "realized_ci": [
+       -0.006145516462822035,
+       -0.0020369603749624396
+      ],
+      "adverse": 0.009361120942175997,
+      "adverse_se": 0.0011156585703041093,
+      "adverse_ci": [
+       0.007346217002628637,
+       0.011788758643883627
+      ],
+      "adverse_z": 8.390668248641981,
+      "adverse_over_half_spread": 1.729722866713633,
+      "pnl_gross": -1244.28999999999,
+      "pnl_net": -1246.54979599999,
+      "pnl_ci": [
+       -1849.3255460000928,
+       -838.4291709998848
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.3205224427345396,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 161.0,
+      "inventory_min": -606.0,
+      "inventory_max": 776.0,
+      "mean_holding_time": 10.257445497618583,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1264.869999999988
+     },
+     "diff": {
+      "adverse": 0.0003905099816394822,
+      "adverse_ci": [
+       -0.00042335087616544805,
+       0.0012621031052425385
+      ],
+      "realized": -0.00038903717757027105,
+      "realized_ci": [
+       -0.0012587735627202707,
+       0.0004179050519904858
+      ],
+      "pnl_net": 7.132671999901049,
+      "pnl_net_ci": [
+       -136.3322030001382,
+       137.82592199991424
+      ],
+      "fills": -5
      },
      "widened_share_steps": 0.0662912186402929,
      "widened_share_time": 0.056996435656304203
@@ -5071,6 +6085,175 @@
      },
      "widened_share_steps": 0.04993734910302253,
      "widened_share_time": 0.039482046406340884
+    },
+    "random": {
+     "settings": {
+      "control": "random_timing",
+      "seed": 3954925984,
+      "use_toxicity": false
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 3341,
+      "fills_per_minute": 8.566674716621165,
+      "fill_rate": 0.0022208233597913315,
+      "filled_volume": 175522.0,
+      "traded_notional": 34454771.0,
+      "effective": 0.011005075169414172,
+      "realized": -0.010323469464784104,
+      "realized_ci": [
+       -0.01641878025703351,
+       -0.004435110392512746
+      ],
+      "adverse": 0.021328544634198275,
+      "adverse_se": 0.003193188406716578,
+      "adverse_ci": [
+       0.015077189954685878,
+       0.027420401855385954
+      ],
+      "adverse_z": 6.67938809665463,
+      "adverse_over_half_spread": 1.9380644208115525,
+      "pnl_gross": -1923.8400000000247,
+      "pnl_net": -1924.5493800000247,
+      "pnl_ci": [
+       -3737.7425050000443,
+       -713.9375050000289
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.5585726806891343,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": -36.0,
+      "inventory_min": -896.0,
+      "inventory_max": 799.0,
+      "mean_holding_time": 16.03464538394275,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1977.1100000000006
+     },
+     "diff": {
+      "adverse": 0.00034788502056262716,
+      "adverse_ci": [
+       -0.0009290471034928951,
+       0.002176850683745828
+      ],
+      "realized": -0.0001927499669247025,
+      "realized_ci": [
+       -0.0020052963724167794,
+       0.00104888265265515
+      ],
+      "pnl_net": 215.7423600000559,
+      "pnl_net_ci": [
+       3.9751100000468527,
+       456.6453600002338
+      ],
+      "fills": -170
+     },
+     "widened_share_steps": 0.04981111717910184,
+     "widened_share_time": 0.04778289785704789
+    },
+    "timed_vs_random": {
+     "settings": {
+      "control": "timed_minus_random"
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 3342,
+      "fills_per_minute": 8.569238821594713,
+      "fill_rate": 0.002221647569050894,
+      "filled_volume": 175759.0,
+      "traded_notional": 34501329.260000005,
+      "effective": 0.011036843735571749,
+      "realized": -0.008914588459447393,
+      "realized_ci": [
+       -0.01424857146900984,
+       -0.0038456207128593142
+      ],
+      "adverse": 0.01995143219501914,
+      "adverse_se": 0.002750330022469774,
+      "adverse_ci": [
+       0.014530458117059684,
+       0.02530826307830829
+      ],
+      "adverse_z": 7.254195689978658,
+      "adverse_over_half_spread": 1.8077117582733977,
+      "pnl_gross": -1913.789999999989,
+      "pnl_net": -1914.597904999989,
+      "pnl_ci": [
+       -3711.463530000027,
+       -758.2786550000466
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.55493453326731,
+      "share_steps_at_cap": 0.0001178967224711153,
+      "final_inventory": -41.0,
+      "inventory_min": -965.0,
+      "inventory_max": 802.0,
+      "mean_holding_time": 16.507863248013084,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1979.1599999999744
+     },
+     "base_eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 3341,
+      "fills_per_minute": 8.566674716621165,
+      "fill_rate": 0.0022208233597913315,
+      "filled_volume": 175522.0,
+      "traded_notional": 34454771.0,
+      "effective": 0.011005075169414172,
+      "realized": -0.010323469464784104,
+      "realized_ci": [
+       -0.01641878025703351,
+       -0.004435110392512746
+      ],
+      "adverse": 0.021328544634198275,
+      "adverse_se": 0.003193188406716578,
+      "adverse_ci": [
+       0.015077189954685878,
+       0.027420401855385954
+      ],
+      "adverse_z": 6.67938809665463,
+      "adverse_over_half_spread": 1.9380644208115525,
+      "pnl_gross": -1923.8400000000247,
+      "pnl_net": -1924.5493800000247,
+      "pnl_ci": [
+       -3737.7425050000443,
+       -713.9375050000289
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.5585726806891343,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": -36.0,
+      "inventory_min": -896.0,
+      "inventory_max": 799.0,
+      "mean_holding_time": 16.03464538394275,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1977.1100000000006
+     },
+     "diff": {
+      "adverse": -0.0013771124391791338,
+      "adverse_ci": [
+       -0.0029517863174091923,
+       0.00019917425177456906
+      ],
+      "realized": 0.001408881005336711,
+      "realized_ci": [
+       -0.000180210689124503,
+       0.002982621483710306
+      ],
+      "pnl_net": 9.95147500003577,
+      "pnl_net_ci": [
+       -217.00227499994537,
+       236.2704750000693
+      ],
+      "fills": 1
+     },
+     "widened_share_steps": 0.04993734910302253,
+     "widened_share_time": 0.039482046406340884
     }
    },
    "warmup_seconds": 37.933736022998346,
@@ -5882,6 +7065,175 @@
        260.5458499999983
       ],
       "fills": -33
+     },
+     "widened_share_steps": 0.05116539813277561,
+     "widened_share_time": 0.032315928397075824
+    },
+    "random": {
+     "settings": {
+      "control": "random_timing",
+      "seed": 559087364,
+      "use_toxicity": false
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 2167,
+      "fills_per_minute": 5.556501051396994,
+      "fill_rate": 0.0025974617512669667,
+      "filled_volume": 108997.0,
+      "traded_notional": 25893520.500000004,
+      "effective": 0.03638461679720116,
+      "realized": -0.037185178723912214,
+      "realized_ci": [
+       -0.05670068058900361,
+       -0.0181907354107173
+      ],
+      "adverse": 0.07356979552111337,
+      "adverse_se": 0.010177192771814678,
+      "adverse_ci": [
+       0.0542961151160503,
+       0.09329131012819615
+      ],
+      "adverse_z": 7.228888866570546,
+      "adverse_over_half_spread": 2.022002758230853,
+      "pnl_gross": -4201.909999999974,
+      "pnl_net": -4202.176474999975,
+      "pnl_ci": [
+       -6912.413100000061,
+       -1959.8473500000052
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -1.6228679584145285,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": -11.0,
+      "inventory_min": -540.0,
+      "inventory_max": 359.0,
+      "mean_holding_time": 24.739613555154012,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 4260.899999999943
+     },
+     "diff": {
+      "adverse": -0.0010700986445439653,
+      "adverse_ci": [
+       -0.004512438026992476,
+       0.0019636484993168068
+      ],
+      "realized": 0.0013421991854108833,
+      "realized_ci": [
+       -0.0017417968306269768,
+       0.004759222105898656
+      ],
+      "pnl_net": 256.17464999995536,
+      "pnl_net_ci": [
+       4.352774999848133,
+       509.58302499978953
+      ],
+      "fills": -42
+     },
+     "widened_share_steps": 0.05116539813277561,
+     "widened_share_time": 0.05073673213428614
+    },
+    "timed_vs_random": {
+     "settings": {
+      "control": "timed_minus_random"
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 2124,
+      "fills_per_minute": 5.446242839486486,
+      "fill_rate": 0.002545889539078925,
+      "filled_volume": 109180.0,
+      "traded_notional": 25937299.159999996,
+      "effective": 0.03663387561741422,
+      "realized": -0.03863168138668024,
+      "realized_ci": [
+       -0.05793612991269031,
+       -0.02023166853051474
+      ],
+      "adverse": 0.07526555700409446,
+      "adverse_se": 0.009875822862746636,
+      "adverse_ci": [
+       0.05653223550094745,
+       0.09465369943457212
+      ],
+      "adverse_z": 7.62119349953203,
+      "adverse_over_half_spread": 2.054534382060203,
+      "pnl_gross": -4303.599999999933,
+      "pnl_net": -4303.648449999933,
+      "pnl_ci": [
+       -6882.736574999981,
+       -2081.1158250000412
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -1.6592508045852887,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 2.0,
+      "inventory_min": -540.0,
+      "inventory_max": 353.0,
+      "mean_holding_time": 24.787757433519754,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 4353.289999999921
+     },
+     "base_eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 2167,
+      "fills_per_minute": 5.556501051396994,
+      "fill_rate": 0.0025974617512669667,
+      "filled_volume": 108997.0,
+      "traded_notional": 25893520.500000004,
+      "effective": 0.03638461679720116,
+      "realized": -0.037185178723912214,
+      "realized_ci": [
+       -0.05670068058900361,
+       -0.0181907354107173
+      ],
+      "adverse": 0.07356979552111337,
+      "adverse_se": 0.010177192771814678,
+      "adverse_ci": [
+       0.0542961151160503,
+       0.09329131012819615
+      ],
+      "adverse_z": 7.228888866570546,
+      "adverse_over_half_spread": 2.022002758230853,
+      "pnl_gross": -4201.909999999974,
+      "pnl_net": -4202.176474999975,
+      "pnl_ci": [
+       -6912.413100000061,
+       -1959.8473500000052
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -1.6228679584145285,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": -11.0,
+      "inventory_min": -540.0,
+      "inventory_max": 359.0,
+      "mean_holding_time": 24.739613555154012,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 4260.899999999943
+     },
+     "diff": {
+      "adverse": 0.0016957614829810896,
+      "adverse_ci": [
+       -0.0014215739889739635,
+       0.005640754018730778
+      ],
+      "realized": -0.0014465026627680233,
+      "realized_ci": [
+       -0.005510629763652063,
+       0.0017624289542477079
+      ],
+      "pnl_net": -101.47197499995855,
+      "pnl_net_ci": [
+       -444.29672499998304,
+       205.51165000003476
+      ],
+      "fills": -43
      },
      "widened_share_steps": 0.05116539813277561,
      "widened_share_time": 0.032315928397075824
@@ -6699,6 +8051,175 @@
      },
      "widened_share_steps": 0.05124740640439372,
      "widened_share_time": 0.0286564989090591
+    },
+    "random": {
+     "settings": {
+      "control": "random_timing",
+      "seed": 1906284593,
+      "use_toxicity": false
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 1921,
+      "fills_per_minute": 4.925645078304765,
+      "fill_rate": 0.0028045433309974305,
+      "filled_volume": 71502.0,
+      "traded_notional": 23350980.91,
+      "effective": 0.03643377962601215,
+      "realized": -0.04177713932480078,
+      "realized_ci": [
+       -0.05665005036741909,
+       -0.022941580427217154
+      ],
+      "adverse": 0.07821091895081293,
+      "adverse_se": 0.00897975522279911,
+      "adverse_ci": [
+       0.05881371470128524,
+       0.09328031294213458
+      ],
+      "adverse_z": 8.709693862505256,
+      "adverse_over_half_spread": 2.146659494393321,
+      "pnl_gross": -3767.6499999999905,
+      "pnl_net": -3770.2577199999905,
+      "pnl_ci": [
+       -6912.687095000044,
+       -1430.1144699999602
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -1.6146035725571541,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": -80.0,
+      "inventory_min": -447.0,
+      "inventory_max": 414.0,
+      "mean_holding_time": 24.54169008100693,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 3778.254999999983
+     },
+     "diff": {
+      "adverse": -0.0023539666488386762,
+      "adverse_ci": [
+       -0.006732895178042803,
+       0.0009539353451166032
+      ],
+      "realized": 0.002387223069473199,
+      "realized_ci": [
+       -0.0009737251774072469,
+       0.006755414671060698
+      ],
+      "pnl_net": 123.07922799998914,
+      "pnl_net_ci": [
+       -12.049271999946287,
+       267.44935300011974
+      ],
+      "fills": -55
+     },
+     "widened_share_steps": 0.05124740640439372,
+     "widened_share_time": 0.05425925714234184
+    },
+    "timed_vs_random": {
+     "settings": {
+      "control": "timed_minus_random"
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 1920,
+      "fills_per_minute": 4.923080973630999,
+      "fill_rate": 0.0028031284081004573,
+      "filled_volume": 72195.0,
+      "traded_notional": 23578750.759999998,
+      "effective": 0.036626339777272456,
+      "realized": -0.04698314912121679,
+      "realized_ci": [
+       -0.06039397841524868,
+       -0.02972816744828495
+      ],
+      "adverse": 0.08360948889848924,
+      "adverse_se": 0.008040121214181167,
+      "adverse_ci": [
+       0.0660487373397343,
+       0.09716845754525605
+      ],
+      "adverse_z": 10.399033381613553,
+      "adverse_over_half_spread": 2.2827694333347224,
+      "pnl_gross": -3975.3349999999336,
+      "pnl_net": -3977.7797374999336,
+      "pnl_ci": [
+       -7093.726112499911,
+       -1654.139487499896
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -1.6870188662615704,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": -75.0,
+      "inventory_min": -447.0,
+      "inventory_max": 414.0,
+      "mean_holding_time": 25.174903498910414,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 3992.734999999935
+     },
+     "base_eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 1921,
+      "fills_per_minute": 4.925645078304765,
+      "fill_rate": 0.0028045433309974305,
+      "filled_volume": 71502.0,
+      "traded_notional": 23350980.91,
+      "effective": 0.03643377962601215,
+      "realized": -0.04177713932480078,
+      "realized_ci": [
+       -0.05665005036741909,
+       -0.022941580427217154
+      ],
+      "adverse": 0.07821091895081293,
+      "adverse_se": 0.00897975522279911,
+      "adverse_ci": [
+       0.05881371470128524,
+       0.09328031294213458
+      ],
+      "adverse_z": 8.709693862505256,
+      "adverse_over_half_spread": 2.146659494393321,
+      "pnl_gross": -3767.6499999999905,
+      "pnl_net": -3770.2577199999905,
+      "pnl_ci": [
+       -6912.687095000044,
+       -1430.1144699999602
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -1.6146035725571541,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": -80.0,
+      "inventory_min": -447.0,
+      "inventory_max": 414.0,
+      "mean_holding_time": 24.54169008100693,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 3778.254999999983
+     },
+     "diff": {
+      "adverse": 0.005398569947676304,
+      "adverse_ci": [
+       0.001933808610216191,
+       0.010033886916487739
+      ],
+      "realized": -0.005206009796416007,
+      "realized_ci": [
+       -0.00984020417357553,
+       -0.001764534393472082
+      ],
+      "pnl_net": -207.5220174999431,
+      "pnl_net_ci": [
+       -374.6077674997933,
+       -55.49189249989929
+      ],
+      "fills": -1
+     },
+     "widened_share_steps": 0.05124740640439372,
+     "widened_share_time": 0.0286564989090591
     }
    },
    "warmup_seconds": 185.55444078599976,
@@ -7510,6 +9031,175 @@
        71.71957000007325
       ],
       "fills": -36
+     },
+     "widened_share_steps": 0.05720396893003951,
+     "widened_share_time": 0.043721792043823225
+    },
+    "random": {
+     "settings": {
+      "control": "random_timing",
+      "seed": 2649248090,
+      "use_toxicity": false
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 2008,
+      "fills_per_minute": 5.14873616419685,
+      "fill_rate": 0.0026661674241609474,
+      "filled_volume": 14456.0,
+      "traded_notional": 27445502.04,
+      "effective": 0.14569227522161224,
+      "realized": -0.10359188124384419,
+      "realized_ci": [
+       -0.137450476680242,
+       -0.06635370250609748
+      ],
+      "adverse": 0.24928415646545643,
+      "adverse_se": 0.018648880314311184,
+      "adverse_ci": [
+       0.21106376791223302,
+       0.28418824121138986
+      ],
+      "adverse_z": 13.367245232098751,
+      "adverse_over_half_spread": 1.7110320783052553,
+      "pnl_gross": -1483.0000000000618,
+      "pnl_net": -1485.659370000062,
+      "pnl_ci": [
+       -2398.779870000063,
+       -843.2643700000575
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.5413125137353334,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 14.0,
+      "inventory_min": -51.0,
+      "inventory_max": 41.0,
+      "mean_holding_time": 23.426259177004805,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1505.375000000051
+     },
+     "diff": {
+      "adverse": -0.0010342255930095856,
+      "adverse_ci": [
+       -0.013068148419607508,
+       0.010818763903754736
+      ],
+      "realized": 0.0023452433056119354,
+      "realized_ci": [
+       -0.00941393333488612,
+       0.014446407047584962
+      ],
+      "pnl_net": 45.13981999995008,
+      "pnl_net_ci": [
+       -45.439305000105016,
+       145.89856999988945
+      ],
+      "fills": -111
+     },
+     "widened_share_steps": 0.05720396893003951,
+     "widened_share_time": 0.05078105286644664
+    },
+    "timed_vs_random": {
+     "settings": {
+      "control": "timed_minus_random"
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 2075,
+      "fills_per_minute": 5.320531643779115,
+      "fill_rate": 0.002754941635067818,
+      "filled_volume": 14856.0,
+      "traded_notional": 28205413.47,
+      "effective": 0.14494046804434055,
+      "realized": -0.1056692212946451,
+      "realized_ci": [
+       -0.14903327656981216,
+       -0.05741696760333041
+      ],
+      "adverse": 0.25060968933898564,
+      "adverse_se": 0.023374837371866193,
+      "adverse_ci": [
+       0.20209618232742818,
+       0.2943098046838978
+      ],
+      "adverse_z": 10.72134472433241,
+      "adverse_over_half_spread": 1.7290525739320677,
+      "pnl_gross": -1507.9899999999798,
+      "pnl_net": -1510.6493699999799,
+      "pnl_ci": [
+       -2438.9653700000254,
+       -827.803245000137
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.5355884506379406,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 14.0,
+      "inventory_min": -49.0,
+      "inventory_max": 42.0,
+      "mean_holding_time": 23.31781800957616,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1539.1649999999718
+     },
+     "base_eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 2008,
+      "fills_per_minute": 5.14873616419685,
+      "fill_rate": 0.0026661674241609474,
+      "filled_volume": 14456.0,
+      "traded_notional": 27445502.04,
+      "effective": 0.14569227522161224,
+      "realized": -0.10359188124384419,
+      "realized_ci": [
+       -0.137450476680242,
+       -0.06635370250609748
+      ],
+      "adverse": 0.24928415646545643,
+      "adverse_se": 0.018648880314311184,
+      "adverse_ci": [
+       0.21106376791223302,
+       0.28418824121138986
+      ],
+      "adverse_z": 13.367245232098751,
+      "adverse_over_half_spread": 1.7110320783052553,
+      "pnl_gross": -1483.0000000000618,
+      "pnl_net": -1485.659370000062,
+      "pnl_ci": [
+       -2398.779870000063,
+       -843.2643700000575
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.5413125137353334,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 14.0,
+      "inventory_min": -51.0,
+      "inventory_max": 41.0,
+      "mean_holding_time": 23.426259177004805,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 1505.375000000051
+     },
+     "diff": {
+      "adverse": 0.0013255328735292116,
+      "adverse_ci": [
+       -0.0156927684828131,
+       0.01709468402482293
+      ],
+      "realized": -0.002077340050800902,
+      "realized_ci": [
+       -0.018357164399621644,
+       0.014627042135609928
+      ],
+      "pnl_net": -24.989999999917927,
+      "pnl_net_ci": [
+       -173.40012499986318,
+       120.66287500013156
+      ],
+      "fills": 67
      },
      "widened_share_steps": 0.05720396893003951,
      "widened_share_time": 0.043721792043823225
@@ -8327,6 +10017,175 @@
      },
      "widened_share_steps": 0.10769665181808341,
      "widened_share_time": 0.1020502940509735
+    },
+    "random": {
+     "settings": {
+      "control": "random_timing",
+      "seed": 125206614,
+      "use_toxicity": false
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 7002,
+      "fills_per_minute": 17.953848563617075,
+      "fill_rate": 0.001789840241037954,
+      "filled_volume": 227309.0,
+      "traded_notional": 68311761.41,
+      "effective": 0.00516469056020422,
+      "realized": -0.001757653187683004,
+      "realized_ci": [
+       -0.002368302592477002,
+       -0.0011524245584794417
+      ],
+      "adverse": 0.0069223437478872244,
+      "adverse_se": 0.0003076876854204136,
+      "adverse_ci": [
+       0.0063185614672716765,
+       0.007532705213591653
+      ],
+      "adverse_z": 22.49795515354727,
+      "adverse_over_half_spread": 1.3403211029187978,
+      "pnl_gross": -456.3399999999938,
+      "pnl_net": -457.0318629999938,
+      "pnl_ci": [
+       -562.2961129999823,
+       -359.9789879999495
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.0669038323074319,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 23.0,
+      "inventory_min": -252.0,
+      "inventory_max": 235.0,
+      "mean_holding_time": 6.778306054735965,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 459.93999999999687
+     },
+     "diff": {
+      "adverse": 9.11166109599567e-06,
+      "adverse_ci": [
+       -0.0003028752219348619,
+       0.0003577196555042378
+      ],
+      "realized": 4.388147109559695e-06,
+      "realized_ci": [
+       -0.0003452417438684192,
+       0.00031977962491552684
+      ],
+      "pnl_net": 68.5982179999479,
+      "pnl_net_ci": [
+       14.955843000013784,
+       119.19421800004872
+      ],
+      "fills": -1033
+     },
+     "widened_share_steps": 0.10769665181808341,
+     "widened_share_time": 0.11385786153297059
+    },
+    "timed_vs_random": {
+     "settings": {
+      "control": "timed_minus_random"
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 7107,
+      "fills_per_minute": 18.223079368984084,
+      "fill_rate": 0.0018166277030229074,
+      "filled_volume": 225394.0,
+      "traded_notional": 67736321.97,
+      "effective": 0.005165665115094403,
+      "realized": -0.0020315284192151273,
+      "realized_ci": [
+       -0.0026551655671989906,
+       -0.0014362467248861927
+      ],
+      "adverse": 0.00719719353430953,
+      "adverse_se": 0.00031518981043702696,
+      "adverse_ci": [
+       0.006597282417998626,
+       0.0078076420737180595
+      ],
+      "adverse_z": 22.83447400894797,
+      "adverse_over_half_spread": 1.3932752847796641,
+      "pnl_gross": -513.3099999999567,
+      "pnl_net": -513.6709719999567,
+      "pnl_ci": [
+       -621.1282219999648,
+       -416.9044719999898
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.07583390374036819,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 12.0,
+      "inventory_min": -196.0,
+      "inventory_max": 192.0,
+      "mean_holding_time": 6.796073162837813,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 519.8849999999602
+     },
+     "base_eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 7002,
+      "fills_per_minute": 17.953848563617075,
+      "fill_rate": 0.001789840241037954,
+      "filled_volume": 227309.0,
+      "traded_notional": 68311761.41,
+      "effective": 0.00516469056020422,
+      "realized": -0.001757653187683004,
+      "realized_ci": [
+       -0.002368302592477002,
+       -0.0011524245584794417
+      ],
+      "adverse": 0.0069223437478872244,
+      "adverse_se": 0.0003076876854204136,
+      "adverse_ci": [
+       0.0063185614672716765,
+       0.007532705213591653
+      ],
+      "adverse_z": 22.49795515354727,
+      "adverse_over_half_spread": 1.3403211029187978,
+      "pnl_gross": -456.3399999999938,
+      "pnl_net": -457.0318629999938,
+      "pnl_ci": [
+       -562.2961129999823,
+       -359.9789879999495
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.0669038323074319,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": 23.0,
+      "inventory_min": -252.0,
+      "inventory_max": 235.0,
+      "mean_holding_time": 6.778306054735965,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 459.93999999999687
+     },
+     "diff": {
+      "adverse": 0.0002748497864223055,
+      "adverse_ci": [
+       -0.0001608793563852132,
+       0.0007413347212639984
+      ],
+      "realized": -0.00027387523153212336,
+      "realized_ci": [
+       -0.0007438977604791437,
+       0.00016585480924427177
+      ],
+      "pnl_net": -56.6391089999629,
+      "pnl_net_ci": [
+       -119.45435899994355,
+       2.91201600002387
+      ],
+      "fills": 105
+     },
+     "widened_share_steps": 0.10769665181808341,
+     "widened_share_time": 0.1020502940509735
     }
    },
    "warmup_seconds": 94.57772453399957,
@@ -9138,6 +10997,175 @@
        67.63501249994448
       ],
       "fills": -137
+     },
+     "widened_share_steps": 0.06886069440664147,
+     "widened_share_time": 0.05265443146839139
+    },
+    "random": {
+     "settings": {
+      "control": "random_timing",
+      "seed": 1031990144,
+      "use_toxicity": false
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 2503,
+      "fills_per_minute": 6.417950745199436,
+      "fill_rate": 0.0007554985686878895,
+      "filled_volume": 184021.0,
+      "traded_notional": 35664835.91,
+      "effective": 0.005072218279403593,
+      "realized": -0.0021887544633945174,
+      "realized_ci": [
+       -0.0030335674661269543,
+       -0.0013521705665208448
+      ],
+      "adverse": 0.00726097274279811,
+      "adverse_se": 0.00043815852534937117,
+      "adverse_ci": [
+       0.006422011242172671,
+       0.008094984652867362
+      ],
+      "adverse_z": 16.57156559263222,
+      "adverse_over_half_spread": 1.4315181924015852,
+      "pnl_gross": -448.5849999999846,
+      "pnl_net": -450.5036694999846,
+      "pnl_ci": [
+       -587.4401694999856,
+       -317.2207945000475
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.1263159237958722,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": -99.0,
+      "inventory_min": -203.0,
+      "inventory_max": 358.0,
+      "mean_holding_time": 12.91274749535188,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 450.3399999999856
+     },
+     "diff": {
+      "adverse": 2.5816508826317572e-05,
+      "adverse_ci": [
+       -0.0004190233988053169,
+       0.0004907904748800707
+      ],
+      "realized": -2.3072593921387614e-05,
+      "realized_ci": [
+       -0.00048159446298586445,
+       0.0004231981591981982
+      ],
+      "pnl_net": 27.502477999965322,
+      "pnl_net_ci": [
+       -53.928522000012755,
+       104.7939779998829
+      ],
+      "fills": -210
+     },
+     "widened_share_steps": 0.06886069440664147,
+     "widened_share_time": 0.07029580032096383
+    },
+    "timed_vs_random": {
+     "settings": {
+      "control": "timed_minus_random"
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 2441,
+      "fills_per_minute": 6.258976336009518,
+      "fill_rate": 0.0007367624226414548,
+      "filled_volume": 179177.0,
+      "traded_notional": 34724870.57,
+      "effective": 0.005082265513572774,
+      "realized": -0.0022355731135813134,
+      "realized_ci": [
+       -0.0030465367655157097,
+       -0.0014030368957087033
+      ],
+      "adverse": 0.0073178386271540875,
+      "adverse_se": 0.0004222899345383004,
+      "adverse_ci": [
+       0.006489905446033704,
+       0.008119094826804982
+      ],
+      "adverse_z": 17.328943999470066,
+      "adverse_over_half_spread": 1.4398772767009043,
+      "pnl_gross": -474.0249999999687,
+      "pnl_net": -475.94366949996873,
+      "pnl_ci": [
+       -646.3420445000321,
+       -312.46704449998634
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.13706132281775954,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": -99.0,
+      "inventory_min": -174.0,
+      "inventory_max": 287.0,
+      "mean_holding_time": 13.04233041310158,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 475.13499999996566
+     },
+     "base_eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 2503,
+      "fills_per_minute": 6.417950745199436,
+      "fill_rate": 0.0007554985686878895,
+      "filled_volume": 184021.0,
+      "traded_notional": 35664835.91,
+      "effective": 0.005072218279403593,
+      "realized": -0.0021887544633945174,
+      "realized_ci": [
+       -0.0030335674661269543,
+       -0.0013521705665208448
+      ],
+      "adverse": 0.00726097274279811,
+      "adverse_se": 0.00043815852534937117,
+      "adverse_ci": [
+       0.006422011242172671,
+       0.008094984652867362
+      ],
+      "adverse_z": 16.57156559263222,
+      "adverse_over_half_spread": 1.4315181924015852,
+      "pnl_gross": -448.5849999999846,
+      "pnl_net": -450.5036694999846,
+      "pnl_ci": [
+       -587.4401694999856,
+       -317.2207945000475
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -0.1263159237958722,
+      "share_steps_at_cap": 0.0,
+      "final_inventory": -99.0,
+      "inventory_min": -203.0,
+      "inventory_max": 358.0,
+      "mean_holding_time": 12.91274749535188,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 450.3399999999856
+     },
+     "diff": {
+      "adverse": 5.686588435597703e-05,
+      "adverse_ci": [
+       -0.0005561377496044848,
+       0.000654842360027277
+      ],
+      "realized": -4.6818650186796016e-05,
+      "realized_ci": [
+       -0.0006470095789482269,
+       0.0005655162508055439
+      ],
+      "pnl_net": -25.43999999998414,
+      "pnl_net_ci": [
+       -118.69437499998605,
+       58.58212500000715
+      ],
+      "fills": -62
      },
      "widened_share_steps": 0.06886069440664147,
      "widened_share_time": 0.05265443146839139
@@ -9955,6 +11983,175 @@
      },
      "widened_share_steps": 0.058276143462963705,
      "widened_share_time": 0.0319341559515203
+    },
+    "random": {
+     "settings": {
+      "control": "random_timing",
+      "seed": 1828891769,
+      "use_toxicity": false
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 4640,
+      "fills_per_minute": 11.897666010096573,
+      "fill_rate": 0.006219088849870659,
+      "filled_volume": 230675.0,
+      "traded_notional": 46404307.32,
+      "effective": 0.11247685094660259,
+      "realized": -0.11092935139198412,
+      "realized_ci": [
+       -0.14705704309954756,
+       -0.0723704774047771
+      ],
+      "adverse": 0.2234062023385867,
+      "adverse_se": 0.019505010318410863,
+      "adverse_ci": [
+       0.1831522093391828,
+       0.26009696746869304
+      ],
+      "adverse_z": 11.453785396243171,
+      "adverse_over_half_spread": 1.9862416173497501,
+      "pnl_gross": -26636.159999999545,
+      "pnl_net": -26639.255411999544,
+      "pnl_ci": [
+       -39570.844286999316,
+       -16448.42378699962
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -5.740685929928357,
+      "share_steps_at_cap": 0.0018949243832484565,
+      "final_inventory": 159.0,
+      "inventory_min": -999.0,
+      "inventory_max": 1025.0,
+      "mean_holding_time": 24.415823951451234,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 26706.329999999558
+     },
+     "diff": {
+      "adverse": 0.001043947653622812,
+      "adverse_ci": [
+       -0.006161901662463904,
+       0.007244734007622657
+      ],
+      "realized": 0.0009237652420086839,
+      "realized_ci": [
+       -0.005649776756409148,
+       0.008693235977867302
+      ],
+      "pnl_net": 1140.2047880002028,
+      "pnl_net_ci": [
+       138.3681630002312,
+       2342.415038000278
+      ],
+      "fills": -156
+     },
+     "widened_share_steps": 0.06336236304531043,
+     "widened_share_time": 0.06734370849933768
+    },
+    "timed_vs_random": {
+     "settings": {
+      "control": "timed_minus_random"
+     },
+     "eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 4662,
+      "fills_per_minute": 11.954077357558239,
+      "fill_rate": 0.006244458076942653,
+      "filled_volume": 230136.0,
+      "traded_notional": 46306629.67999999,
+      "effective": 0.11150227145028786,
+      "realized": -0.10649290689013799,
+      "realized_ci": [
+       -0.13878114843456907,
+       -0.07170692809765772
+      ],
+      "adverse": 0.21799517834042587,
+      "adverse_se": 0.01810324861223258,
+      "adverse_ci": [
+       0.1816180348105815,
+       0.2514974691093475
+      ],
+      "adverse_z": 12.041771231773502,
+      "adverse_over_half_spread": 1.955073878809875,
+      "pnl_gross": -25543.439999999933,
+      "pnl_net": -25546.126583999932,
+      "pnl_ci": [
+       -37508.08883400006,
+       -16192.11470899962
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -5.516732001559034,
+      "share_steps_at_cap": 0.0006359325036173489,
+      "final_inventory": 138.0,
+      "inventory_min": -987.0,
+      "inventory_max": 1012.0,
+      "mean_holding_time": 24.147323175193304,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 25613.62999999994
+     },
+     "base_eval": {
+      "horizon": 60.0,
+      "block_seconds": 300.0,
+      "n_fills": 4640,
+      "fills_per_minute": 11.897666010096573,
+      "fill_rate": 0.006219088849870659,
+      "filled_volume": 230675.0,
+      "traded_notional": 46404307.32,
+      "effective": 0.11247685094660259,
+      "realized": -0.11092935139198412,
+      "realized_ci": [
+       -0.14705704309954756,
+       -0.0723704774047771
+      ],
+      "adverse": 0.2234062023385867,
+      "adverse_se": 0.019505010318410863,
+      "adverse_ci": [
+       0.1831522093391828,
+       0.26009696746869304
+      ],
+      "adverse_z": 11.453785396243171,
+      "adverse_over_half_spread": 1.9862416173497501,
+      "pnl_gross": -26636.159999999545,
+      "pnl_net": -26639.255411999544,
+      "pnl_ci": [
+       -39570.844286999316,
+       -16448.42378699962
+      ],
+      "fees": 0.0,
+      "pnl_bps_of_notional": -5.740685929928357,
+      "share_steps_at_cap": 0.0018949243832484565,
+      "final_inventory": 159.0,
+      "inventory_min": -999.0,
+      "inventory_max": 1025.0,
+      "mean_holding_time": 24.415823951451234,
+      "reconciled": true,
+      "conclusion_holds": true,
+      "max_drawdown": 26706.329999999558
+     },
+     "diff": {
+      "adverse": -0.0054110239981608466,
+      "adverse_ci": [
+       -0.013763149652830504,
+       0.0045682685652776505
+      ],
+      "realized": 0.004436444501846132,
+      "realized_ci": [
+       -0.005939115450222411,
+       0.013138162660797245
+      ],
+      "pnl_net": 1093.1288279996115,
+      "pnl_net_ci": [
+       -449.1356720004614,
+       2745.7894529992545
+      ],
+      "fills": 22
+     },
+     "widened_share_steps": 0.0582759875426749,
+     "widened_share_time": 0.03193415591801746
     }
    },
    "warmup_seconds": 7.719486945003155,
