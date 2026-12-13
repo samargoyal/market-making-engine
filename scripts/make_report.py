@@ -285,6 +285,11 @@ def blocks() -> dict[str, list[str]]:
         "stage4_13": block_stage4_13(),
         "stage4_universe": _from_universe_summary("### Stage 4: toxicity-aware quoting, ON − OFF")
         or ["_Pending._"],
+        "stage5_power_13": block_lead(ROB / "signal_power" / "summary.md", "**Pre-registered in docs/02"),
+        "stage5_power_universe": _from_universe_summary(
+            "### Stage 5, step 1: the microprice signal's predictive power") or ["_Pending._"],
+        "stage5_13": block_lead(ROB / "microprice" / "summary.md", "**Primary spec (pre-registered"),
+        "stage5_universe": _from_universe_summary("### Stage 5: the microprice skew") or ["_Pending._"],
     }
 
 
@@ -308,6 +313,13 @@ def block_stage4_13() -> list[str]:
     path = ROB / "toxicity" / "summary.md"
     out = lead_section(path, "**Primary spec (pre-registered")
     return out + ["", "Per stock: `outputs/robustness/toxicity/summary.md`."] if out else ["_Pending._"]
+
+
+def block_lead(path: Path, prefix: str) -> list[str]:
+    """A 13-stock summary's lead section, or Pending."""
+    out = lead_section(path, prefix)
+    rel = path.relative_to(REPO_ROOT).as_posix() if out else ""
+    return out + ["", f"Per stock: `{rel}`."] if out else ["_Pending._"]
 
 
 def _realism_direction() -> list[str]:

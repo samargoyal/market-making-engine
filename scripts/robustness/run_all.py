@@ -24,13 +24,15 @@ import common as C  # noqa: E402
 import out_of_sample  # noqa: E402
 import queue_mode  # noqa: E402
 import realism  # noqa: E402
+import microprice  # noqa: E402
 import sensitivity  # noqa: E402
+import signal_power  # noqa: E402
 import time_of_day  # noqa: E402
 import toxicity  # noqa: E402
 from mm_engine.config import load_config  # noqa: E402
 
 MODULES = {m.NAME: m for m in (bootstrap_ci, sensitivity, baselines, realism, time_of_day,
-                               queue_mode, out_of_sample, toxicity)}
+                               queue_mode, out_of_sample, toxicity, signal_power, microprice)}
 CHEAP = ("bootstrap", "baselines", "time_of_day", "queue_mode", "toxicity")
 
 

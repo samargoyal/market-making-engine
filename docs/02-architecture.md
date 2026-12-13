@@ -249,8 +249,16 @@ enforces this; the inventory cap depends on it).
 ```
 microprice(best_bid, best_ask, bid_sz, ask_sz) -> float
 imbalance(bid_sz, ask_sz) -> float            # in [-1,1]
-microprice_signal(state: dict) -> float        # fair-value minus mid, price units
+microprice_signal(state: dict, threshold=0.0) -> float  # fair-value minus mid, price units
+signal_series(df, threshold=0.0) -> array      # Stage 5; entry t reads row t only
+lagged_signal(time, signal, lag) -> array      # Stage 5 placebo; the book at time[t-1] - lag
+signal_asof(time, signal, at) -> array         # the signal in effect at clock times
 ```
+- `microprice_signal` is 0 for a one-sided (a touch size of 0), locked,
+  crossed or non-finite book, and while `|imbalance| < threshold`.
+- `lagged_signal` needs `lag > 0`; it is 0 at step 0 and wherever
+  `time[t-1] - lag` is before the first event (no lagged book), and otherwise
+  reads a row before `t - 1`. `signal_asof` follows `schema.mid_asof`.
 New signals follow the same `signal(state) -> float` contract.
 
 #### Stage 5 PRIMARY SPEC (pre-registered 2026-12-13, committed before any result)
@@ -484,7 +492,8 @@ run(df, quoter, fill_model, cfg: dict, widening=None) -> results_df
   #                  signal, toxicity, equity
   # cfg flags: quote_size, max_inventory, use_signal, use_toxicity,
   #            toxicity_window, toxicity_trigger, toxicity_min_values,
-  #            toxicity_scale, toxicity_side, terminal_impact_bps; optional tick_size,
+  #            toxicity_scale, toxicity_side, signal_threshold, signal_lag,
+  #            terminal_impact_bps; optional tick_size,
   #            freeze_within_timestamp, latency, requote_interval
 apply_inventory_cap(bid_px, ask_px, q, quote_size, max_inventory) -> (bid_px, ask_px)
 quote_on_grid(bid_px, ask_px, best_bid, best_ask, tick) -> (bid_px, ask_px)   # Stage 2
@@ -493,8 +502,16 @@ track_open_orders(open_qty, previous, posted, quote_size) -> open_qty         # 
 frozen_quotes(bid_px, ask_px, open_qty) -> (bid_px, ask_px)                   # Stage 3
 ```
 - `cfg` is the `sim` section; `quote_size`, `max_inventory` (null = no cap),
-  `use_signal` and `use_toxicity` are required. Until Stage 5 is built,
-  `use_signal: true` raises `NotImplementedError`.
+  `use_signal` and `use_toxicity` are required.
+- `use_signal` (Stage 5, default false): step `t` hands the quoter the
+  microprice signal of row `t`'s book (`signals.signal_series`), which the
+  A-S quoter adds to its reservation price times `signal_coef`. Optional
+  `signal_threshold` (default 0: none) zeroes it while `|imbalance|` is
+  below it; optional `signal_lag` (default 0: none) replaces it by the
+  signal of the book in effect `signal_lag` before the last event seen
+  (`signals.lagged_signal`, the placebo). The `signal` result column holds
+  what the quoter got. It needs an A-S quoter (`quotes`); a book-hook quoter
+  raises.
 - `use_toxicity` (Stage 4, default false): a `ToxicityEstimator` of
   `toxicity_window` trades (default 50, warm-up `toxicity_min_values`,
   default 1000) is fed each step's market orders AFTER the step's quotes and

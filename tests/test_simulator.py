@@ -90,9 +90,13 @@ def test_corrupting_the_future_does_not_change_the_past(mode):
 
 # --- contract enforcement ----------------------------------------------------
 
-def test_signal_flag_is_refused_until_built():  # toxicity: tests/test_toxicity.py
-    with pytest.raises(NotImplementedError):
-        run(market(100), use_signal=True)
+def test_signal_flag_needs_an_a_s_quoter():  # the signal itself: tests/test_signals.py
+    class Hook:
+        def quotes_for_book(self, book, q, seen):
+            return book["best_bid"], book["best_ask"]
+    with pytest.raises(ValueError):
+        simulator.run(market(100), Hook(), IntensityFill(A=1.0, kappa=100.0, rng=1),
+                      {**SIM, "use_signal": True})
 
 
 def test_missing_cfg_key_and_impossible_cap_are_rejected():

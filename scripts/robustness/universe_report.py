@@ -96,6 +96,69 @@ def toxicity_fields(t: dict | None, open_mid: float) -> dict:
         }
     return out
 
+MP_COMPARISONS = (  # key, run, base, label: Stage 5 (scripts/robustness/microprice.py)
+    ("signal_vs_off", "signal", "off", "signal − OFF"),
+    ("placebo_vs_off", "placebo", "off", "placebo − OFF"),
+    ("signal_vs_placebo", "signal", "placebo", "signal − placebo (the key comparison)"),
+    ("threshold_vs_off", "threshold", "off", "thresholded (|I| ≥ 0.5) − OFF"),
+    ("signal_toxicity_vs_toxicity", "signal_toxicity", "toxicity", "signal + toxicity − toxicity"),
+    ("signal_toxicity_vs_off", "signal_toxicity", "off", "signal + toxicity − OFF"),
+)
+MP_PRESENCE = (("off", "OFF"), ("signal", "signal"), ("placebo", "placebo"), ("threshold", "thresholded"))
+PRESENCE_KEYS = ("at_touch", "inside", "behind", "not_quoted")
+SP_STATS = (("slope", "slope"), ("corr", "correlation"), ("hit", "hit rate"))
+
+
+def _sig_of(d: dict, key: str) -> str:
+    ci = d.get(f"{key}_ci") or [None, None]
+    if not (_finite(ci[0]) and _finite(ci[1])):
+        return "n/a"
+    return "lower" if ci[1] < 0 else "higher" if ci[0] > 0 else "n.s."
+
+
+def microprice_fields(m: dict | None, open_mid: float) -> dict:
+    """One stock-day's Stage 5 ablation, flattened as ``mp_<comparison>_<field>``
+    and ``mp_presence_<run>_<side>_<share>`` (NaN / None without one)."""
+    nan = math.nan
+    out = {"has_microprice": bool(m)}
+    evals = {"off": m["off"], **m["runs"]} if m else {}
+    for key, run, base, _ in MP_COMPARISONS:
+        d = (m or {}).get("comparisons", {}).get(key)
+        if not d:
+            out.update({f"mp_{key}_{k}": nan for k, _ in TOX_METRICS})
+            out[f"mp_{key}"] = None
+            continue
+        out[f"mp_{key}_d_realized_bps"] = 1e4 * d["realized"] / open_mid if _finite(d["realized"]) else nan
+        out[f"mp_{key}_d_adverse_over_half_spread"] = d["adverse_over_half_spread"]
+        out[f"mp_{key}_d_pnl_bps_of_notional"] = d["pnl_bps_of_notional"]
+        out[f"mp_{key}"] = {
+            "sig": {k: _sig_of(d, k) for k in ("adverse", "realized", "pnl_net")},
+            "fills": d["fills_base_run"],
+            "drawdown_lower": bool(evals[run]["max_drawdown"] < evals[base]["max_drawdown"]),
+            "holds": [evals[base]["conclusion_holds"], evals[run]["conclusion_holds"]],
+        }
+    for run, _ in MP_PRESENCE:
+        for side in ("bid", "ask"):
+            p = evals[run]["presence"][side] if m else {}
+            for k in PRESENCE_KEYS:
+                out[f"mp_presence_{run}_{side}_{k}"] = p.get(k, nan)
+    return out
+
+
+def signal_power_fields(p: dict | None) -> dict:
+    """One stock-day's Stage 5 step 1, flattened as ``sp_<h>_<which>_<stat>``
+    and ``sp_event_<which>_hit``."""
+    out = {"has_signal_power": bool(p), "sp_horizons": [h["horizon"] for h in (p or {}).get("horizons", [])]}
+    for h in (p or {}).get("horizons", []):
+        for which in ("signal", "placebo"):
+            for k, _ in SP_STATS:
+                out[f"sp_{h['horizon']:g}_{which}_{k}"] = h[which][k]
+    for which in ("signal", "placebo"):
+        out[f"sp_event_{which}_hit"] = (p or {}).get("event", {}).get(which, {}).get("hit", math.nan)
+    out["sp_autocorr_at_lag"] = (p or {}).get("autocorr_at_lag", math.nan)
+    return out
+
+
 def _read(path: Path):
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
@@ -109,6 +172,8 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
     base = _read(C.REPO_ROOT / rb["out_dir"] / "baselines" / "results.json") or {"stocks": []}
     tod = _read(C.REPO_ROOT / rb["out_dir"] / "time_of_day" / "results.json") or {"stocks": []}
     tox = _read(C.REPO_ROOT / rb["out_dir"] / "toxicity" / "results.json") or {"stocks": []}
+    mp = _read(C.REPO_ROOT / rb["out_dir"] / "microprice" / "results.json") or {"stocks": []}
+    sp = _read(C.REPO_ROOT / rb["out_dir"] / "signal_power" / "results.json") or {"stocks": []}
     info = {"date": date, "config": str(cfg_path.relative_to(C.REPO_ROOT)).replace("\\", "/"),
             "has_results": boot is not None}
     if boot is None:
@@ -119,6 +184,8 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
     base_by = {s["symbol"]: s for s in base["stocks"]}
     tod_by = {s["symbol"]: s for s in tod["stocks"]}
     tox_by = {s["symbol"]: s for s in tox["stocks"]}
+    mp_by = {s["symbol"]: s for s in mp["stocks"]}
+    sp_by = {s["symbol"]: s for s in sp["stocks"]}
     rows = []
     for s in boot["stocks"]:
         e = s["eval"]
@@ -146,6 +213,8 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
             "midpoint_prints": checks.get("executions_at_midpoint", 0),
             "hidden_sub_penny_prints": checks.get("hidden_sub_penny", 0),
             **toxicity_fields(tox_by.get(s["symbol"]), s["open_mid"]),
+            **microprice_fields(mp_by.get(s["symbol"]), s["open_mid"]),
+            **signal_power_fields(sp_by.get(s["symbol"])),
         })
     excluded = [{"date": date, "symbol": sym,
                  "reason": exclusion_reason(
@@ -302,6 +371,99 @@ def toxicity_lines(rows: list[dict]) -> tuple[list[str], dict]:
     return lines + [""], stats
 
 
+def signal_power_lines(rows: list[dict]) -> tuple[list[str], dict]:
+    rows = [r for r in rows if r.get("has_signal_power")]
+    if not rows:
+        return [], {}
+    horizons = rows[0]["sp_horizons"]
+    lines = ["### Stage 5, step 1: the microprice signal's predictive power", "",
+             "Per stock-day (`scripts/robustness/signal_power.py`, pre-registered in docs/02 and run "
+             "before any Stage 5 trading run): on a 1 s grid, the OLS slope of the mid change over H "
+             "on the signal (1 = an unbiased forecast), the correlation, and the sign hit rate; the "
+             "placebo is the signal lagged by 10 min. Means over stock-days with 95% cluster-bootstrap "
+             "intervals over stocks.", "",
+             "| group | stock-days (stocks) | horizon | slope | correlation | hit rate | placebo slope "
+             "| placebo correlation | placebo hit rate |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    stats = {}
+    for g, rs in groups(rows):
+        for h in horizons:
+            st = {f"{w}_{k}": cluster_bootstrap(rs, f"sp_{h:g}_{w}_{k}")
+                  for w in ("signal", "placebo") for k, _ in SP_STATS}
+            stats.setdefault(g, {})[f"{h:g}"] = st
+            lines.append(f"| {g} | {len(rs)} ({len({r['symbol'] for r in rs})}) | {h:g} s | "
+                         + " | ".join(_mean_ci(st[f"{w}_{k}"], ".3f") for w in ("signal", "placebo")
+                                      for k, _ in SP_STATS) + " |")
+        ev = {w: cluster_bootstrap(rs, f"sp_event_{w}_hit") for w in ("signal", "placebo")}
+        stats[g]["event"] = ev
+        lines.append(f"| {g} | {len(rs)} ({len({r['symbol'] for r in rs})}) | next mid change (event time) "
+                     f"| | | {_mean_ci(ev['signal'], '.3f')} | | | {_mean_ci(ev['placebo'], '.3f')} |")
+    return lines + [""], stats
+
+
+def microprice_stats(rows: list[dict], key: str) -> dict:
+    rs = [r for r in rows if r.get(f"mp_{key}")]
+    out = {"stock_days": len(rs), "stocks": len({r["symbol"] for r in rs})}
+    for k in ("adverse", "realized", "pnl_net"):
+        out[k] = {v: sum(1 for r in rs if r[f"mp_{key}"]["sig"][k] == v) for v in ("lower", "higher", "n.s.", "n/a")}
+    out["fills"] = [int(sum(r[f"mp_{key}"]["fills"][0] for r in rs)), int(sum(r[f"mp_{key}"]["fills"][1] for r in rs))]
+    out["drawdown_lower"] = int(sum(r[f"mp_{key}"]["drawdown_lower"] for r in rs))
+    for i, name in ((0, "base_holds"), (1, "run_holds")):
+        h = [r[f"mp_{key}"]["holds"][i] for r in rs if r[f"mp_{key}"]["holds"][i] is not None]
+        out[name] = [int(sum(h)), len(h)]
+    for k, _ in TOX_METRICS:
+        out[k] = cluster_bootstrap(rs, f"mp_{key}_{k}")
+    return out
+
+
+def microprice_lines(rows: list[dict]) -> tuple[list[str], dict]:
+    if not any(r.get("has_microprice") for r in rows):
+        return [], {}
+    lines = ["### Stage 5: the microprice skew", "",
+             "Each stock-day run OFF (the headline), under the pre-registered primary spec (the "
+             "reservation price centred on the microprice), the 10-min lagged placebo, the pre-declared "
+             "thresholded variant, the Stage 4 toxicity spec alone and both together, same calibration "
+             "and fills (`scripts/robustness/microprice.py`, docs/02). Means of the change with 95% "
+             "cluster-bootstrap intervals over stocks; per stock-day, 'lower / higher' counts its paired "
+             "block-bootstrap interval excluding 0 that way. Fills are totals, base → run, next to every "
+             "adverse-selection number. The reading fixed in advance: the skew improves the maker's "
+             "fills only if signal − placebo lowers adverse selection / effective half-spread with an "
+             "interval (all but the stress case) that excludes 0. Measured, not gated.", "",
+             "| group | comparison (run − base) | stock-days (stocks) | fills base → run | "
+             + " | ".join(lbl for _, lbl in TOX_METRICS)
+             + " | adverse sel. lower / higher | realized lower / higher | net PnL lower / higher "
+             "| max drawdown lower | conclusion holds base → run |",
+             "|---|---|---|---|" + "---|" * len(TOX_METRICS) + "---|---|---|---|---|"]
+    stats = {}
+    for g, rs in groups(rows):
+        for key, _, _, label in MP_COMPARISONS:
+            s = microprice_stats(rs, key)
+            if not s["stock_days"]:
+                continue
+            stats.setdefault(g, {})[key] = s
+            lines.append(
+                f"| {g} | {label} | {s['stock_days']} ({s['stocks']}) | {s['fills'][0]:,} → {s['fills'][1]:,} | "
+                + " | ".join(_mean_ci(s[k], "+.3f") for k, _ in TOX_METRICS)
+                + "".join(f" | {s[k]['lower']} / {s[k]['higher']}"
+                          for k in ("adverse", "realized", "pnl_net"))
+                + f" | {s['drawdown_lower']} / {s['stock_days']} | {s['base_holds'][0]} / {s['base_holds'][1]} → "
+                f"{s['run_holds'][0]} / {s['run_holds'][1]} |")
+    lines += ["", "**Quoting presence** (reported, not part of the reading): mean share of steps after "
+              "the open hold on which each side is at the touch / inside it / behind it / not quoted.", "",
+              "| group | run | bid: at / inside / behind / not quoted | ask: at / inside / behind / not quoted |",
+              "|---|---|---|---|"]
+    for g, rs in groups(rows):
+        rs = [r for r in rs if r.get("has_microprice")]
+        for run, label in MP_PRESENCE:
+            cells = []
+            for side in ("bid", "ask"):
+                cells.append(" / ".join(
+                    f"{np.nanmean([r[f'mp_presence_{run}_{side}_{k}'] for r in rs]):.1%}" for k in PRESENCE_KEYS))
+            stats.setdefault(g, {}).setdefault("presence", {})[run] = cells
+            lines.append(f"| {g} | {label} | {cells[0]} | {cells[1]} |")
+    return lines + [""], stats
+
+
 def groups(rows: list[dict]) -> list[tuple[str, list[dict]]]:
     return [(g, rs) for g, rs in (
         ("large-tick", [r for r in rows if not r["stress"] and r["tick_type"] == "large-tick"]),
@@ -374,6 +536,10 @@ def report(blocks: dict[str, list[tuple[dict, list[dict], list[dict]]]]) -> tupl
                          f"{C.num(np.mean(pnl) if pnl else math.nan, '+.2f')} | {half} | {hidden:,} |")
         tox_lines, tox_stats = toxicity_lines(rows)
         lines += [""] + tox_lines if tox_lines else []
+        sp_lines, sp_stats = signal_power_lines(rows)
+        lines += [""] + sp_lines if sp_lines else []
+        mp_lines, mp_stats = microprice_lines(rows)
+        lines += [""] + mp_lines if mp_lines else []
         misses = [r for r in rows if r["conclusion_holds"] is False]
         low = float(np.median([r["n_fills"] for r in rows])) if rows else 0.0
         lines += ["", "### Stock-days where the conclusion is not confirmed", "",
@@ -392,7 +558,8 @@ def report(blocks: dict[str, list[tuple[dict, list[dict], list[dict]]]]) -> tupl
         lines += [f"| {x['date']} | {x['symbol']} | {x['reason']} |" for x in excluded] or ["| none | | |"]
         lines.append("")
         data[name] = {"days": [d for d, _, _ in days], "groups": stats, "rows": rows,
-                      "excluded": excluded, "toxicity": tox_stats}
+                      "excluded": excluded, "toxicity": tox_stats, "signal_power": sp_stats,
+                      "microprice": mp_stats}
     return lines, data
 
 

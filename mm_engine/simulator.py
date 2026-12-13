@@ -3,8 +3,9 @@
 Per step ``t`` (timing convention in ``schema.py``):
 
 1. the quoter sees only the book at ``t`` (plus, with ``use_toxicity``, a
-   toxicity built from the market orders of steps ``< t``; from Stage 5 a
-   signal) and posts ``(bid, ask)``;
+   toxicity built from the market orders of steps ``< t``; with
+   ``use_signal``, the microprice signal of the book at ``t``, or of an
+   earlier book for the placebo) and posts ``(bid, ask)``;
    with ``cfg["tick_size"]`` set, quotes are rounded passively onto the tick
    grid and never cross the touch (``quote_on_grid``);
 2. sides that would breach ``max_inventory`` if filled are pulled (NaN);
@@ -25,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 from mm_engine.adverse_selection import ToxicityEstimator, side_widenings, toxicity_widening
+from mm_engine.signals import lagged_signal, signal_series
 from mm_engine.fill_model import is_quoted
 from mm_engine.schema import MARKET_STATE_COLUMNS, RESULT_COLUMNS, validate_market_state
 
@@ -209,6 +211,17 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None) -> pd.Da
             (``side_widenings``). The ``toxicity`` result column holds the
             widening: + on both sides or the ask only, - on the bid only.
             Needs an A-S quoter (``quotes``), not a book hook.
+            ``use_signal`` (Stage 5; default off; the primary spec in
+            docs/02): step ``t`` hands the quoter the microprice signal of
+            row ``t``'s book (``signals.signal_series``), which the A-S
+            quoter adds to its reservation price times its ``signal_coef``.
+            Optional ``signal_threshold`` (default 0: none) zeroes it while
+            the touch imbalance is below it in size (the thresholded
+            variant); optional ``signal_lag`` (default 0: none) replaces it by
+            the signal of the book in effect ``signal_lag`` time units before
+            the last event seen (the placebo, ``signals.lagged_signal``). The
+            ``signal`` result column holds what the quoter got. Needs an A-S
+            quoter (``quotes``), not a book hook.
             Optional ``open_hold`` (default 0, in the frame's time unit): no
             quotes rest on any step before ``time[0] + open_hold``. On a
             LOBSTER day that starts at the open, 40 s skips the opening
@@ -230,8 +243,16 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None) -> pd.Da
     missing = [k for k in REQUIRED_CFG_KEYS if k not in cfg]
     if missing:
         raise KeyError(f"sim cfg missing keys: {missing}")
+    signals = None
     if cfg["use_signal"]:
-        raise NotImplementedError("use_signal needs signals.py (Stage 5); set it false")
+        if getattr(quoter, "quotes_for_book", None) is not None:
+            raise ValueError("use_signal needs a quoter with quotes(...), not a book hook")
+        signals = signal_series(df, float(cfg.get("signal_threshold") or 0.0))
+        lag = float(cfg.get("signal_lag") or 0.0)
+        if lag < 0:
+            raise ValueError("signal_lag must be >= 0")
+        if lag > 0:
+            signals = lagged_signal(df["time"].to_numpy(dtype=float), signals, lag)
     use_toxicity = bool(cfg["use_toxicity"])
     toxicity_est = None
     if use_toxicity:
@@ -290,7 +311,7 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None) -> pd.Da
     last_decision = -math.inf
     for t, row in enumerate(rows):
         state = dict(zip(cols, row))
-        signal = 0.0
+        signal = float(signals[t]) if signals is not None else 0.0  # row t's book (or earlier)
         toxicity = (0.0, 0.0)  # (bid, ask) widening
         if use_toxicity:  # the estimator holds steps < t only
             w = toxicity_widening(toxicity_est.value, toxicity_est.percentile, trigger, scale)

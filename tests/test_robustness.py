@@ -126,7 +126,10 @@ def fixture_universe(tmp_path_factory):
         sensitivity_factors=[0.5, 2.0], placebo_seeds=[0], trim_seconds=third / 2,
         windows={"first": [t0, t0 + third], "rest": [t0 + third, 57600]},
         toxicity_sensitivity={"triggers": [0.9, 0.8], "scales": [1.0]},
+        signal_sensitivity=[0.0, 1.0],
     )
+    # a short fixture day: a placebo lag inside it
+    cfg["robustness"]["signal"] = {**cfg["robustness"]["signal"], "placebo_lag": third / 2}
     cfg["sim"]["toxicity_min_values"] = 20  # a short fixture day: let the trigger fire
     # day 2 = the same day under its own universe output: a self-check of the frozen path
     cfg2_path = tmp / "day2.yaml"
@@ -187,6 +190,33 @@ def test_every_robustness_test_runs_end_to_end(C, fixture_universe):
     assert tox["grid"][0]["reused"] == "primary" and "reused" not in tox["grid"][1]
     assert tox["grid"][0]["eval"] == tox["variants"]["primary"]["eval"]
     assert tox["warmup_seconds"] is not None
+    # Stage 5, step 1: the signal's predictive power, and the placebo
+    sp = rows["signal_power"][0]
+    assert [h["horizon"] for h in sp["horizons"]] == [float(h) for h in cfg["robustness"]["signal"]["horizons"]]
+    for h in sp["horizons"]:
+        assert h["signal"]["n"] > 0 and h["placebo"]["n"] > 0
+        assert h["signal"]["n"] > h["placebo"]["n"]  # the placebo has no lagged book at first
+    assert 0.0 <= sp["event"]["signal"]["hit"] <= 1.0
+    # Stage 5, step 2: the runs, the comparisons, and coefficient 0 = OFF
+    mp = rows["microprice"][0]
+    for k in ("n_fills", "adverse", "realized", "pnl_net"):
+        assert mp["off"][k] == e[k]
+    assert set(mp["runs"]) == {"signal", "placebo", "threshold", "toxicity", "signal_toxicity"}
+    evals = {"off": mp["off"], **mp["runs"]}
+    mod = load("microprice")
+    for key, run, base, _ in mod.COMPARISONS:
+        d = mp["comparisons"][key]
+        assert d["fills_base_run"] == [evals[base]["n_fills"], evals[run]["n_fills"]]
+        assert d["pnl_net"] == pytest.approx(evals[run]["pnl_net"] - evals[base]["pnl_net"])
+        assert d["adverse"] == pytest.approx(evals[run]["adverse"] - evals[base]["adverse"])
+    for run in ("off", "signal", "placebo", "threshold"):
+        for side in ("bid", "ask"):
+            assert sum(evals[run]["presence"][side].values()) == pytest.approx(1.0)
+    # the skew backs the ask off behind the touch more often than OFF does
+    assert evals["signal"]["presence"]["ask"]["behind"] > evals["off"]["presence"]["ask"]["behind"]
+    grid = mp["coef_grid"]
+    assert [g["coef"] for g in grid] == [0.0, 1.0]
+    assert grid[0]["equals_off"] is True and grid[1]["reused"] == "signal"
     oos = rows["out_of_sample"][0]
     # the same day with day 1's own parameters reproduces day 1 exactly
     for k in ("n_fills", "adverse", "realized", "pnl_net"):
@@ -209,6 +239,9 @@ def test_every_robustness_test_runs_end_to_end(C, fixture_universe):
     assert "pre-registered in docs/02" in tox_summary and "(primary)" in tox_summary
     assert "added after the Stage 4 results; not pre-registered" in tox_summary
     assert "timed (primary) − random timing" in tox_summary
+    mp_summary = (tmp / "robustness" / "microprice" / "summary.md").read_text(encoding="utf-8")
+    assert "pre-registered in docs/02" in mp_summary and "signal − placebo" in mp_summary
+    assert "fills base → run" in mp_summary and "Quoting presence" in mp_summary
 
 
 def test_paired_bootstrap_resamples_every_run_on_the_same_blocks(C):

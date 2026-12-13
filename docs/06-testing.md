@@ -107,6 +107,10 @@ every commit.
   toxicity on, checks the toxicity at `t` equals an estimator fed steps
   `< t` only, and corrupts one step's own trades to show they reach the next
   step's quotes, never their own.
+  `test_signals.py` repeats it with the signal on (primary, placebo and
+  thresholded): every row after `t` and step `t`'s own flows are corrupted,
+  and the quotes at `t` do not move; the placebo's lagged book is shown to
+  be an earlier row, and coefficient 0 quotes exactly as OFF.
 - **Fill model (`test_fill_queue.py`):** the six acceptance tests in
   `03-spec-fill-model.md`, including the regression that `QueueCarryFill` gives a
   lower fill-rate and higher adverse selection than the naive model.
@@ -163,7 +167,14 @@ every commit.
     paired block-bootstrap intervals per stock-day and a cluster bootstrap
     across the universe (`universe_report.py`). Measured, not gated: no
     direction is required. No intraday Sharpe (`attribution.metrics`).
-  - signal ON vs OFF → ON should improve inventory-holding PnL / Sharpe.
+  - the microprice skew (Stage 5, `scripts/robustness/signal_power.py`, then
+    `scripts/robustness/microprice.py`): first the signal's predictive power
+    for the mid (slope, correlation, hit rate at 1–60 s, with a 10-min
+    lagged placebo), then signal / placebo / thresholded / toxicity /
+    signal + toxicity runs against OFF with paired intervals, the PnL split,
+    each side's presence at the touch, and fill counts beside every
+    adverse-selection number. Measured, not gated; the reading (signal −
+    placebo) is fixed in docs/02.
   Each ablation is one robustness script (`--config`), so it runs per
   stock-day on the whole universe; the numbers are generated, never typed.
 - **Sanity targets:**

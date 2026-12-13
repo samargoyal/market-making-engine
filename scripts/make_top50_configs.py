@@ -145,6 +145,8 @@ def config_text(template: str, date: str, itch: str, reference: str | None,
     text = _set(text, "robustness", "oos_config", nxt)
     # the Stage 4 sensitivity grid runs on the 13-stock basket only (docs/02)
     text = re.sub(r"^  toxicity_sensitivity:.*\n(    .*\n)*", "", text, flags=re.M)
+    # so does the Stage 5 coefficient grid (docs/02)
+    text = re.sub(r"^  signal_sensitivity:.*\n", "", text, flags=re.M)
     return text
 
 

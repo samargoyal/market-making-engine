@@ -336,8 +336,13 @@ intervals".
 
 ## Stage 5 — Microstructure signal + skew
 - `signals.microprice_signal` → reservation-price skew; its own ablation.
-- **Done when:** the ablation is measured and reported with intervals, and
-  the no-look-ahead test covers the signal.
+  The spec (primary, placebo, variant, grid, comparisons and reading) is
+  pre-registered in docs/02 and was committed before any Stage 5 run.
+- **Done when:** the no-look-ahead test covers the signal (and its placebo);
+  step 1 (`signal_power.py`, the predictive power) has run and been reported
+  before step 2 (`microprice.py`, the trading ablation); both ran on the
+  13-stock basket and every top-50 day with results, aggregated with
+  cluster-bootstrap intervals; the regression check passes.
 
 ## Stage 6 — Walk-forward validation
 - `validation.py` + `scripts/walk_forward.py` per `04-spec-walkforward.md`,

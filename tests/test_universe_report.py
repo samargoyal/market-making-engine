@@ -128,3 +128,57 @@ def test_toxicity_stats_count_only_stock_days_with_the_ablation(U):
     lines, stats = U.toxicity_lines(rows)
     assert lines[0].startswith("### Stage 4") and set(stats["all but the stress case"]) == {"primary", "one_sided"}
     assert U.toxicity_lines(rows[2:]) == ([], {})
+
+
+def mp_record(d_real=0.002, ci_adv=(-0.002, -0.0005)):
+    """A Stage 5 microprice results row: every comparison the same."""
+    ev = {"max_drawdown": 1.0, "conclusion_holds": True, "n_fills": 50,
+          "presence": {"bid": {"at_touch": 0.6, "inside": 0.0, "behind": 0.3, "not_quoted": 0.1},
+                       "ask": {"at_touch": 0.5, "inside": 0.1, "behind": 0.3, "not_quoted": 0.1}}}
+    d = {"realized": d_real, "realized_ci": [d_real - 0.01, d_real + 0.01], "adverse": -0.001,
+         "adverse_ci": list(ci_adv), "pnl_net": 5.0, "pnl_net_ci": [1.0, 9.0],
+         "adverse_over_half_spread": -0.3, "pnl_bps_of_notional": 1.0, "fills_base_run": [100, 60]}
+    off = {**ev, "max_drawdown": 2.0, "n_fills": 100}
+    keys = ("signal_vs_off", "placebo_vs_off", "signal_vs_placebo", "threshold_vs_off",
+            "signal_toxicity_vs_toxicity", "signal_toxicity_vs_off")
+    return {"off": off, "runs": {k: ev for k in ("signal", "placebo", "threshold", "toxicity", "signal_toxicity")},
+            "comparisons": {k: d for k in keys}}
+
+
+def test_microprice_fields_and_lines(U):
+    f = U.microprice_fields(mp_record(), open_mid=50.0)
+    assert f["has_microprice"]
+    assert f["mp_signal_vs_placebo_d_realized_bps"] == pytest.approx(0.4)
+    assert f["mp_signal_vs_placebo"]["sig"] == {"adverse": "lower", "realized": "n.s.", "pnl_net": "higher"}
+    assert f["mp_signal_vs_placebo"]["fills"] == [100, 60]
+    assert f["mp_signal_vs_off"]["drawdown_lower"] and not f["mp_signal_vs_placebo"]["drawdown_lower"]
+    assert f["mp_presence_signal_ask_inside"] == 0.1
+    none = U.microprice_fields(None, 50.0)
+    assert not none["has_microprice"] and none["mp_signal_vs_off"] is None
+    rows = []
+    for sym in ("A", "B"):
+        r = row(sym, -1.0)
+        r.update(U.microprice_fields(mp_record(), 50.0))
+        rows.append(r)
+    lines, stats = U.microprice_lines(rows)
+    assert lines[0] == "### Stage 5: the microprice skew"
+    s = stats["all but the stress case"]["signal_vs_placebo"]
+    assert s["fills"] == [200, 120] and s["adverse"]["lower"] == 2
+    assert any("Quoting presence" in x for x in lines)
+    assert U.microprice_lines([row("C", -1.0) | U.microprice_fields(None, 50.0)]) == ([], {})
+
+
+def test_signal_power_fields_and_lines(U):
+    h = {"slope": 0.8, "corr": 0.1, "hit": 0.6}
+    p = {"horizons": [{"horizon": 1.0, "signal": h, "placebo": {"slope": 0.0, "corr": 0.0, "hit": 0.5}}],
+         "event": {"signal": {"hit": 0.7}, "placebo": {"hit": 0.5}}, "autocorr_at_lag": 0.01}
+    f = U.signal_power_fields(p)
+    assert f["sp_1_signal_slope"] == 0.8 and f["sp_1_placebo_hit"] == 0.5 and f["sp_event_signal_hit"] == 0.7
+    rows = []
+    for sym in ("A", "B"):
+        r = row(sym, -1.0)
+        r.update(f)
+        rows.append(r)
+    lines, stats = U.signal_power_lines(rows)
+    assert lines[0].startswith("### Stage 5, step 1")
+    assert stats["all but the stress case"]["1"]["signal_slope"]["mean"] == pytest.approx(0.8)

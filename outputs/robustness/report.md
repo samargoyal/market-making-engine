@@ -334,6 +334,41 @@ Each stock-day run OFF (the headline) and under the pre-registered primary spec 
 Per stock: `outputs/robustness/toxicity/summary.md`.
 <!-- /AUTO:stage4_13 -->
 
+## Stage 5: the microprice skew (an option, OFF in the headline)
+
+The question: does centring the reservation price on the microprice (the
+touch weighted by the opposite side's size) let the maker avoid the fills
+that the next mid move goes against? The spec was written into docs/02 and
+committed before any Stage 5 code ran on data: the primary setting
+(coefficient 1), the 10-minute lagged placebo, the thresholded variant
+(skew only while |imbalance| ≥ 0.5), the coefficient grid, the comparisons,
+and the reading. Step 1 measures the signal's predictive power for the mid
+without trading; step 2 trades it. Measured, not gated.
+
+### Step 1: does the signal predict the mid on our data?
+
+<!-- AUTO:stage5_power_universe -->
+_Pending._
+<!-- /AUTO:stage5_power_universe -->
+
+The 13-stock basket (2019-07-30):
+
+<!-- AUTO:stage5_power_13 -->
+_Pending._
+<!-- /AUTO:stage5_power_13 -->
+
+### Step 2: trading the skew, across the top-50 universe
+
+<!-- AUTO:stage5_universe -->
+_Pending._
+<!-- /AUTO:stage5_universe -->
+
+### The 13-stock basket (2019-07-30)
+
+<!-- AUTO:stage5_13 -->
+_Pending._
+<!-- /AUTO:stage5_13 -->
+
 ## Selection check: a day run with its own top 50
 
 The fixed list was chosen on 2019-07-30. Days before that date therefore carry

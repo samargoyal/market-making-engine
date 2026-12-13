@@ -40,7 +40,8 @@ quoter:                    # gamma, kappa, sigma are overwritten when calibratio
   # Under calibration only gamma depends on it (gamma*sigma^2*tau is pinned).
   horizon: 9.0             # tau, in time units
   mode: infinite           # infinite (all-day maker) | finite (horizon = session length)
-  signal_coef: 0.5         # used only when sim.use_signal is on (Stage 5)
+  signal_coef: 1.0         # Stage 5 primary spec (docs/02): the reservation price is centred on
+                           # the microprice; used only when sim.use_signal is on
   min_half_spread: 0.002
 
 calibration:               # Stage 2: fit quoter + intensity fill to the loaded data (in-sample)
@@ -70,7 +71,10 @@ sim:
   latency: 0.0             # seconds from seeing a state to our new quotes taking effect; 0 = instant (needs the freeze)
   requote_interval: 0.0    # at most one quote decision per this many seconds; 0 = instant (needs the freeze)
   open_hold: 0.0           # time units after the first row with no resting quote; 40 (s) on real days (docs/03)
-  use_signal: false        # microprice skew: Stage 5, not built yet; must stay false
+  use_signal: false        # Stage 5, OFF by default. ON = the pre-registered PRIMARY SPEC
+                           # (docs/02): never switched on results (scripts/robustness/microprice.py)
+  signal_threshold: 0.0    # zero the signal while |touch imbalance| < this; 0 = none (variant: 0.5)
+  signal_lag: 0.0          # >0 = the placebo: the signal of the book this long before; 0 = none
   use_toxicity: false      # Stage 4, OFF by default. ON = the pre-registered PRIMARY SPEC
                            # (docs/02): never switched on results (scripts/robustness/toxicity.py)
   toxicity_window: 50      # trades in the VPIN-style imbalance window
@@ -142,3 +146,8 @@ robustness:                # scripts/robustness/*.py (Phase 2); outputs under ou
     afternoon: [50400, 57600]            # 14:00-16:00
   trim_seconds: 900                      # the trimmed run drops the first and last 15 min
   oos_config: configs/nasdaq_2019-08-30.yaml  # out_of_sample.py: the next available day
+  signal:                               # Stage 5 (docs/02, pre-registered)
+    horizons: [1, 5, 10, 30, 60]       # s: the signal's predictive power for the mid
+    grid_seconds: 1.0                  # clock grid of the predictive regressions
+    placebo_lag: 600                   # s: the lagged-signal placebo
+    variant_threshold: 0.5             # |imbalance| of the thresholded variant
