@@ -329,6 +329,17 @@ stocks. The comparisons, fixed in advance: signal − OFF, placebo − OFF,
 beyond skewing at all), signal + toxicity − toxicity, and signal + toxicity
 − OFF.
 
+**Also reported, not part of the reading below (added 2026-12-13 at spec
+approval, before any result):**
+- **Quoting presence:** for OFF, signal, placebo and the thresholded variant,
+  the share of quoted-time steps on which each side (bid, ask) is (a) at the
+  touch, (b) backed off behind it, (c) not quoted. This confirms that the
+  placebo matches the signal's presence at the touch, so signal − placebo
+  compares the information, not how often each side was at the touch.
+- **Fill counts next to every adverse-selection number** (each run, and both
+  runs of each difference), so that a lower adverse selection which comes
+  only from trading less is visible.
+
 **Reading, fixed before it ran:** the report says the microprice skew
 improves the maker's fills only if signal − placebo is lower in adverse
 selection / effective half-spread with a universe interval ("all but the
