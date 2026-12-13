@@ -36,14 +36,14 @@ Each stock-day run OFF (the headline) and under the pre-registered primary spec 
 
 | group | run | stock-days (stocks) | warm-up reached (median min) | widened (median share of quoted time) | Δ realized half-spread (bps of price) | Δ adverse selection / effective half-spread | Δ net PnL (bps of traded notional) | adverse sel. lower / higher | realized lower / higher | net PnL lower / higher | max drawdown lower | conclusion holds OFF → ON |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| large-tick | primary spec (both sides) | 118 (31) | 118 / 118 (16.4) | 7.2% | -0.015 [-0.034, +0.005] | +0.004 [-0.005, +0.013] | -0.014 [-0.051, +0.024] | 2 / 5 | 4 / 2 | 0 / 37 | 99 / 118 | 118 / 118 → 118 / 118 |
-| large-tick | one-sided (side being hit) | 118 (31) | 118 / 118 (16.4) | 7.2% | +0.013 [+0.004, +0.023] | -0.007 [-0.013, -0.002] | -0.003 [-0.020, +0.013] | 1 / 6 | 6 / 1 | 1 / 17 | 82 / 118 | 118 / 118 → 118 / 118 |
-| small-tick | primary spec (both sides) | 121 (32) | 121 / 121 (17.9) | 4.8% | -0.012 [-0.065, +0.035] | -0.004 [-0.020, +0.013] | +0.040 [-0.013, +0.103] | 0 / 7 | 5 / 2 | 2 / 11 | 71 / 121 | 116 / 121 → 116 / 121 |
-| small-tick | one-sided (side being hit) | 121 (32) | 121 / 121 (17.9) | 4.8% | +0.008 [-0.020, +0.041] | -0.003 [-0.013, +0.006] | +0.014 [-0.023, +0.057] | 1 / 3 | 3 / 2 | 3 / 9 | 62 / 121 | 116 / 121 → 117 / 121 |
-| all but the stress case | primary spec (both sides) | 239 (49) | 239 / 239 (16.6) | 5.9% | -0.014 [-0.035, +0.008] | -0.000 [-0.008, +0.008] | +0.013 [-0.018, +0.050] | 2 / 12 | 9 / 4 | 2 / 48 | 170 / 239 | 234 / 239 → 234 / 239 |
-| all but the stress case | one-sided (side being hit) | 239 (49) | 239 / 239 (16.6) | 5.9% | +0.010 [-0.004, +0.027] | -0.005 [-0.011, +0.000] | +0.006 [-0.015, +0.030] | 2 / 9 | 9 / 3 | 4 / 26 | 144 / 239 | 234 / 239 → 235 / 239 |
-| stress case (BYND) | primary spec (both sides) | 4 (1) | 4 / 4 (6.9) | 3.2% | -0.042 [n/a, n/a] | +0.010 [n/a, n/a] | +0.070 [n/a, n/a] | 0 / 1 | 1 / 0 | 0 / 1 | 3 / 4 | 4 / 4 → 4 / 4 |
-| stress case (BYND) | one-sided (side being hit) | 4 (1) | 4 / 4 (6.9) | 3.2% | -0.133 [n/a, n/a] | +0.030 [n/a, n/a] | +0.022 [n/a, n/a] | 0 / 0 | 0 / 0 | 0 / 1 | 3 / 4 | 4 / 4 → 4 / 4 |
+| large-tick | primary spec (both sides) | 142 (31) | 142 / 142 (17.2) | 7.2% | +0.018 [-0.025, +0.087] | +0.002 [-0.007, +0.011] | +0.022 [-0.029, +0.086] | 2 / 5 | 4 / 2 | 0 / 43 | 123 / 142 | 142 / 142 → 142 / 142 |
+| large-tick | one-sided (side being hit) | 142 (31) | 142 / 142 (17.2) | 7.2% | +0.024 [+0.006, +0.049] | -0.008 [-0.012, -0.004] | +0.006 [-0.005, +0.018] | 1 / 6 | 6 / 1 | 1 / 21 | 99 / 142 | 142 / 142 → 142 / 142 |
+| small-tick | primary spec (both sides) | 144 (32) | 144 / 144 (19.5) | 4.8% | -0.012 [-0.058, +0.029] | -0.003 [-0.019, +0.012] | +0.010 [-0.043, +0.065] | 0 / 7 | 5 / 2 | 3 / 15 | 84 / 144 | 138 / 144 → 137 / 144 |
+| small-tick | one-sided (side being hit) | 144 (32) | 144 / 144 (19.5) | 4.8% | +0.001 [-0.024, +0.030] | -0.002 [-0.011, +0.007] | -0.013 [-0.067, +0.034] | 1 / 3 | 3 / 2 | 4 / 11 | 76 / 144 | 138 / 144 → 139 / 144 |
+| all but the stress case | primary spec (both sides) | 286 (49) | 286 / 286 (18.4) | 6.0% | +0.003 [-0.027, +0.042] | -0.001 [-0.009, +0.007] | +0.016 [-0.022, +0.056] | 2 / 12 | 9 / 4 | 3 / 58 | 207 / 286 | 280 / 286 → 279 / 286 |
+| all but the stress case | one-sided (side being hit) | 286 (49) | 286 / 286 (18.4) | 6.0% | +0.012 [-0.003, +0.030] | -0.005 [-0.010, +0.001] | -0.003 [-0.033, +0.019] | 2 / 9 | 9 / 3 | 5 / 32 | 175 / 286 | 280 / 286 → 281 / 286 |
+| stress case (BYND) | primary spec (both sides) | 5 (1) | 5 / 5 (10.4) | 3.2% | -0.038 [n/a, n/a] | +0.007 [n/a, n/a] | +0.083 [n/a, n/a] | 0 / 1 | 1 / 0 | 0 / 1 | 4 / 5 | 5 / 5 → 5 / 5 |
+| stress case (BYND) | one-sided (side being hit) | 5 (1) | 5 / 5 (10.4) | 3.2% | -0.098 [n/a, n/a] | +0.022 [n/a, n/a] | +0.044 [n/a, n/a] | 0 / 0 | 0 / 0 | 0 / 1 | 4 / 5 | 5 / 5 → 5 / 5 |
 
 
 ### Stock-days where the conclusion is not confirmed

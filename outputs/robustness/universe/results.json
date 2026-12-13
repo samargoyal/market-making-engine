@@ -13289,16 +13289,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 3228,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 140.38252909800212,
+    "tox_primary_d_realized_bps": 0.004044324627799467,
+    "tox_primary_d_adverse_over_half_spread": -0.024461979472310436,
+    "tox_primary_d_pnl_bps_of_notional": 0.004556321885618594,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08755674517333023,
+     "fills": [
+      9722,
+      8806
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.004630656867342151,
+    "tox_one_sided_d_adverse_over_half_spread": -0.02606698664891205,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.0049590585335416645,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08755674517333023,
+     "fills": [
+      9722,
+      9311
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -13350,16 +13378,44 @@
     },
     "midpoint_prints": 3,
     "hidden_sub_penny_prints": 1844,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 193.5896320690008,
+    "tox_primary_d_realized_bps": 0.04848755864773823,
+    "tox_primary_d_adverse_over_half_spread": -0.11151150466813231,
+    "tox_primary_d_pnl_bps_of_notional": 0.04321028796529633,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.039819541295112344,
+     "fills": [
+      2772,
+      2588
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.030355523820348874,
+    "tox_one_sided_d_adverse_over_half_spread": -0.06942256993396034,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.04340001496016195,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.039819541295112344,
+     "fills": [
+      2772,
+      2684
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -13411,16 +13467,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 1112,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1950.2403436079985,
+    "tox_primary_d_realized_bps": 0.010460152831133244,
+    "tox_primary_d_adverse_over_half_spread": -0.010133894236526775,
+    "tox_primary_d_pnl_bps_of_notional": 0.038351599669108505,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.09991732266065846,
+     "fills": [
+      1458,
+      1330
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.041303032388256285,
+    "tox_one_sided_d_adverse_over_half_spread": -0.031383600733200234,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.0024774254562925924,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.09991732266065846,
+     "fills": [
+      1458,
+      1406
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -13472,16 +13556,44 @@
     },
     "midpoint_prints": 1,
     "hidden_sub_penny_prints": 1333,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 264.66376414399565,
+    "tox_primary_d_realized_bps": -0.03681878774903749,
+    "tox_primary_d_adverse_over_half_spread": 0.042878356795073014,
+    "tox_primary_d_pnl_bps_of_notional": -0.0708938375161563,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.028406099036808203,
+     "fills": [
+      1879,
+      1812
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.03287423603382146,
+    "tox_one_sided_d_adverse_over_half_spread": 0.04038592999783397,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.010082800758128951,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.028406099036808203,
+     "fills": [
+      1879,
+      1813
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -13533,16 +13645,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 2473,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 290.39314877500146,
+    "tox_primary_d_realized_bps": -0.04455675320028996,
+    "tox_primary_d_adverse_over_half_spread": 0.02723460946574696,
+    "tox_primary_d_pnl_bps_of_notional": -0.02650691758933732,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.06930723244648046,
+     "fills": [
+      5369,
+      4851
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.04498807656022863,
+    "tox_one_sided_d_adverse_over_half_spread": -0.028331015059394726,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.04318087051303232,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.06930723244648046,
+     "fills": [
+      5369,
+      5225
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -13594,16 +13734,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 442,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 933.9361475889964,
+    "tox_primary_d_realized_bps": -0.03938310373008023,
+    "tox_primary_d_adverse_over_half_spread": 0.03277198178552476,
+    "tox_primary_d_pnl_bps_of_notional": -0.12076595532771206,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.03765090716647244,
+     "fills": [
+      730,
+      731
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.006192288146899011,
+    "tox_one_sided_d_adverse_over_half_spread": -0.004701310935274039,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.004174766957828258,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.03765090716647244,
+     "fills": [
+      730,
+      725
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -13655,16 +13823,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 269,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 3671.1827325970007,
+    "tox_primary_d_realized_bps": 0.05852993502699605,
+    "tox_primary_d_adverse_over_half_spread": -0.032042761938167796,
+    "tox_primary_d_pnl_bps_of_notional": 0.02494921521854443,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.14261432624458953,
+     "fills": [
+      693,
+      636
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.04403362307833319,
+    "tox_one_sided_d_adverse_over_half_spread": -0.017781449109702807,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.1445929908097121,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.14261432624458953,
+     "fills": [
+      693,
+      675
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -13716,16 +13912,44 @@
     },
     "midpoint_prints": 2,
     "hidden_sub_penny_prints": 3169,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 110.58321665899712,
+    "tox_primary_d_realized_bps": 0.008543781573214558,
+    "tox_primary_d_adverse_over_half_spread": -0.02295547048588875,
+    "tox_primary_d_pnl_bps_of_notional": -0.0035115478460711336,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.033547351197523875,
+     "fills": [
+      10209,
+      9737
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.005755024199946154,
+    "tox_one_sided_d_adverse_over_half_spread": 0.014649984088038304,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.007996394870820156,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.033547351197523875,
+     "fills": [
+      10209,
+      10027
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -13777,16 +14001,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 444,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1244.0122825910003,
+    "tox_primary_d_realized_bps": -0.04075914472280047,
+    "tox_primary_d_adverse_over_half_spread": 0.01908258632994375,
+    "tox_primary_d_pnl_bps_of_notional": -0.014837685839451442,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07509356115951449,
+     "fills": [
+      1059,
+      966
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.03248554589696632,
+    "tox_one_sided_d_adverse_over_half_spread": 0.0252790955884854,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.016224819752514108,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07509356115951449,
+     "fills": [
+      1059,
+      997
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -13838,16 +14090,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 1662,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 224.0604276610029,
+    "tox_primary_d_realized_bps": 0.016456390289183567,
+    "tox_primary_d_adverse_over_half_spread": -0.016463780376035242,
+    "tox_primary_d_pnl_bps_of_notional": -0.03822886963592509,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.05365918876016649,
+     "fills": [
+      6931,
+      6360
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.013604262555401914,
+    "tox_one_sided_d_adverse_over_half_spread": 0.010939527656002035,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.0017831818277996847,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.05365918876016649,
+     "fills": [
+      6931,
+      6736
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -13899,16 +14179,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 240,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 492.030426653997,
+    "tox_primary_d_realized_bps": 0.010011107948403286,
+    "tox_primary_d_adverse_over_half_spread": -0.01129659247343473,
+    "tox_primary_d_pnl_bps_of_notional": 0.07843065344398059,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.037684348800964655,
+     "fills": [
+      1942,
+      1852
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.06288643334423305,
+    "tox_one_sided_d_adverse_over_half_spread": -0.04276203444327287,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.057917815270118966,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.037684348800964655,
+     "fills": [
+      1942,
+      1905
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -13960,16 +14268,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 97,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 470.4582335399973,
+    "tox_primary_d_realized_bps": 0.015748202120124708,
+    "tox_primary_d_adverse_over_half_spread": -0.014611600278438663,
+    "tox_primary_d_pnl_bps_of_notional": 0.0016496245105334095,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.028463747168375027,
+     "fills": [
+      1077,
+      1048
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.03055599025690399,
+    "tox_one_sided_d_adverse_over_half_spread": -0.02604294800337903,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.0570738671987564,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.028463747168375027,
+     "fills": [
+      1077,
+      1073
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14021,16 +14357,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 225,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1728.2809449660053,
+    "tox_primary_d_realized_bps": -0.16248844151378178,
+    "tox_primary_d_adverse_over_half_spread": 0.1144326980209669,
+    "tox_primary_d_pnl_bps_of_notional": -0.07068032812392233,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.056554469031130504,
+     "fills": [
+      856,
+      825
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.05426404044912593,
+    "tox_one_sided_d_adverse_over_half_spread": 0.03227105351618387,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.013470189470544014,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.056554469031130504,
+     "fills": [
+      856,
+      831
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14082,16 +14446,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 1295,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 3913.830709832,
+    "tox_primary_d_realized_bps": 4.80936055196324,
+    "tox_primary_d_adverse_over_half_spread": -0.24351383089446643,
+    "tox_primary_d_pnl_bps_of_notional": 3.830962338157729,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.14466098362579685,
+     "fills": [
+      826,
+      690
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 1.4497152767948158,
+    "tox_one_sided_d_adverse_over_half_spread": -0.07492625567005473,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.7137209961959456,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.14466098362579685,
+     "fills": [
+      826,
+      741
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14143,16 +14535,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 412,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 401.0892570510041,
+    "tox_primary_d_realized_bps": -0.011425120660184983,
+    "tox_primary_d_adverse_over_half_spread": 0.027219195514636363,
+    "tox_primary_d_pnl_bps_of_notional": 0.010137705526564511,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.06472907976387926,
+     "fills": [
+      3922,
+      3634
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.007248662690241356,
+    "tox_one_sided_d_adverse_over_half_spread": 0.01786300097527649,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.0027457755758256985,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.06472907976387926,
+     "fills": [
+      3922,
+      3794
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14204,16 +14624,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 695,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 110.04838885400386,
+    "tox_primary_d_realized_bps": 0.03556093181324957,
+    "tox_primary_d_adverse_over_half_spread": -0.03923606017425585,
+    "tox_primary_d_pnl_bps_of_notional": 0.01750043654079536,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.04428773651802387,
+     "fills": [
+      6406,
+      6005
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.03732797146128948,
+    "tox_one_sided_d_adverse_over_half_spread": 0.024753213165614962,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.007870082166795078,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.04428773651802387,
+     "fills": [
+      6406,
+      6149
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14265,16 +14713,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 94,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 4904.413294414,
+    "tox_primary_d_realized_bps": -0.09546036918244223,
+    "tox_primary_d_adverse_over_half_spread": 0.06580558056974928,
+    "tox_primary_d_pnl_bps_of_notional": -0.3849409530530803,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.14549751099455194,
+     "fills": [
+      510,
+      491
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.1342381766953575,
+    "tox_one_sided_d_adverse_over_half_spread": 0.0857959498897305,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.36193014282906244,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.14549751099455194,
+     "fills": [
+      510,
+      495
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14326,16 +14802,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 497,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 5944.4395352810025,
+    "tox_primary_d_realized_bps": 0.18752451486395677,
+    "tox_primary_d_adverse_over_half_spread": -0.0705085515241779,
+    "tox_primary_d_pnl_bps_of_notional": 0.3027658764556298,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.0334904755109768,
+     "fills": [
+      959,
+      916
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.0,
+    "tox_one_sided_d_adverse_over_half_spread": 0.0,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.0,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.0334904755109768,
+     "fills": [
+      959,
+      959
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14387,16 +14891,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 1299,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 481.1471780860011,
+    "tox_primary_d_realized_bps": -0.05439389986220204,
+    "tox_primary_d_adverse_over_half_spread": 0.055129808051350704,
+    "tox_primary_d_pnl_bps_of_notional": -0.024249088954536424,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08340380322940108,
+     "fills": [
+      4440,
+      3974
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.01214916304059564,
+    "tox_one_sided_d_adverse_over_half_spread": -0.012459992391982144,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.051502470217189567,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08340380322940108,
+     "fills": [
+      4440,
+      4356
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14448,16 +14980,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 433,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1252.9075684409981,
+    "tox_primary_d_realized_bps": 0.10120753351932818,
+    "tox_primary_d_adverse_over_half_spread": -0.08644566216932792,
+    "tox_primary_d_pnl_bps_of_notional": 0.23174873177871996,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07750437020616605,
+     "fills": [
+      846,
+      766
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.04350678848655236,
+    "tox_one_sided_d_adverse_over_half_spread": -0.043730242896957705,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.06460252083667573,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07750437020616605,
+     "fills": [
+      846,
+      781
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14509,16 +15069,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 542,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1892.9248492859988,
+    "tox_primary_d_realized_bps": 0.0029079335231201654,
+    "tox_primary_d_adverse_over_half_spread": -0.002917781463695368,
+    "tox_primary_d_pnl_bps_of_notional": 0.04725217868891085,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.1114531055723695,
+     "fills": [
+      2127,
+      1871
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.07237103840602495,
+    "tox_one_sided_d_adverse_over_half_spread": 0.026829779898852157,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.19817298046821064,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.1114531055723695,
+     "fills": [
+      2127,
+      2119
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14570,16 +15158,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 1424,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 878.6650903490008,
+    "tox_primary_d_realized_bps": -0.1110903098514807,
+    "tox_primary_d_adverse_over_half_spread": 0.047106733477298324,
+    "tox_primary_d_pnl_bps_of_notional": -0.08214787767082865,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08266265680491948,
+     "fills": [
+      4395,
+      3881
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.0026194053688967586,
+    "tox_one_sided_d_adverse_over_half_spread": 0.0005861478654300978,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.013879797958353368,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08266265680491948,
+     "fills": [
+      4395,
+      4175
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14631,16 +15247,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 89,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 6499.681665794,
+    "tox_primary_d_realized_bps": 0.10069529162620425,
+    "tox_primary_d_adverse_over_half_spread": -0.041464340739634675,
+    "tox_primary_d_pnl_bps_of_notional": 0.3203789315517468,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": false,
+     "off_holds": false,
+     "drawdown_lower": true,
+     "widened_time": 0.0812851322705673,
+     "fills": [
+      188,
+      183
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.10069529162620425,
+    "tox_one_sided_d_adverse_over_half_spread": -0.041464340739634675,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.3203789315517468,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": false,
+     "off_holds": false,
+     "drawdown_lower": true,
+     "widened_time": 0.0812851322705673,
+     "fills": [
+      188,
+      183
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14692,16 +15336,44 @@
     },
     "midpoint_prints": 1,
     "hidden_sub_penny_prints": 1488,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 260.40825629500614,
+    "tox_primary_d_realized_bps": -0.002223876731687518,
+    "tox_primary_d_adverse_over_half_spread": 0.006960669388756946,
+    "tox_primary_d_pnl_bps_of_notional": 0.0031662547376942185,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.0656980910045788,
+     "fills": [
+      4127,
+      3829
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.010586419576873717,
+    "tox_one_sided_d_adverse_over_half_spread": 0.03867974134279528,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.006921296820706177,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.0656980910045788,
+     "fills": [
+      4127,
+      3979
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14753,16 +15425,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 52,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 8537.772329731997,
+    "tox_primary_d_realized_bps": 0.017669042678068566,
+    "tox_primary_d_adverse_over_half_spread": -0.011136564514190539,
+    "tox_primary_d_pnl_bps_of_notional": 0.5699406831698011,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.0597171269125354,
+     "fills": [
+      269,
+      265
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.19936259969362988,
+    "tox_one_sided_d_adverse_over_half_spread": 0.04549628916069093,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.42087825185400196,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.0597171269125354,
+     "fills": [
+      269,
+      263
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14814,16 +15514,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 1138,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 919.8008385539943,
+    "tox_primary_d_realized_bps": -0.12773744111719446,
+    "tox_primary_d_adverse_over_half_spread": 0.028117173499321746,
+    "tox_primary_d_pnl_bps_of_notional": 0.11805121998340873,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.05016530849406369,
+     "fills": [
+      2334,
+      2227
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.22689735566261424,
+    "tox_one_sided_d_adverse_over_half_spread": -0.0481868710718647,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.13141650917167214,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.05016530849406369,
+     "fills": [
+      2334,
+      2320
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14875,16 +15603,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 323,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 6425.355818527001,
+    "tox_primary_d_realized_bps": 0.0008672742965926285,
+    "tox_primary_d_adverse_over_half_spread": -0.012458304725278646,
+    "tox_primary_d_pnl_bps_of_notional": -0.2557568200786635,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.16361575524699207,
+     "fills": [
+      1224,
+      979
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.14834512826062976,
+    "tox_one_sided_d_adverse_over_half_spread": -0.09388341771400754,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.048587889373232995,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.16361575524699207,
+     "fills": [
+      1224,
+      1099
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14936,16 +15692,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 390,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1708.3625422500045,
+    "tox_primary_d_realized_bps": -0.06527781967702347,
+    "tox_primary_d_adverse_over_half_spread": 0.05770940737502661,
+    "tox_primary_d_pnl_bps_of_notional": 0.010996264234741204,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07352844580762709,
+     "fills": [
+      685,
+      639
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.04188098041334443,
+    "tox_one_sided_d_adverse_over_half_spread": 0.039230780181428226,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.05736577194023873,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07352844580762709,
+     "fills": [
+      685,
+      675
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -14997,16 +15781,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 403,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 2457.0320700910015,
+    "tox_primary_d_realized_bps": -0.09893405239254364,
+    "tox_primary_d_adverse_over_half_spread": 0.04329782527176973,
+    "tox_primary_d_pnl_bps_of_notional": 0.1297499459776108,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.12105408866365241,
+     "fills": [
+      2041,
+      1734
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.22314136502781287,
+    "tox_one_sided_d_adverse_over_half_spread": -0.09151271023125607,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.2742276486518205,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.12105408866365241,
+     "fills": [
+      2041,
+      1897
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -15058,16 +15870,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 789,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1359.7692807999993,
+    "tox_primary_d_realized_bps": -0.0709875070360916,
+    "tox_primary_d_adverse_over_half_spread": 0.054866467410381814,
+    "tox_primary_d_pnl_bps_of_notional": -0.01886888497126815,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.06292318156901332,
+     "fills": [
+      2248,
+      2065
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.05052341946275014,
+    "tox_one_sided_d_adverse_over_half_spread": 0.041581055257396526,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.001153299026981247,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.06292318156901332,
+     "fills": [
+      2248,
+      2218
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -15119,16 +15959,44 @@
     },
     "midpoint_prints": 1,
     "hidden_sub_penny_prints": 777,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1533.9256549979982,
+    "tox_primary_d_realized_bps": 0.045655255584340686,
+    "tox_primary_d_adverse_over_half_spread": -0.06890396362695261,
+    "tox_primary_d_pnl_bps_of_notional": -0.023799026636363463,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.11137531935128946,
+     "fills": [
+      3477,
+      2995
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.014670047469039877,
+    "tox_one_sided_d_adverse_over_half_spread": 0.01034691562154122,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.003989254157452549,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.11137531935128946,
+     "fills": [
+      3477,
+      3305
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -15180,16 +16048,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 118,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1014.2681619239956,
+    "tox_primary_d_realized_bps": 0.059307643419365015,
+    "tox_primary_d_adverse_over_half_spread": -0.029403139781496224,
+    "tox_primary_d_pnl_bps_of_notional": 0.0644798330690981,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.06947356974959479,
+     "fills": [
+      3441,
+      3151
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.008429090221691605,
+    "tox_one_sided_d_adverse_over_half_spread": 0.0029856289218432863,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.04503629278907817,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.06947356974959479,
+     "fills": [
+      3441,
+      3297
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -15241,16 +16137,44 @@
     },
     "midpoint_prints": 1,
     "hidden_sub_penny_prints": 206,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1107.0782095090035,
+    "tox_primary_d_realized_bps": -0.081811200335696,
+    "tox_primary_d_adverse_over_half_spread": 0.021596224949580023,
+    "tox_primary_d_pnl_bps_of_notional": -0.08574974549769943,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.08264299849763732,
+     "fills": [
+      903,
+      864
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.05628576441701586,
+    "tox_one_sided_d_adverse_over_half_spread": 0.03058424014860428,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.1333780067645418,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.08264299849763732,
+     "fills": [
+      903,
+      894
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -15302,16 +16226,44 @@
     },
     "midpoint_prints": 1,
     "hidden_sub_penny_prints": 228,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 5754.203162174999,
+    "tox_primary_d_realized_bps": 0.014670717063479381,
+    "tox_primary_d_adverse_over_half_spread": -0.006470410933464121,
+    "tox_primary_d_pnl_bps_of_notional": -3.4813970693439877,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "lower"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.03257380286013208,
+     "fills": [
+      206,
+      195
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.6534080864012529,
+    "tox_one_sided_d_adverse_over_half_spread": 0.07175317997179387,
+    "tox_one_sided_d_pnl_bps_of_notional": -3.5903179993646894,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "lower"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.03257380286013208,
+     "fills": [
+      206,
+      198
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -15363,16 +16315,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 184,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 2144.043805412999,
+    "tox_primary_d_realized_bps": 0.18136881770638788,
+    "tox_primary_d_adverse_over_half_spread": -0.15803439659203378,
+    "tox_primary_d_pnl_bps_of_notional": 0.04665030835304651,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": false,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07987239583627827,
+     "fills": [
+      539,
+      503
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.046278447461760505,
+    "tox_one_sided_d_adverse_over_half_spread": -0.041271109249122695,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.027751619682552575,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07987239583627827,
+     "fills": [
+      539,
+      516
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -15424,16 +16404,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 542,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 2885.4205615989995,
+    "tox_primary_d_realized_bps": -0.025013230331192845,
+    "tox_primary_d_adverse_over_half_spread": 0.012082148152682937,
+    "tox_primary_d_pnl_bps_of_notional": -0.1730247319586704,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.03477258220670236,
+     "fills": [
+      616,
+      584
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.013920729519768672,
+    "tox_one_sided_d_adverse_over_half_spread": -0.01957387066719285,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.041579121976499156,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.03477258220670236,
+     "fills": [
+      616,
+      604
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -15485,16 +16493,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 386,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 2580.4974000820002,
+    "tox_primary_d_realized_bps": -0.11109983968687713,
+    "tox_primary_d_adverse_over_half_spread": 0.07394713680977527,
+    "tox_primary_d_pnl_bps_of_notional": -0.22785717110450077,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.05501100409765452,
+     "fills": [
+      641,
+      613
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.07604547683789628,
+    "tox_one_sided_d_adverse_over_half_spread": 0.051872675859933715,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.02741422894130241,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.05501100409765452,
+     "fills": [
+      641,
+      625
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -15546,16 +16582,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 906,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 2558.876348897,
+    "tox_primary_d_realized_bps": 0.09548630924908248,
+    "tox_primary_d_adverse_over_half_spread": -0.0751900111344288,
+    "tox_primary_d_pnl_bps_of_notional": -0.049232320701168675,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.06651847109244347,
+     "fills": [
+      2162,
+      1969
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.05741235454685039,
+    "tox_one_sided_d_adverse_over_half_spread": 0.04509550439955201,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.07626922278809545,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.06651847109244347,
+     "fills": [
+      2162,
+      2141
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -15607,16 +16671,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 38,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 10603.212054153999,
+    "tox_primary_d_realized_bps": 0.07690765866811354,
+    "tox_primary_d_adverse_over_half_spread": -0.020049478372514695,
+    "tox_primary_d_pnl_bps_of_notional": -0.1919817578612939,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.04540418311673843,
+     "fills": [
+      172,
+      170
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.13827500622899996,
+    "tox_one_sided_d_adverse_over_half_spread": -0.02864762913587038,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.2755248496096101,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.04540418311673843,
+     "fills": [
+      172,
+      170
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -15668,16 +16760,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 243,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 11059.394184294004,
+    "tox_primary_d_realized_bps": -0.5106369856589349,
+    "tox_primary_d_adverse_over_half_spread": 0.077842236525141,
+    "tox_primary_d_pnl_bps_of_notional": 1.1404934380288463,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.11699179664085128,
+     "fills": [
+      821,
+      710
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.13073308021848018,
+    "tox_one_sided_d_adverse_over_half_spread": 0.0199206380633008,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.09963053311828762,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.11699179664085128,
+     "fills": [
+      821,
+      800
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -15729,16 +16849,44 @@
     },
     "midpoint_prints": 2,
     "hidden_sub_penny_prints": 610,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 2579.961607557998,
+    "tox_primary_d_realized_bps": 0.05225839824280118,
+    "tox_primary_d_adverse_over_half_spread": -0.030565205873919643,
+    "tox_primary_d_pnl_bps_of_notional": -0.05182417693231278,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07993796661769584,
+     "fills": [
+      2321,
+      2064
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.03873567096392524,
+    "tox_one_sided_d_adverse_over_half_spread": -0.02231251543278412,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.019554680628322663,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07993796661769584,
+     "fills": [
+      2321,
+      2243
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -15790,16 +16938,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 270,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 2534.4422229850024,
+    "tox_primary_d_realized_bps": -0.12073834813880588,
+    "tox_primary_d_adverse_over_half_spread": 0.05682432304395135,
+    "tox_primary_d_pnl_bps_of_notional": 0.021275143360061755,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.018317705282615917,
+     "fills": [
+      492,
+      453
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.07597223184038042,
+    "tox_one_sided_d_adverse_over_half_spread": -0.025803344773715153,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.1299997936387891,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.018317705282615917,
+     "fills": [
+      492,
+      469
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -15851,16 +17027,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 175,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 434.8734540259975,
+    "tox_primary_d_realized_bps": -0.09583771360956762,
+    "tox_primary_d_adverse_over_half_spread": 0.06458826936682183,
+    "tox_primary_d_pnl_bps_of_notional": -0.03184613939559,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.027178339474352664,
+     "fills": [
+      3057,
+      2915
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.04739778829526366,
+    "tox_one_sided_d_adverse_over_half_spread": 0.03479816847599948,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.009418409231690239,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.027178339474352664,
+     "fills": [
+      3057,
+      2938
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -15912,16 +17116,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 113,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 9923.553041107,
+    "tox_primary_d_realized_bps": 0.011699881090192604,
+    "tox_primary_d_adverse_over_half_spread": -0.0026012575499583246,
+    "tox_primary_d_pnl_bps_of_notional": 0.0902099834025778,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.05247122657225457,
+     "fills": [
+      396,
+      388
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.0,
+    "tox_one_sided_d_adverse_over_half_spread": 0.0014508033031879197,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.0,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.05247122657225457,
+     "fills": [
+      396,
+      396
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -15973,16 +17205,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 1567,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1738.4158679479951,
+    "tox_primary_d_realized_bps": 0.039546599207196706,
+    "tox_primary_d_adverse_over_half_spread": -0.04234898417645039,
+    "tox_primary_d_pnl_bps_of_notional": 0.004142485710756705,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.05978414374788684,
+     "fills": [
+      3147,
+      2885
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.03018365009230959,
+    "tox_one_sided_d_adverse_over_half_spread": -0.03181726947721386,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.00596317021142323,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.05978414374788684,
+     "fills": [
+      3147,
+      3004
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -16034,16 +17294,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 929,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 741.0770292250018,
+    "tox_primary_d_realized_bps": -0.018943415071305175,
+    "tox_primary_d_adverse_over_half_spread": 0.039435374146246094,
+    "tox_primary_d_pnl_bps_of_notional": -0.0041626473493989735,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.0491437703893162,
+     "fills": [
+      3088,
+      2875
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.002179052010771683,
+    "tox_one_sided_d_adverse_over_half_spread": -0.0036704235659090756,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.01256582736793016,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.0491437703893162,
+     "fills": [
+      3088,
+      3035
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -16095,16 +17383,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 760,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 3174.2368665359973,
+    "tox_primary_d_realized_bps": -0.03058739942787536,
+    "tox_primary_d_adverse_over_half_spread": 0.005080577612874171,
+    "tox_primary_d_pnl_bps_of_notional": -0.36201719144394806,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.10475717852193635,
+     "fills": [
+      1843,
+      1566
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.004165340286129171,
+    "tox_one_sided_d_adverse_over_half_spread": -0.0006105891451273493,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.1058682723540354,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.10475717852193635,
+     "fills": [
+      1843,
+      1794
+     ]
+    }
    },
    {
     "date": "2019-10-18",
@@ -16156,16 +17472,44 @@
     },
     "midpoint_prints": 0,
     "hidden_sub_penny_prints": 80,
-    "has_toxicity": false,
-    "tox_warmup_seconds": null,
-    "tox_primary_d_realized_bps": null,
-    "tox_primary_d_adverse_over_half_spread": null,
-    "tox_primary_d_pnl_bps_of_notional": null,
-    "tox_primary": null,
-    "tox_one_sided_d_realized_bps": null,
-    "tox_one_sided_d_adverse_over_half_spread": null,
-    "tox_one_sided_d_pnl_bps_of_notional": null,
-    "tox_one_sided": null
+    "has_toxicity": true,
+    "tox_warmup_seconds": 830.853586008001,
+    "tox_primary_d_realized_bps": -0.022264940872490358,
+    "tox_primary_d_adverse_over_half_spread": -0.0015208285103514019,
+    "tox_primary_d_pnl_bps_of_notional": 0.13798747154425328,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.033092178550148045,
+     "fills": [
+      1149,
+      1119
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.04516363845853262,
+    "tox_one_sided_d_adverse_over_half_spread": -0.00990140511178228,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.13184827537745925,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.033092178550148045,
+     "fills": [
+      1149,
+      1121
+     ]
+    }
    },
    {
     "date": "2019-10-30",
@@ -24851,522 +26195,522 @@
   "toxicity": {
    "large-tick": {
     "primary": {
-     "stock_days": 118,
+     "stock_days": 142,
      "stocks": 31,
      "adverse": {
       "lower": 2,
       "higher": 5,
-      "n.s.": 111,
+      "n.s.": 135,
       "n/a": 0
      },
      "realized": {
       "lower": 4,
       "higher": 2,
-      "n.s.": 112,
+      "n.s.": 136,
       "n/a": 0
      },
      "pnl_net": {
       "lower": 0,
-      "higher": 37,
-      "n.s.": 81,
+      "higher": 43,
+      "n.s.": 99,
       "n/a": 0
      },
      "on_holds": [
-      118,
-      118
+      142,
+      142
      ],
      "off_holds": [
-      118,
-      118
+      142,
+      142
      ],
-     "drawdown_lower": 99,
+     "drawdown_lower": 123,
      "widened_time_median": 0.07191519340813927,
      "d_realized_bps": {
-      "mean": -0.014783315953524353,
+      "mean": 0.01765120483200959,
       "ci": [
-       -0.03368435784288586,
-       0.005295878630922418
+       -0.024992317104101516,
+       0.08683800155543843
       ],
-      "n": 118,
+      "n": 142,
       "n_stocks": 31
      },
      "d_adverse_over_half_spread": {
-      "mean": 0.004148738996913382,
+      "mean": 0.001774767424138561,
       "ci": [
-       -0.004530499182593332,
-       0.012717256366769803
+       -0.00706566616773536,
+       0.010667376132748286
       ],
-      "n": 118,
+      "n": 142,
       "n_stocks": 31
      },
      "d_pnl_bps_of_notional": {
-      "mean": -0.013580962950279649,
+      "mean": 0.022191902816536303,
       "ci": [
-       -0.05135888035707639,
-       0.0235290211166644
+       -0.02948676895562702,
+       0.08590223869061511
       ],
-      "n": 118,
+      "n": 142,
       "n_stocks": 31
      },
      "warmup_reached": [
-      118,
-      118
+      142,
+      142
      ],
-     "warmup_median_seconds": 984.0894615584984
+     "warmup_median_seconds": 1030.9737044259964
     },
     "one_sided": {
-     "stock_days": 118,
+     "stock_days": 142,
      "stocks": 31,
      "adverse": {
       "lower": 1,
       "higher": 6,
-      "n.s.": 111,
+      "n.s.": 135,
       "n/a": 0
      },
      "realized": {
       "lower": 6,
       "higher": 1,
-      "n.s.": 111,
+      "n.s.": 135,
       "n/a": 0
      },
      "pnl_net": {
       "lower": 1,
-      "higher": 17,
-      "n.s.": 100,
+      "higher": 21,
+      "n.s.": 120,
       "n/a": 0
      },
      "on_holds": [
-      118,
-      118
+      142,
+      142
      ],
      "off_holds": [
-      118,
-      118
+      142,
+      142
      ],
-     "drawdown_lower": 82,
+     "drawdown_lower": 99,
      "widened_time_median": 0.07191519340813927,
      "d_realized_bps": {
-      "mean": 0.012907569367956279,
+      "mean": 0.02377164893421179,
       "ci": [
-       0.003579200911567921,
-       0.022650471976405753
+       0.006329917558882366,
+       0.04854067889344984
       ],
-      "n": 118,
+      "n": 142,
       "n_stocks": 31
      },
      "d_adverse_over_half_spread": {
-      "mean": -0.007331900009991751,
+      "mean": -0.007752450170638767,
       "ci": [
-       -0.012829211952437547,
-       -0.001810270436644988
+       -0.012090183376120568,
+       -0.0035686910633296797
       ],
-      "n": 118,
+      "n": 142,
       "n_stocks": 31
      },
      "d_pnl_bps_of_notional": {
-      "mean": -0.002555466201741351,
+      "mean": 0.005772085530049762,
       "ci": [
-       -0.020399741964652718,
-       0.012507260496625311
+       -0.005413298831432424,
+       0.017905298628128438
       ],
-      "n": 118,
+      "n": 142,
       "n_stocks": 31
      },
      "warmup_reached": [
-      118,
-      118
+      142,
+      142
      ],
-     "warmup_median_seconds": 984.0894615584984
+     "warmup_median_seconds": 1030.9737044259964
     }
    },
    "small-tick": {
     "primary": {
-     "stock_days": 121,
+     "stock_days": 144,
      "stocks": 32,
      "adverse": {
       "lower": 0,
       "higher": 7,
-      "n.s.": 114,
+      "n.s.": 137,
       "n/a": 0
      },
      "realized": {
       "lower": 5,
       "higher": 2,
-      "n.s.": 114,
+      "n.s.": 137,
       "n/a": 0
      },
      "pnl_net": {
-      "lower": 2,
-      "higher": 11,
-      "n.s.": 108,
+      "lower": 3,
+      "higher": 15,
+      "n.s.": 126,
       "n/a": 0
      },
      "on_holds": [
-      116,
-      121
+      137,
+      144
      ],
      "off_holds": [
-      116,
-      121
+      138,
+      144
      ],
-     "drawdown_lower": 71,
-     "widened_time_median": 0.047775710042325115,
+     "drawdown_lower": 84,
+     "widened_time_median": 0.04840170299685134,
      "d_realized_bps": {
-      "mean": -0.012284732203453481,
+      "mean": -0.011726277204075625,
       "ci": [
-       -0.06456464303472298,
-       0.035098532000771725
+       -0.05768131412507755,
+       0.029110954304114527
       ],
-      "n": 121,
+      "n": 144,
       "n_stocks": 32
      },
      "d_adverse_over_half_spread": {
-      "mean": -0.0040709780649922514,
+      "mean": -0.0032345157157536125,
       "ci": [
-       -0.019994205340799785,
-       0.013096485597510997
+       -0.019105331713622983,
+       0.012130815502663686
       ],
-      "n": 121,
+      "n": 144,
       "n_stocks": 32
      },
      "d_pnl_bps_of_notional": {
-      "mean": 0.03958440564283794,
+      "mean": 0.009671374800633122,
       "ci": [
-       -0.013435024799658031,
-       0.10273790459958905
+       -0.043177725103276325,
+       0.06477069869677755
       ],
-      "n": 121,
+      "n": 144,
       "n_stocks": 32
      },
      "warmup_reached": [
-      121,
-      121
+      144,
+      144
      ],
-     "warmup_median_seconds": 1072.919383433
+     "warmup_median_seconds": 1168.9601309380014
     },
     "one_sided": {
-     "stock_days": 121,
+     "stock_days": 144,
      "stocks": 32,
      "adverse": {
       "lower": 1,
       "higher": 3,
-      "n.s.": 117,
+      "n.s.": 140,
       "n/a": 0
      },
      "realized": {
       "lower": 3,
       "higher": 2,
-      "n.s.": 116,
+      "n.s.": 139,
       "n/a": 0
      },
      "pnl_net": {
-      "lower": 3,
-      "higher": 9,
-      "n.s.": 109,
+      "lower": 4,
+      "higher": 11,
+      "n.s.": 129,
       "n/a": 0
      },
      "on_holds": [
-      117,
-      121
+      139,
+      144
      ],
      "off_holds": [
-      116,
-      121
+      138,
+      144
      ],
-     "drawdown_lower": 62,
-     "widened_time_median": 0.047775710042325115,
+     "drawdown_lower": 76,
+     "widened_time_median": 0.04840170299685134,
      "d_realized_bps": {
-      "mean": 0.007998112793107491,
+      "mean": 0.0013532870498710202,
       "ci": [
-       -0.02005859189925381,
-       0.04093714169910855
+       -0.023944763857290968,
+       0.0299955089136243
       ],
-      "n": 121,
+      "n": 144,
       "n_stocks": 32
      },
      "d_adverse_over_half_spread": {
-      "mean": -0.003268326593939694,
+      "mean": -0.001895812420106239,
       "ci": [
-       -0.012848030490773677,
-       0.006083681096258811
+       -0.011134710490145217,
+       0.007435987137525946
       ],
-      "n": 121,
+      "n": 144,
       "n_stocks": 32
      },
      "d_pnl_bps_of_notional": {
-      "mean": 0.01392532746106715,
+      "mean": -0.012639986203463995,
       "ci": [
-       -0.023473670248745637,
-       0.05721384459555228
+       -0.06718314559496016,
+       0.03380128700880996
       ],
-      "n": 121,
+      "n": 144,
       "n_stocks": 32
      },
      "warmup_reached": [
-      121,
-      121
+      144,
+      144
      ],
-     "warmup_median_seconds": 1072.919383433
+     "warmup_median_seconds": 1168.9601309380014
     }
    },
    "all but the stress case": {
     "primary": {
-     "stock_days": 239,
+     "stock_days": 286,
      "stocks": 49,
      "adverse": {
       "lower": 2,
       "higher": 12,
-      "n.s.": 225,
+      "n.s.": 272,
       "n/a": 0
      },
      "realized": {
       "lower": 9,
       "higher": 4,
-      "n.s.": 226,
+      "n.s.": 273,
       "n/a": 0
      },
      "pnl_net": {
-      "lower": 2,
-      "higher": 48,
-      "n.s.": 189,
+      "lower": 3,
+      "higher": 58,
+      "n.s.": 225,
       "n/a": 0
      },
      "on_holds": [
-      234,
-      239
+      279,
+      286
      ],
      "off_holds": [
-      234,
-      239
+      280,
+      286
      ],
-     "drawdown_lower": 170,
-     "widened_time_median": 0.05914679896042698,
+     "drawdown_lower": 207,
+     "widened_time_median": 0.059709159868990884,
      "d_realized_bps": {
-      "mean": -0.013518342590517762,
+      "mean": 0.0028597453453093466,
       "ci": [
-       -0.03472571375493371,
-       0.008152750623210218
+       -0.027173128426923703,
+       0.04161122056131882
       ],
-      "n": 239,
+      "n": 286,
       "n_stocks": 49
      },
      "d_adverse_over_half_spread": {
-      "mean": -1.2707716436331685e-05,
+      "mean": -0.0007473891218211343,
       "ci": [
-       -0.008492796354219187,
-       0.00823682539386086
+       -0.0091985152368576,
+       0.007209596309664261
       ],
-      "n": 239,
+      "n": 286,
       "n_stocks": 49
      },
      "d_pnl_bps_of_notional": {
-      "mean": 0.013335395207742228,
+      "mean": 0.015887860738599047,
       "ci": [
-       -0.018458897498686257,
-       0.050466057291454466
+       -0.02218571362568714,
+       0.055993622052841856
       ],
-      "n": 239,
+      "n": 286,
       "n_stocks": 49
      },
      "warmup_reached": [
-      239,
-      239
+      286,
+      286
      ],
-     "warmup_median_seconds": 998.5755190299969
+     "warmup_median_seconds": 1104.297623943501
     },
     "one_sided": {
-     "stock_days": 239,
+     "stock_days": 286,
      "stocks": 49,
      "adverse": {
       "lower": 2,
       "higher": 9,
-      "n.s.": 228,
+      "n.s.": 275,
       "n/a": 0
      },
      "realized": {
       "lower": 9,
       "higher": 3,
-      "n.s.": 227,
+      "n.s.": 274,
       "n/a": 0
      },
      "pnl_net": {
-      "lower": 4,
-      "higher": 26,
-      "n.s.": 209,
+      "lower": 5,
+      "higher": 32,
+      "n.s.": 249,
       "n/a": 0
      },
      "on_holds": [
-      235,
-      239
+      281,
+      286
      ],
      "off_holds": [
-      234,
-      239
+      280,
+      286
      ],
-     "drawdown_lower": 144,
-     "widened_time_median": 0.05914679896042698,
+     "drawdown_lower": 175,
+     "widened_time_median": 0.059709159868990884,
      "d_realized_bps": {
-      "mean": 0.010422028591568398,
+      "mean": 0.01248408211132693,
       "ci": [
-       -0.004351116931715196,
-       0.026801707555354902
+       -0.00300103603206176,
+       0.030432468097770907
       ],
-      "n": 239,
+      "n": 286,
       "n_stocks": 49
      },
      "d_adverse_over_half_spread": {
-      "mean": -0.005274609703120207,
+      "mean": -0.004803653541000012,
       "ci": [
-       -0.0107316304650418,
-       0.0003851610926741192
+       -0.00990629945361012,
+       0.0005307148333261641
       ],
-      "n": 239,
+      "n": 286,
       "n_stocks": 49
      },
      "d_pnl_bps_of_notional": {
-      "mean": 0.00578836657315333,
+      "mean": -0.0034983282099012177,
       "ci": [
-       -0.015040726425716962,
-       0.030012791907953914
+       -0.03324558035835854,
+       0.019109540139063002
       ],
-      "n": 239,
+      "n": 286,
       "n_stocks": 49
      },
      "warmup_reached": [
-      239,
-      239
+      286,
+      286
      ],
-     "warmup_median_seconds": 998.5755190299969
+     "warmup_median_seconds": 1104.297623943501
     }
    },
    "stress case (BYND)": {
     "primary": {
-     "stock_days": 4,
+     "stock_days": 5,
      "stocks": 1,
      "adverse": {
       "lower": 0,
       "higher": 1,
-      "n.s.": 3,
+      "n.s.": 4,
       "n/a": 0
      },
      "realized": {
       "lower": 1,
       "higher": 0,
-      "n.s.": 3,
+      "n.s.": 4,
       "n/a": 0
      },
      "pnl_net": {
       "lower": 0,
       "higher": 1,
-      "n.s.": 3,
+      "n.s.": 4,
       "n/a": 0
      },
      "on_holds": [
-      4,
-      4
+      5,
+      5
      ],
      "off_holds": [
-      4,
-      4
+      5,
+      5
      ],
-     "drawdown_lower": 3,
-     "widened_time_median": 0.03159311714826053,
+     "drawdown_lower": 4,
+     "widened_time_median": 0.03193415591801746,
      "d_realized_bps": {
-      "mean": -0.04233241704761665,
+      "mean": -0.03831892181259139,
       "ci": [
        null,
        null
       ],
-      "n": 4,
+      "n": 5,
       "n_stocks": 1
      },
      "d_adverse_over_half_spread": {
-      "mean": 0.009705460157963142,
+      "mean": 0.007460202424300233,
       "ci": [
        null,
        null
       ],
-      "n": 4,
+      "n": 5,
       "n_stocks": 1
      },
      "d_pnl_bps_of_notional": {
-      "mean": 0.06973054375751564,
+      "mean": 0.08338192931486317,
       "ci": [
        null,
        null
       ],
-      "n": 4,
+      "n": 5,
       "n_stocks": 1
      },
      "warmup_reached": [
-      4,
-      4
+      5,
+      5
      ],
-     "warmup_median_seconds": 413.99658639300105
+     "warmup_median_seconds": 622.2959555589987
     },
     "one_sided": {
-     "stock_days": 4,
+     "stock_days": 5,
      "stocks": 1,
      "adverse": {
       "lower": 0,
       "higher": 0,
-      "n.s.": 4,
+      "n.s.": 5,
       "n/a": 0
      },
      "realized": {
       "lower": 0,
       "higher": 0,
-      "n.s.": 4,
+      "n.s.": 5,
       "n/a": 0
      },
      "pnl_net": {
       "lower": 0,
       "higher": 1,
-      "n.s.": 3,
+      "n.s.": 4,
       "n/a": 0
      },
      "on_holds": [
-      4,
-      4
+      5,
+      5
      ],
      "off_holds": [
-      4,
-      4
+      5,
+      5
      ],
-     "drawdown_lower": 3,
-     "widened_time_median": 0.03159311716501195,
+     "drawdown_lower": 4,
+     "widened_time_median": 0.0319341559515203,
      "d_realized_bps": {
-      "mean": -0.13339226758878348,
+      "mean": -0.09768108637932026,
       "ci": [
        null,
        null
       ],
-      "n": 4,
+      "n": 5,
       "n_stocks": 1
      },
      "d_adverse_over_half_spread": {
-      "mean": 0.029982170759181304,
+      "mean": 0.022005455584988586,
       "ci": [
        null,
        null
       ],
-      "n": 4,
+      "n": 5,
       "n_stocks": 1
      },
      "d_pnl_bps_of_notional": {
-      "mean": 0.02230053097133078,
+      "mean": 0.04421007985255647,
       "ci": [
        null,
        null
       ],
-      "n": 4,
+      "n": 5,
       "n_stocks": 1
      },
      "warmup_reached": [
-      4,
-      4
+      5,
+      5
      ],
-     "warmup_median_seconds": 413.99658639300105
+     "warmup_median_seconds": 622.2959555589987
     }
    }
   }
