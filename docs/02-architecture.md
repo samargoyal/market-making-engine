@@ -253,6 +253,88 @@ microprice_signal(state: dict) -> float        # fair-value minus mid, price uni
 ```
 New signals follow the same `signal(state) -> float` contract.
 
+#### Stage 5 PRIMARY SPEC (pre-registered 2026-12-13, committed before any result)
+
+Written and committed before any Stage 5 code ran on any data. The primary
+spec is never switched on the basis of results; everything else below is a
+pre-declared variant, placebo or sensitivity, reported next to it.
+
+- **Signal:** the microprice
+  `m = (best_bid*ask_sz + best_ask*bid_sz) / (bid_sz + ask_sz)` minus the
+  mid, in price units: `s = m - mid = half_spread * I` with the touch
+  imbalance `I = (bid_sz - ask_sz) / (bid_sz + ask_sz)`. `s = 0` when both
+  sizes are 0 or the book is one-sided, locked or crossed.
+- **Causal:** the signal at step `t` uses only row `t`'s book, which is the
+  state BEFORE step `t` (`schema`), the book the quoter sees when it posts.
+  Nothing of step `t`'s flows or of any later row enters it. Tested: the
+  quotes at `t` are unchanged when every row after `t`, and step `t`'s own
+  flows, are replaced.
+- **Quotes (primary):** the reservation price is centred on the microprice,
+  `r = mid - k*q + c*s` with `c = signal_coef = 1` (at `q = 0`, `r = m`).
+  Then the Stage 3 pipeline unchanged: `r ∓ h` (times the Stage 4 widening
+  where toxicity is on), rounded passively onto the tick grid, post-only,
+  inventory-capped. Config: `sim.use_signal` (default false) and
+  `quoter.signal_coef` (1).
+- **Discreteness, stated in advance:** `s` is strictly inside
+  `(-half_spread, +half_spread)`. On a one-tick stock at `q = 0`, any
+  `s > 0` moves the ask one tick back and keeps the bid at the touch (`s < 0`
+  the reverse), whatever `c > 0` is. So `c` matters only on multi-tick
+  spreads and through its sum with the inventory skew. The coefficient
+  sensitivity is therefore expected to be flat on large-tick stocks; it is
+  reported as found.
+
+**Step 1, reported first: the signal's predictive power** (no trading; on
+the 13-stock basket and every universe day, before any trading run):
+- on a 1 s clock grid, the signal of the book in effect at grid time `T`
+  against the mid change `mid(T + H) - mid(T)` for `H` = **1, 5, 10, 30,
+  60 s**; per stock-day the OLS slope (1 = the microprice is an unbiased
+  forecast of the mid at `H`), the correlation, and the sign hit rate (grid
+  points where both are non-zero);
+- event time: from each step with `s != 0`, the share of next mid changes in
+  the signal's direction;
+- intervals: block bootstrap, 300 s blocks, 2000 replicates, seed 0; across
+  stock-days, cluster-bootstrap means over stocks, by tick group;
+- **placebo:** the same statistics for the signal lagged by **10 min** (the
+  book in effect at `T - 600 s`), expected ≈ 0. The signal's autocorrelation
+  at that lag is reported with it.
+
+**Step 2: the trading ablation**, each stock-day with the same calibration
+and the same queue fills as the headline:
+1. **OFF**: the headline (Stage 3).
+2. **signal**: the primary spec.
+3. **placebo**: the primary spec fed the signal lagged by 10 min clock time
+   (the book in effect at `seen - 600 s`; causal). For the first 10 min
+   after the first event it has no lagged book and quotes unskewed; stated
+   in the report.
+4. **toxicity**: the Stage 4 primary spec alone, re-run for pairing.
+5. **signal + toxicity**: both primary specs together.
+
+**Pre-declared variant (run everywhere the primary runs):** **thresholded**:
+the same, but the signal is set to 0 unless `|I| >= 0.5`. Because `s` is
+proportional to `I`, this is the one change that moves quotes on one-tick
+stocks, where the coefficient cannot.
+
+**Sensitivity (13-stock basket, 2019-07-30, signal alone), reported as a
+table:** `c` = **0 / 0.5 / 1 / 1.5**. `c = 1` is the primary run; `c = 0`
+must reproduce OFF exactly (checked and tested).
+
+**Measured, not gated:** for each comparison, the change in adverse
+selection, adverse selection / effective half-spread, realized half-spread,
+net PnL ($ and bps of traded notional), the PnL split into spread capture
+and inventory-holding PnL, max drawdown, fill count, mean |inventory| and
+the key conclusion under each run. Per stock-day, paired block-bootstrap
+intervals as in Stage 4; across stock-days, cluster-bootstrap means over
+stocks. The comparisons, fixed in advance: signal − OFF, placebo − OFF,
+**signal − placebo** (the key one: does the signal's information matter,
+beyond skewing at all), signal + toxicity − toxicity, and signal + toxicity
+− OFF.
+
+**Reading, fixed before it ran:** the report says the microprice skew
+improves the maker's fills only if signal − placebo is lower in adverse
+selection / effective half-spread with a universe interval ("all but the
+stress case") that excludes 0. Otherwise it says there is no evidence.
+Every direction is reported either way.
+
 ### `adverse_selection`
 ```
 order_flow_imbalance(mo_buy, mo_sell) -> float                  # Stage 4; in [-1,1]
@@ -347,6 +429,42 @@ below is a pre-declared variant or sensitivity, reported next to it.
   the primary spec. On a one-tick stock every size moves a triggered quote
   one tick back unless `scale * toxicity` exceeds 1, so the sizes differ
   mainly on small-tick stocks; that is reported as found.
+
+#### Stage 4 random-timing control (added 2026-12-13, AFTER the Stage 4 results)
+
+Not part of the pre-registered spec: it was added at the user's request
+after the primary results had been seen, and it is labelled that way
+wherever it is reported. Its design and its reading below were committed
+before it ran. It asks whether the detector's TIMING matters, or whether
+any widening of the same amount would have done the same.
+
+- **Schedule:** from the primary ON run of the same stock-day, take its
+  per-step widening series (both sides). From the first step on which the
+  trigger could fire (warm-up complete) to the day's last step, split it
+  into widened episodes (maximal runs of widened steps, each keeping its own
+  sequence of widening values) and the gaps between them (the leading and
+  trailing gaps included, possibly empty). Shuffle the episodes and the gaps
+  independently with a seeded RNG and lay them out again: gap, episode,
+  gap, ..., gap. Steps before the warm-up stay unwidened, as in the primary.
+- **What it keeps and what it breaks:** the same number of widened steps, the
+  same episode lengths, the same widening sizes. Their placement no longer
+  depends on the market at those moments. The day's totals it uses are not
+  known to a real-time strategy; that is fine for a control, which is a
+  counterfactual, not a strategy. Steps are events, so the share of clock
+  time widened can differ from the primary's; both are reported.
+- **Run:** the simulator applies the schedule as the step's widening exactly
+  as it applies the primary's (`run(..., widening=schedule)`, the estimator
+  off). One draw per stock-day, seed = `bootstrap_seed` + crc32 of
+  `"SYMBOL DATE"`.
+- **Compared:** random − OFF and timed (primary) − random, with the Stage 4
+  paired block bootstrap; across stock-days, cluster-bootstrap means over
+  stocks. Where Stage 4 runs: the 13-stock basket and every universe day.
+- **Reading, fixed before it ran:** the detector adds something beyond
+  widening as often only if timed − random is lower in adverse selection /
+  effective half-spread (or higher in realized half-spread) with a universe
+  interval ("all but the stress case") that excludes 0. Otherwise the report
+  says there is no evidence that the timing matters. Every direction is
+  reported either way.
 
 ### `simulator`
 ```
