@@ -323,6 +323,10 @@ intervals".
   (`scripts/robustness/toxicity.py`) has run on the 13-stock headline and on
   every top-50 day with results, aggregated by `universe_report.py` with
   cluster-bootstrap intervals; the regression check passes.
+- **Status (2026-12-13): done.** Regression check: 4 of 4 Stage 3 tests
+  identical on the 13 stocks. The ablation ran on the 13-stock basket (with
+  the grid) and on the five top-50 days with results (239 stock-days); the
+  numbers are in `outputs/robustness/toxicity/` and the universe summary.
 
 ## Stage 5 — Microstructure signal + skew
 - `signals.microprice_signal` → reservation-price skew; its own ablation.

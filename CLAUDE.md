@@ -170,7 +170,14 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
    0.26× / 0.20× IntensityFill's, and adverse selection is 0.0102 / 0.0111 vs
    ~0 (z 5.9 / 7.0). Our realized half-spread is ≤ 0 at every markout from
    1 s to 300 s. tau = the queue-model holding time (6.7 s / 9.0 s).
-4. Adverse-selection toxicity + Harris decomposition + the ON/OFF ablation.
+4. Toxicity-aware quoting + the ON/OFF ablation (`sim.use_toxicity`, OFF by
+   default; spec pre-registered in docs/02). ✅ Built, tested, measured on the
+   13-stock basket and 239 top-50 stock-days; the regression check passes.
+   Result: widening in the day's top 10% of VPIN-style toxicity cuts fills by
+   ~3-12% but leaves the per-fill split unchanged (Δ realized −0.014 bps
+   [−0.035, +0.008] across stock-days); dollar PnL and drawdown improve only
+   because fewer losing fills are taken (PnL per traded notional +0.013 bps,
+   n.s.). See `outputs/robustness/universe/summary.md`.
 5. Microstructure signal + reservation-price skew + its ablation.
 6. **Walk-forward validation** (`docs/04`) — makes the result defensible.
 7. Stretch: RL maker, or square-root/propagator inventory unwind.

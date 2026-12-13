@@ -30,6 +30,22 @@ Days with results: 2019-03-27, 2019-07-30, 2019-08-30, 2019-10-30, 2019-12-30 (5
 | 2019-12-30 | 48 | 48 / 48 | 22 / 26 | 1.89 | -1.33 | 5 | 29,643 |
 | 2020-01-30 | no results yet | | | | | | |
 
+### Stage 4: toxicity-aware quoting, ON − OFF
+
+Each stock-day run OFF (the headline) and under the pre-registered primary spec and the pre-declared one-sided variant (docs/02), same calibration and fills (`scripts/robustness/toxicity.py`). Means of the change with 95% cluster-bootstrap intervals over stocks; per stock-day, 'lower / higher' counts its paired block-bootstrap interval excluding 0 that way. Measured, not gated.
+
+| group | run | stock-days (stocks) | warm-up reached (median min) | widened (median share of quoted time) | Δ realized half-spread (bps of price) | Δ adverse selection / effective half-spread | Δ net PnL (bps of traded notional) | adverse sel. lower / higher | realized lower / higher | net PnL lower / higher | max drawdown lower | conclusion holds OFF → ON |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| large-tick | primary spec (both sides) | 118 (31) | 118 / 118 (16.4) | 7.2% | -0.015 [-0.034, +0.005] | +0.004 [-0.005, +0.013] | -0.014 [-0.051, +0.024] | 2 / 5 | 4 / 2 | 0 / 37 | 99 / 118 | 118 / 118 → 118 / 118 |
+| large-tick | one-sided (side being hit) | 118 (31) | 118 / 118 (16.4) | 7.2% | +0.013 [+0.004, +0.023] | -0.007 [-0.013, -0.002] | -0.003 [-0.020, +0.013] | 1 / 6 | 6 / 1 | 1 / 17 | 82 / 118 | 118 / 118 → 118 / 118 |
+| small-tick | primary spec (both sides) | 121 (32) | 121 / 121 (17.9) | 4.8% | -0.012 [-0.065, +0.035] | -0.004 [-0.020, +0.013] | +0.040 [-0.013, +0.103] | 0 / 7 | 5 / 2 | 2 / 11 | 71 / 121 | 116 / 121 → 116 / 121 |
+| small-tick | one-sided (side being hit) | 121 (32) | 121 / 121 (17.9) | 4.8% | +0.008 [-0.020, +0.041] | -0.003 [-0.013, +0.006] | +0.014 [-0.023, +0.057] | 1 / 3 | 3 / 2 | 3 / 9 | 62 / 121 | 116 / 121 → 117 / 121 |
+| all but the stress case | primary spec (both sides) | 239 (49) | 239 / 239 (16.6) | 5.9% | -0.014 [-0.035, +0.008] | -0.000 [-0.008, +0.008] | +0.013 [-0.018, +0.050] | 2 / 12 | 9 / 4 | 2 / 48 | 170 / 239 | 234 / 239 → 234 / 239 |
+| all but the stress case | one-sided (side being hit) | 239 (49) | 239 / 239 (16.6) | 5.9% | +0.010 [-0.004, +0.027] | -0.005 [-0.011, +0.000] | +0.006 [-0.015, +0.030] | 2 / 9 | 9 / 3 | 4 / 26 | 144 / 239 | 234 / 239 → 235 / 239 |
+| stress case (BYND) | primary spec (both sides) | 4 (1) | 4 / 4 (6.9) | 3.2% | -0.042 [n/a, n/a] | +0.010 [n/a, n/a] | +0.070 [n/a, n/a] | 0 / 1 | 1 / 0 | 0 / 1 | 3 / 4 | 4 / 4 → 4 / 4 |
+| stress case (BYND) | one-sided (side being hit) | 4 (1) | 4 / 4 (6.9) | 3.2% | -0.133 [n/a, n/a] | +0.030 [n/a, n/a] | +0.022 [n/a, n/a] | 0 / 0 | 0 / 0 | 0 / 1 | 3 / 4 | 4 / 4 → 4 / 4 |
+
+
 ### Stock-days where the conclusion is not confirmed
 
 A stock-day is **contradicted** only if its own intervals significantly disagree with the conclusion (realized half-spread interval above 0, or adverse-selection interval below 0). Otherwise it is **inconclusive**: an interval includes 0. 'Low fill count' means fewer fills than the block's median stock-day (1,916).

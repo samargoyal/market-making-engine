@@ -238,20 +238,55 @@ Adverse selection is above 0 at the point estimate in 39 of 39 placebo runs. It 
 The question: does widening the quotes when recent order flow is one-sided
 (VPIN-style toxicity in the top decile of the day so far) reduce the adverse
 selection the maker suffers, and at what cost in fills and PnL? Each
-stock-day is run twice, OFF (the headline above) and ON, with the same
-calibration and fills. The window (50 trades) and trigger (the running 0.9
-percentile) were fixed before any run. Measured, not gated.
+stock-day is run OFF (the headline above) and under the primary spec, with the
+same calibration and fills: both sides widened by 1 + the current toxicity
+while it is in the day's top 10% so far (VPIN-style imbalance over the last
+50 trades, no trigger before 1,000 values that day). The spec, a one-sided
+variant (only the side the flow hits widens) and a threshold × size grid were
+written into docs/02 and committed before any ablation ran on real data; the
+primary spec is not switched on results. Measured, not gated.
+
+**How to read it.** The widening removes some fills, and per stock-day the
+dollar PnL and drawdown are usually no worse and often better. Look at the
+per-fill columns before crediting toxicity for that: if the realized
+half-spread and adverse selection per fill do not change, the fills that
+remain are no better than before, and the dollar gain comes from taking fewer
+losing fills, not from avoiding the toxic ones. PnL per traded notional
+separates the two. This ablation does not test whether the timing matters at
+all, as against widening at random moments for the same share of the day.
 
 ### Across the top-50 universe
 
 <!-- AUTO:stage4_universe -->
-_Pending._
+Each stock-day run OFF (the headline) and under the pre-registered primary spec and the pre-declared one-sided variant (docs/02), same calibration and fills (`scripts/robustness/toxicity.py`). Means of the change with 95% cluster-bootstrap intervals over stocks; per stock-day, 'lower / higher' counts its paired block-bootstrap interval excluding 0 that way. Measured, not gated.
+
+| group | run | stock-days (stocks) | warm-up reached (median min) | widened (median share of quoted time) | Δ realized half-spread (bps of price) | Δ adverse selection / effective half-spread | Δ net PnL (bps of traded notional) | adverse sel. lower / higher | realized lower / higher | net PnL lower / higher | max drawdown lower | conclusion holds OFF → ON |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| large-tick | primary spec (both sides) | 118 (31) | 118 / 118 (16.4) | 7.2% | -0.015 [-0.034, +0.005] | +0.004 [-0.005, +0.013] | -0.014 [-0.051, +0.024] | 2 / 5 | 4 / 2 | 0 / 37 | 99 / 118 | 118 / 118 → 118 / 118 |
+| large-tick | one-sided (side being hit) | 118 (31) | 118 / 118 (16.4) | 7.2% | +0.013 [+0.004, +0.023] | -0.007 [-0.013, -0.002] | -0.003 [-0.020, +0.013] | 1 / 6 | 6 / 1 | 1 / 17 | 82 / 118 | 118 / 118 → 118 / 118 |
+| small-tick | primary spec (both sides) | 121 (32) | 121 / 121 (17.9) | 4.8% | -0.012 [-0.065, +0.035] | -0.004 [-0.020, +0.013] | +0.040 [-0.013, +0.103] | 0 / 7 | 5 / 2 | 2 / 11 | 71 / 121 | 116 / 121 → 116 / 121 |
+| small-tick | one-sided (side being hit) | 121 (32) | 121 / 121 (17.9) | 4.8% | +0.008 [-0.020, +0.041] | -0.003 [-0.013, +0.006] | +0.014 [-0.023, +0.057] | 1 / 3 | 3 / 2 | 3 / 9 | 62 / 121 | 116 / 121 → 117 / 121 |
+| all but the stress case | primary spec (both sides) | 239 (49) | 239 / 239 (16.6) | 5.9% | -0.014 [-0.035, +0.008] | -0.000 [-0.008, +0.008] | +0.013 [-0.018, +0.050] | 2 / 12 | 9 / 4 | 2 / 48 | 170 / 239 | 234 / 239 → 234 / 239 |
+| all but the stress case | one-sided (side being hit) | 239 (49) | 239 / 239 (16.6) | 5.9% | +0.010 [-0.004, +0.027] | -0.005 [-0.011, +0.000] | +0.006 [-0.015, +0.030] | 2 / 9 | 9 / 3 | 4 / 26 | 144 / 239 | 234 / 239 → 235 / 239 |
+| stress case (BYND) | primary spec (both sides) | 4 (1) | 4 / 4 (6.9) | 3.2% | -0.042 [n/a, n/a] | +0.010 [n/a, n/a] | +0.070 [n/a, n/a] | 0 / 1 | 1 / 0 | 0 / 1 | 3 / 4 | 4 / 4 → 4 / 4 |
+| stress case (BYND) | one-sided (side being hit) | 4 (1) | 4 / 4 (6.9) | 3.2% | -0.133 [n/a, n/a] | +0.030 [n/a, n/a] | +0.022 [n/a, n/a] | 0 / 0 | 0 / 0 | 0 / 1 | 3 / 4 | 4 / 4 → 4 / 4 |
 <!-- /AUTO:stage4_universe -->
 
 ### The 13-stock basket (2019-07-30)
 
 <!-- AUTO:stage4_13 -->
-_Pending._
+**Primary spec (pre-registered in docs/02 before any result):** window 50 trades; trigger: the day's top 10% so far; warm-up 1,000 values; half-spread × (1 + 1 × toxicity), both sides. Pre-declared variant: one-sided (only the side the flow hits).
+
+**Warm-up:** reached on 12 of 12 stocks, a median 1.9 min after the open (longest 6.7 min).
+
+**Result (12 stocks, stress case apart):** the key conclusion holds in 12 of 12 runs with toxicity OFF. ON − OFF, counted per stock ('lower / higher' = the paired 95% interval excludes 0 that way):
+
+| run | adverse sel. lower / higher | realized lower / higher | net PnL lower / higher | max drawdown lower | conclusion under ON | widened (median share of quoted time) |
+|---|---|---|---|---|---|---|
+| primary spec (both sides) | 0 / 2 | 1 / 0 | 0 / 5 | 11 of 12 | holds in 12 of 12 runs | 5.5% |
+| one-sided (the side being hit) | 0 / 1 | 1 / 0 | 0 / 3 | 10 of 12 | holds in 12 of 12 runs | 5.5% |
+
+Per stock: `outputs/robustness/toxicity/summary.md`.
 <!-- /AUTO:stage4_13 -->
 
 ## Selection check: a day run with its own top 50
