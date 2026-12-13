@@ -468,7 +468,7 @@ any widening of the same amount would have done the same.
 
 ### `simulator`
 ```
-run(df, quoter, fill_model, cfg: dict) -> results_df
+run(df, quoter, fill_model, cfg: dict, widening=None) -> results_df
   # results columns: time, mid, q, cash, bid, ask, fill_buy, fill_sell,
   #                  signal, toxicity, equity
   # cfg flags: quote_size, max_inventory, use_signal, use_toxicity,
@@ -495,6 +495,12 @@ frozen_quotes(bid_px, ask_px, open_qty) -> (bid_px, ask_px)                   # 
   `toxicity` result column holds the widening, + for both sides or the ask
   only, - for the bid only. It needs an A-S quoter (`quotes`); a book-hook
   quoter raises.
+- `widening` (controls only; default None): a `(len(df), 2)` array of
+  per-step `(bid, ask)` widenings, applied exactly as the toxicity rule's
+  would be. It needs `use_toxicity` off and an A-S quoter. The Stage 4
+  random-timing control uses it; the caller answers for what the schedule
+  was built from. A zero schedule is OFF, and the primary run's own
+  `toxicity` column fed back reproduces the primary run exactly (tested).
 - Optional `cfg["tick_size"]` (scripts set it from the data when
   `sim.round_to_tick`, via `config.sim_config`):
   - quotes round passively (bid down, ask up);

@@ -94,6 +94,22 @@ def test_toxicity_fields_normalize_and_read_the_paired_intervals(U):
         assert f[f"tox_{name}"]["drawdown_lower"] and f[f"tox_{name}"]["fills"] == [100, 60]
     none = U.toxicity_fields(None, 50.0)
     assert not none["has_toxicity"] and math.isnan(none["tox_primary_d_realized_bps"])
+    # a day from before the random-timing control has no control fields
+    assert f["tox_random"] is None and math.isnan(f["tox_timed_vs_random_d_realized_bps"])
+
+
+def test_timed_vs_random_is_measured_against_the_random_run(U):
+    t = ablation(0.002, [-0.002, -0.0005])
+    rnd = {**t["off"], "adverse_over_half_spread": 1.3, "pnl_bps_of_notional": -1.5,
+           "max_drawdown": 0.5, "n_fills": 70, "conclusion_holds": False}
+    t["variants"]["random"] = {**t["variants"]["primary"], "eval": rnd}
+    t["variants"]["timed_vs_random"] = {**t["variants"]["primary"], "base_eval": rnd}
+    f = U.toxicity_fields(t, open_mid=50.0)
+    assert f["tox_random_d_adverse_over_half_spread"] == pytest.approx(1.3 - 1.5)   # vs OFF
+    assert f["tox_timed_vs_random_d_adverse_over_half_spread"] == pytest.approx(1.2 - 1.3)
+    assert f["tox_timed_vs_random_d_pnl_bps_of_notional"] == pytest.approx(-1.0 + 1.5)
+    tv = f["tox_timed_vs_random"]
+    assert tv["fills"] == [70, 60] and not tv["drawdown_lower"] and tv["off_holds"] is False
 
 
 def test_toxicity_stats_count_only_stock_days_with_the_ablation(U):

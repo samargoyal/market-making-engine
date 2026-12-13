@@ -14,7 +14,13 @@ before any result, and never switched on results:
   toxic flow hits widened;
 - the sensitivity grid ``robustness.toxicity_sensitivity`` (triggers x
   scales), where the config has one (the 13-stock basket). Its cell equal to
-  the primary spec reuses the primary run.
+  the primary spec reuses the primary run;
+- ``random``: the random-timing CONTROL, added after the Stage 4 results
+  (docs/02, "Stage 4 random-timing control"; labelled post-hoc wherever it
+  is reported): the primary run's widening episodes and gaps shuffled in
+  time (``shuffled_schedule``), so the same amount of widening lands at
+  moments unrelated to the flow. Compared with OFF and with the primary
+  (timed - random).
 
 Every number is measured, not gated: no direction is required of ON. Per
 stock, each run carries its own block-bootstrap intervals, and each ON - OFF
@@ -28,6 +34,7 @@ from __future__ import annotations
 
 import math
 import sys
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -45,6 +52,12 @@ WHAT = ("Here: the headline (toxicity OFF) against the pre-registered primary sp
         "paired block-bootstrap intervals (both runs on the same resampled clock blocks); "
         "'significant' means that interval excludes 0.")
 VARIANTS = (("primary", "primary spec (both sides)"), ("one_sided", "one-sided (the side being hit)"))
+CONTROLS = (("random", "random timing − OFF (control)"), ("timed_vs_random", "timed (primary) − random timing"))
+CONTROL_NOTE = ("**Random-timing control (added after the Stage 4 results; not pre-registered).** Its design "
+                "and reading were fixed in docs/02 before it ran: the primary run's widening episodes and "
+                "the gaps between them are shuffled in time (seeded, one draw per stock-day), so the same "
+                "amount of widening lands at moments unrelated to the flow. 'timed − random' asks whether "
+                "the detector's timing matters beyond widening as often.")
 
 
 def primary_settings(cfg: dict) -> dict:
@@ -82,6 +95,48 @@ def warmup_seconds(df, window: int, min_values: int) -> float | None:
         return None
     time = df["time"].to_numpy(dtype=float)
     return float(time[trades[k - 1]] - time[0])
+
+
+def warmup_step(df, window: int, min_values: int) -> int | None:
+    """First step on which the trigger could fire: the one after the trade
+    that completes the warm-up (``warmup_seconds``); None if never."""
+    trades = np.flatnonzero((df["mo_buy_vol"] + df["mo_sell_vol"]).to_numpy() > 0)
+    k = window + max(min_values, 1) - 1
+    return int(trades[k - 1]) + 1 if len(trades) >= k else None
+
+
+def shuffled_schedule(widening: np.ndarray, start: int | None, rng: np.random.Generator) -> np.ndarray:
+    """The random-timing control's ``(n, 2)`` schedule (both sides) from a
+    timed run's per-step widening ``widening`` (>= 0, symmetric).
+
+    From ``start`` on, the widened episodes (maximal runs of steps > 0, each
+    keeping its own values) and the gaps between them (the leading and
+    trailing ones included, possibly empty) are shuffled independently and
+    laid out again as gap, episode, gap, ..., gap. Before ``start`` nothing is
+    widened. Same widened steps, episode lengths and sizes; new placement."""
+    w = np.asarray(widening, dtype=float)
+    if (w < 0).any():
+        raise ValueError("a symmetric widening series is >= 0")
+    out = np.zeros(len(w))
+    if start is not None and start < len(w):
+        seg = w[start:]
+        on = seg > 0
+        edges = np.flatnonzero(np.diff(np.concatenate(([0], on.astype(np.int8), [0]))))
+        starts, ends = edges[0::2], edges[1::2]
+        episodes = [seg[a:b] for a, b in zip(starts, ends)]
+        gaps = np.diff(np.concatenate(([0], np.ravel(np.column_stack((starts, ends))), [len(seg)])))[0::2]
+        order_e = rng.permutation(len(episodes))
+        order_g = rng.permutation(len(gaps))
+        parts = [np.zeros(int(gaps[order_g[0]]))]
+        for i, j in enumerate(order_e):
+            parts += [episodes[j], np.zeros(int(gaps[order_g[i + 1]]))]
+        out[start:] = np.concatenate(parts)
+    return np.column_stack((out, out))
+
+
+def control_seed(cfg: dict, symbol: str, date) -> int:
+    """The control's seed: ``bootstrap_seed`` + crc32 of "SYMBOL DATE"."""
+    return int(cfg["robustness"]["bootstrap_seed"]) + zlib.crc32(f"{symbol} {date}".encode())
 
 
 def widened_shares(results) -> tuple[float, float]:
@@ -130,15 +185,40 @@ def paired_differences(off, on, e_off: dict, e_on: dict, cfg: dict) -> dict:
     }
 
 
-def compare(st: C.Stock, off, e_off: dict, settings: dict, cfg: dict) -> dict:
-    on, _ = C.run(st, sim=settings)
+SLIM = ("time", "mid", "bid", "ask", "fill_buy", "fill_sell", "equity", "toxicity")
+
+
+def compare(st: C.Stock, off, e_off: dict, settings: dict, cfg: dict, widening=None,
+            keep: bool = False):
+    """One ON run against OFF. With ``keep``: (result, the run's columns that
+    later pairings need)."""
+    on, _ = C.run(st, sim=settings, widening=widening)
     e_on = C.evaluate(st, on, cfg)
     e_on["max_drawdown"] = metrics(on)["max_drawdown"]
     steps, clock = widened_shares(on)
     d = paired_differences(off, on, e_off, e_on, cfg)
+    out = {"settings": settings, "eval": e_on, "diff": d,
+           "widened_share_steps": steps, "widened_share_time": clock}
+    if keep:
+        return out, on[list(SLIM)].copy()
     del on
-    return {"settings": settings, "eval": e_on, "diff": d,
-            "widened_share_steps": steps, "widened_share_time": clock}
+    return out
+
+
+def random_control(st: C.Stock, off, e_off: dict, primary: dict, prim, cfg: dict) -> tuple[dict, dict]:
+    """The random-timing control (docs/02): (random vs OFF, timed - random)."""
+    p = primary_settings(cfg)
+    seed = control_seed(cfg, st.symbol, st.date)
+    start = warmup_step(st.df, p["toxicity_window"], p["toxicity_min_values"])
+    schedule = shuffled_schedule(prim["toxicity"].to_numpy(dtype=float), start, np.random.default_rng(seed))
+    settings = {"control": "random_timing", "seed": seed, "use_toxicity": False}
+    rnd, rnd_frame = compare(st, off, e_off, settings, cfg, widening=schedule, keep=True)
+    timed = {"settings": {"control": "timed_minus_random"}, "eval": primary["eval"],
+             "base_eval": rnd["eval"],
+             "diff": paired_differences(rnd_frame, prim, rnd["eval"], primary["eval"], cfg),
+             "widened_share_steps": primary["widened_share_steps"],
+             "widened_share_time": primary["widened_share_time"]}
+    return rnd, timed
 
 
 def per_stock(st: C.Stock, cfg: dict) -> dict:
@@ -148,8 +228,15 @@ def per_stock(st: C.Stock, cfg: dict) -> dict:
     p = primary_settings(cfg)
     out = {"off": e_off, "variants": {},
            "warmup_seconds": warmup_seconds(st.df, p["toxicity_window"], p["toxicity_min_values"])}
+    prim = None
     for name, settings in variant_settings(cfg).items():
-        out["variants"][name] = compare(st, off, e_off, settings, cfg)
+        if name == "primary":
+            out["variants"][name], prim = compare(st, off, e_off, settings, cfg, keep=True)
+        else:
+            out["variants"][name] = compare(st, off, e_off, settings, cfg)
+    out["variants"]["random"], out["variants"]["timed_vs_random"] = random_control(
+        st, off, e_off, out["variants"]["primary"], prim, cfg)
+    del prim
     out["grid"] = []
     for settings in grid_settings(cfg):
         if settings == p:
@@ -187,9 +274,10 @@ def _sig(c: dict) -> str:
 
 def summary_row(label: str, runs: list[dict], offs: list[dict]) -> str:
     """One row: significant lower / higher for each metric, drawdown, the
-    conclusion under ON, median widened share."""
+    conclusion under ON, median widened share. A run with a ``base_eval``
+    (timed - random) is compared with that, not with OFF."""
     n = len(runs)
-    dd = sum(r["eval"]["max_drawdown"] < o["max_drawdown"] for r, o in zip(runs, offs))
+    dd = sum(r["eval"]["max_drawdown"] < r.get("base_eval", o)["max_drawdown"] for r, o in zip(runs, offs))
     share = [r["widened_share_time"] for r in runs if r["widened_share_time"] is not None]
     return (f"| {label} | {_sig(counts(runs, 'adverse'))} | {_sig(counts(runs, 'realized'))} "
             f"| {_sig(counts(runs, 'pnl_net'))} | {dd} of {n} | {C.tally([r['eval'] for r in runs])} "
@@ -226,6 +314,11 @@ def report(rows: list[dict], cfg: dict) -> list[str]:
     ] + SUMMARY_HEAD + [
         summary_row(label, [r["variants"][name] for r in base], offs) for name, label in VARIANTS
     ] + [""]
+    if base and all("random" in r["variants"] for r in base):
+        lines += [CONTROL_NOTE, "", SUMMARY_HEAD[0].replace("max drawdown lower", "max drawdown lower than "
+                                                              "the base"), SUMMARY_HEAD[1]]
+        lines += [summary_row(label, [r["variants"][name] for r in base], offs) for name, label in CONTROLS]
+        lines.append("")
     if base and base[0].get("grid"):
         lines += ["## Sensitivity: threshold × widening size (symmetric)", "",
                   "Pre-registered grid (docs/02). The top-10% × 1.0 row is the primary spec (the same "
@@ -241,20 +334,23 @@ def report(rows: list[dict], cfg: dict) -> list[str]:
     h, sep = C.metric_header()
     for group, rs in C.split_groups(rows):
         lines += [f"## {group}", ""]
-        for name, label in VARIANTS:
-            lines += [f"**{label}**", "",
-                      "| stock | widened (quoted time) | fills OFF → ON | Δ adverse sel. (¢) [95% CI] "
-                      "| Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown OFF → ON | conclusion ON |",
+        shown = VARIANTS + tuple(c for c in CONTROLS if all(c[0] in r["variants"] for r in rs))
+        for name, label in shown:
+            lines += [f"**{label}**" + (" (added after the results)" if name in dict(CONTROLS) else ""), "",
+                      "| stock | widened (quoted time) | fills base → run | Δ adverse sel. (¢) [95% CI] "
+                      "| Δ realized (¢) [95% CI] | Δ net PnL [95% CI] | max drawdown base → run "
+                      "| conclusion (run) |",
                       "|---|---|---|---|---|---|---|---|"]
             for r in rs:
                 v, d = r["variants"][name], r["variants"][name]["diff"]
+                b = v.get("base_eval", r["off"])
                 lines.append(
                     f"| {r['symbol']} | {C.num(v['widened_share_time'], '.1%')} "
-                    f"| {r['off']['n_fills']:,} → {v['eval']['n_fills']:,} "
+                    f"| {b['n_fills']:,} → {v['eval']['n_fills']:,} "
                     f"| {C.cents(d['adverse'])} {C.cents_ci(d['adverse_ci'])} "
                     f"| {C.cents(d['realized'])} {C.cents_ci(d['realized_ci'])} "
                     f"| {C.usd(d['pnl_net'])} {C.usd_ci(d['pnl_net_ci'])} "
-                    f"| {C.usd(r['off']['max_drawdown'])} → {C.usd(v['eval']['max_drawdown'])} "
+                    f"| {C.usd(b['max_drawdown'])} → {C.usd(v['eval']['max_drawdown'])} "
                     f"| {C.verdict(v['eval']['conclusion_holds'])} |")
             lines.append("")
         lines += [f"| stock | run | {h} |", f"|---|---|{sep}|"]
@@ -262,6 +358,9 @@ def report(rows: list[dict], cfg: dict) -> list[str]:
             lines.append(f"| {r['symbol']} | OFF (headline) | {C.metric_cells(r['off'])} |")
             for name, label in VARIANTS:
                 lines.append(f"| {r['symbol']} | {label} | {C.metric_cells(r['variants'][name]['eval'])} |")
+            if "random" in r["variants"]:
+                lines.append(f"| {r['symbol']} | random timing (control) "
+                             f"| {C.metric_cells(r['variants']['random']['eval'])} |")
         lines.append("")
     return lines
 

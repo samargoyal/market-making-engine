@@ -53,7 +53,9 @@ TOX_METRICS = (  # ON - OFF of each METRICS entry
     ("d_adverse_over_half_spread", "Δ adverse selection / effective half-spread"),
     ("d_pnl_bps_of_notional", "Δ net PnL (bps of traded notional)"),
 )
-TOX_VARIANTS = (("primary", "primary spec (both sides)"), ("one_sided", "one-sided (side being hit)"))
+TOX_VARIANTS = (("primary", "primary spec (both sides)"), ("one_sided", "one-sided (side being hit)"),
+                ("random", "random timing − OFF (control, added after the results)"),
+                ("timed_vs_random", "timed (primary) − random timing (control)"))
 
 
 def _finite(x) -> bool:
@@ -71,7 +73,7 @@ def toxicity_fields(t: dict | None, open_mid: float) -> dict:
             out.update({f"tox_{name}_{k}": nan for k, _ in TOX_METRICS})
             out[f"tox_{name}"] = None
             continue
-        on, off, d = v["eval"], t["off"], v["diff"]
+        on, off, d = v["eval"], v.get("base_eval") or t["off"], v["diff"]  # timed - random: base random
 
         def delta(key):
             return on[key] - off[key] if _finite(on[key]) and _finite(off[key]) else nan
@@ -273,7 +275,10 @@ def toxicity_lines(rows: list[dict]) -> tuple[list[str], dict]:
              "pre-declared one-sided variant (docs/02), same calibration and fills "
              "(`scripts/robustness/toxicity.py`). Means of the change with 95% cluster-bootstrap "
              "intervals over stocks; per stock-day, 'lower / higher' counts its paired block-bootstrap "
-             "interval excluding 0 that way. Measured, not gated.", "",
+             "interval excluding 0 that way. Measured, not gated. The random-timing control was added "
+             "AFTER these results (docs/02 fixes its design and reading): the primary's widening "
+             "shuffled in time; 'timed − random' is primary minus control, and its 'OFF → ON' column "
+             "reads random → primary.", "",
              "| group | run | stock-days (stocks) | warm-up reached (median min) | widened (median share "
              "of quoted time) | " + " | ".join(lbl for _, lbl in TOX_METRICS)
              + " | adverse sel. lower / higher | realized lower / higher | "

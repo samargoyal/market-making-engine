@@ -166,7 +166,7 @@ def _check_fill(qty: float, px: float, quote_size: float, side: str) -> None:
         raise RuntimeError(f"fill model filled the pulled {side} side")
 
 
-def run(df: pd.DataFrame, quoter, fill_model, cfg: dict) -> pd.DataFrame:
+def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None) -> pd.DataFrame:
     """Run one backtest over the market-state frame ``df``.
 
     Args:
@@ -215,6 +215,13 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict) -> pd.DataFrame:
             release, when orders entered before the open trade with priority
             from their old order numbers, not their file position (docs/03).
 
+        widening: optional per-step ``(bid, ask)`` widening schedule, an
+            array of shape ``(len(df), 2)``, applied at step ``t`` exactly as
+            the toxicity rule's widening would be. For controls only (the
+            Stage 4 random-timing control, docs/02); it needs
+            ``use_toxicity`` off and an A-S quoter. The caller answers for
+            what the schedule was built from.
+
     Returns:
         DataFrame with ``schema.RESULT_COLUMNS``; ``bid``/``ask`` are NaN on
         steps where that side was pulled.
@@ -237,6 +244,14 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict) -> pd.DataFrame:
         scale = float(cfg.get("toxicity_scale") or 1.0)
         side = cfg.get("toxicity_side") or "both"
         side_widenings(toxicity_widening(0.0, 0.0, trigger, scale), 0.0, side)  # validates
+    if widening is not None:
+        if use_toxicity:
+            raise ValueError("a widening schedule replaces the toxicity rule: use_toxicity must be off")
+        if getattr(quoter, "quotes_for_book", None) is not None:
+            raise ValueError("a widening schedule needs a quoter with quotes(...), not a book hook")
+        widening = np.asarray(widening, dtype=float)
+        if widening.shape != (len(df), 2) or not np.isfinite(widening).all() or (widening < 0).any():
+            raise ValueError("widening must be a finite, non-negative (len(df), 2) array")
     quote_size = float(cfg["quote_size"])
     max_inventory = cfg["max_inventory"]
     if quote_size <= 0:
@@ -280,6 +295,8 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict) -> pd.DataFrame:
         if use_toxicity:  # the estimator holds steps < t only
             w = toxicity_widening(toxicity_est.value, toxicity_est.percentile, trigger, scale)
             toxicity = side_widenings(w, toxicity_est.imbalance, side)
+        elif widening is not None:
+            toxicity = (float(widening[t, 0]), float(widening[t, 1]))
         seen = time[t - 1] if t > 0 else -math.inf  # when this pre-state appeared
         if not freeze:
             decided = True

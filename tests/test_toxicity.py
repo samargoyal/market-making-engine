@@ -262,3 +262,107 @@ def test_each_side_is_quoted_at_its_own_widening(side):
     assert np.allclose(res["ask"].to_numpy()[both], (r + h * (1 + ask_w))[both])
     if side == "hit":
         assert (tox > 0).any() and (tox < 0).any()  # both sides get widened at some point
+
+
+# --- the random-timing control (docs/02; added after the Stage 4 results) ---------
+
+def _episodes(x):
+    on = np.concatenate(([False], x > 0, [False]))
+    edges = np.flatnonzero(np.diff(on.astype(int)))
+    return sorted(tuple(x[a:b]) for a, b in zip(edges[0::2], edges[1::2]))
+
+
+def _toxicity_script():
+    import importlib.util
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1] / "scripts" / "robustness"
+    sys.path.insert(0, str(root))
+    spec = importlib.util.spec_from_file_location("toxicity_script", root / "toxicity.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_shuffled_schedule_keeps_the_amount_and_moves_the_timing():
+    T = _toxicity_script()
+    w = np.zeros(400)
+    w[50:60], w[100:103], w[200:240], w[390:400] = 0.3, 0.5, np.linspace(0.1, 0.9, 40), 0.2
+    out = T.shuffled_schedule(w, 20, np.random.default_rng(1))
+    assert out.shape == (400, 2) and (out[:, 0] == out[:, 1]).all()
+    s = out[:, 0]
+    assert (s[:20] == 0).all()  # nothing before the warm-up
+    # the same widened steps and sizes (the trailing episode's empty gap can merge two)
+    assert (s > 0).sum() == (w > 0).sum() and s.sum() == pytest.approx(w.sum())
+    assert sorted(s[s > 0]) == sorted(w[w > 0])
+    # deterministic in the seed, and placed differently from the timed series
+    assert np.array_equal(out, T.shuffled_schedule(w, 20, np.random.default_rng(1)))
+    assert any(not np.array_equal(T.shuffled_schedule(w, 20, np.random.default_rng(k))[:, 0], w)
+               for k in range(5))
+
+
+def test_shuffled_schedule_episodes_survive_whole_when_gaps_separate_them():
+    T = _toxicity_script()
+    w = np.zeros(300)
+    w[10:20], w[100:130], w[200:205] = 0.4, np.arange(1, 31) / 100, 0.9
+    for seed in range(20):
+        s = T.shuffled_schedule(w, 0, np.random.default_rng(seed))[:, 0]
+        # leading and trailing gaps are non-empty here, so episodes never merge
+        assert _episodes(s) == _episodes(w)
+
+
+def test_shuffled_schedule_without_widening_or_warm_up_is_all_zero():
+    T = _toxicity_script()
+    rng = np.random.default_rng(0)
+    assert not T.shuffled_schedule(np.zeros(50), 0, rng).any()
+    assert not T.shuffled_schedule(np.full(50, 0.5), None, rng).any()
+    with pytest.raises(ValueError):
+        T.shuffled_schedule(np.array([0.1, -0.1]), 0, rng)
+
+
+def test_warmup_step_matches_the_estimator():
+    T = _toxicity_script()
+    df = market()
+    window, warm = 10, 30
+    t0 = T.warmup_step(df, window, warm)
+    est = ToxicityEstimator(window=window, min_values=warm)
+    first = None
+    for t, (b, s) in enumerate(zip(df["mo_buy_vol"], df["mo_sell_vol"])):
+        if est.n_values >= warm and first is None:
+            first = t  # the first step whose quotes see a completed warm-up
+        est.update(b, s)
+    assert t0 == first
+    assert T.warmup_step(df.iloc[:5], window, warm) is None
+
+
+def test_a_zero_schedule_is_off_and_the_timed_schedule_is_the_timed_run():
+    df = market()
+    off = run(df)
+    res0 = simulator.run(df, ASQuoter(gamma=5.0, kappa=100.0, sigma=0.01),
+                         IntensityFill(A=1.0, kappa=100.0, rng=1), SIM, widening=np.zeros((len(df), 2)))
+    pd.testing.assert_frame_equal(res0, off)
+    timed = run(df, use_toxicity=True, toxicity_min_values=20)
+    assert (timed["toxicity"] > 0).any()
+    w = timed["toxicity"].to_numpy()
+    again = simulator.run(df, ASQuoter(gamma=5.0, kappa=100.0, sigma=0.01),
+                          IntensityFill(A=1.0, kappa=100.0, rng=1), SIM,
+                          widening=np.column_stack((w, w)))
+    pd.testing.assert_frame_equal(again, timed)
+
+
+def test_a_widening_schedule_is_validated():
+    df = market(n=200)
+    quoter = ASQuoter(gamma=5.0, kappa=100.0, sigma=0.01)
+    ok = np.zeros((len(df), 2))
+    for bad in (np.zeros((len(df) - 1, 2)), np.full((len(df), 2), -0.1), np.full((len(df), 2), np.nan)):
+        with pytest.raises(ValueError):
+            simulator.run(df, quoter, IntensityFill(A=1.0, kappa=100.0, rng=1), SIM, widening=bad)
+    with pytest.raises(ValueError):
+        simulator.run(df, quoter, IntensityFill(A=1.0, kappa=100.0, rng=1), {**SIM, "use_toxicity": True},
+                      widening=ok)
+
+    class Hook:
+        def quotes_for_book(self, book, q, seen):
+            return book["best_bid"], book["best_ask"]
+    with pytest.raises(ValueError):
+        simulator.run(df, Hook(), IntensityFill(A=1.0, kappa=100.0, rng=1), SIM, widening=ok)

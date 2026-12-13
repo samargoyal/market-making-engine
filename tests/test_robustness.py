@@ -167,11 +167,19 @@ def test_every_robustness_test_runs_end_to_end(C, fixture_universe):
     tox = rows["toxicity"][0]  # Stage 4: OFF is the headline run itself
     for k in ("n_fills", "adverse", "realized", "pnl_net"):
         assert tox["off"][k] == e[k]
-    assert set(tox["variants"]) == {"primary", "one_sided"}
+    assert set(tox["variants"]) == {"primary", "one_sided", "random", "timed_vs_random"}
     for name, v in tox["variants"].items():
-        assert v["diff"]["pnl_net"] == pytest.approx(v["eval"]["pnl_net"] - tox["off"]["pnl_net"])
-        assert v["diff"]["adverse"] == pytest.approx(v["eval"]["adverse"] - tox["off"]["adverse"])
-        assert 0.0 < v["widened_share_time"] <= 1.0 and v["settings"]["use_toxicity"]
+        base = v.get("base_eval", tox["off"])
+        assert v["diff"]["pnl_net"] == pytest.approx(v["eval"]["pnl_net"] - base["pnl_net"])
+        assert v["diff"]["adverse"] == pytest.approx(v["eval"]["adverse"] - base["adverse"])
+        assert 0.0 < v["widened_share_time"] <= 1.0
+    assert tox["variants"]["primary"]["settings"]["use_toxicity"]
+    # the random-timing control: as many widened steps as the primary, compared with it
+    rnd, timed = tox["variants"]["random"], tox["variants"]["timed_vs_random"]
+    assert rnd["settings"]["control"] == "random_timing" and not rnd["settings"]["use_toxicity"]
+    assert rnd["widened_share_steps"] == pytest.approx(tox["variants"]["primary"]["widened_share_steps"],
+                                                       abs=0.02)  # shares of QUOTED steps
+    assert timed["base_eval"] == rnd["eval"] and timed["eval"] == tox["variants"]["primary"]["eval"]
     assert tox["variants"]["primary"]["settings"]["toxicity_side"] == "both"
     assert tox["variants"]["one_sided"]["settings"]["toxicity_side"] == "hit"
     # the grid: the cell equal to the primary spec reuses its run; the other is its own
@@ -199,6 +207,8 @@ def test_every_robustness_test_runs_end_to_end(C, fixture_universe):
     assert "hidden fills on" in real_summary
     tox_summary = (tmp / "robustness" / "toxicity" / "summary.md").read_text(encoding="utf-8")
     assert "pre-registered in docs/02" in tox_summary and "(primary)" in tox_summary
+    assert "added after the Stage 4 results; not pre-registered" in tox_summary
+    assert "timed (primary) − random timing" in tox_summary
 
 
 def test_paired_bootstrap_resamples_every_run_on_the_same_blocks(C):
