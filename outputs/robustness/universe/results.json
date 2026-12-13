@@ -4,7 +4,7 @@
    {
     "date": "2019-01-30",
     "config": "configs/top50/2019-01-30.yaml",
-    "has_results": false
+    "has_results": true
    },
    {
     "date": "2019-03-27",
@@ -44,152 +44,152 @@
   ],
   "groups": {
    "large-tick": {
-    "stock_days": 142,
+    "stock_days": 164,
     "stocks": 31,
-    "holds": 142,
-    "evaluated": 142,
+    "holds": 164,
+    "evaluated": 164,
     "inconclusive": 0,
     "contradicted": 0,
     "join_touch_holds": [
-     142,
-     142
+     164,
+     164
     ],
     "placebo_holds": [
-     384,
-     426
+     442,
+     492
     ],
     "time_of_day_holds": [
-     566,
-     568
+     654,
+     656
     ],
-    "adverse_positive": 142,
+    "adverse_positive": 164,
     "realized_positive_significant": 0,
     "pnl_positive_significant": 0,
     "realized_bps": {
-     "mean": -1.508867191557327,
+     "mean": -1.4886255210645947,
      "ci": [
-      -2.2866736835804202,
-      -0.9307903338735163
+      -2.237544511523875,
+      -0.9287757441194855
      ],
-     "n": 142,
+     "n": 164,
      "n_stocks": 31
     },
     "adverse_over_half_spread": {
-     "mean": 1.6917800933467153,
+     "mean": 1.7029604278760806,
      "ci": [
-      1.6404060405508574,
-      1.7489734946213171
+      1.6517459528782141,
+      1.7561674109985876
      ],
-     "n": 142,
+     "n": 164,
      "n_stocks": 31
     },
     "pnl_bps_of_notional": {
-     "mean": -1.5958154438376586,
+     "mean": -1.5805307071569346,
      "ci": [
-      -2.542400256790289,
-      -0.9326594569443617
+      -2.476700764990589,
+      -0.9390354600280211
      ],
-     "n": 142,
+     "n": 164,
      "n_stocks": 31
     }
    },
    "small-tick": {
-    "stock_days": 144,
+    "stock_days": 169,
     "stocks": 32,
-    "holds": 138,
-    "evaluated": 144,
-    "inconclusive": 6,
+    "holds": 162,
+    "evaluated": 169,
+    "inconclusive": 7,
     "contradicted": 0,
     "join_touch_holds": [
-     137,
-     144
+     159,
+     169
     ],
     "placebo_holds": [
-     331,
-     432
+     387,
+     507
     ],
     "time_of_day_holds": [
-     489,
-     575
+     577,
+     675
     ],
-    "adverse_positive": 144,
+    "adverse_positive": 169,
     "realized_positive_significant": 0,
     "pnl_positive_significant": 0,
     "realized_bps": {
-     "mean": -2.017635946282086,
+     "mean": -1.9480074122034194,
      "ci": [
-      -2.692157271234187,
-      -1.4439328834796057
+      -2.5601838090820728,
+      -1.4242127621154976
      ],
-     "n": 144,
+     "n": 169,
      "n_stocks": 32
     },
     "adverse_over_half_spread": {
-     "mean": 1.936065561082934,
+     "mean": 1.910918045541491,
      "ci": [
-      1.8126861097807252,
-      2.062781685038239
+      1.7990006371561509,
+      2.028800028145565
      ],
-     "n": 144,
+     "n": 169,
      "n_stocks": 32
     },
     "pnl_bps_of_notional": {
-     "mean": -1.8073720508249822,
+     "mean": -1.80085240195851,
      "ci": [
-      -2.3586108198411573,
-      -1.3866691170217427
+      -2.307441668594914,
+      -1.3791960538044
      ],
-     "n": 144,
+     "n": 169,
      "n_stocks": 32
     }
    },
    "all but the stress case": {
-    "stock_days": 286,
+    "stock_days": 333,
     "stocks": 49,
-    "holds": 280,
-    "evaluated": 286,
-    "inconclusive": 6,
+    "holds": 326,
+    "evaluated": 333,
+    "inconclusive": 7,
     "contradicted": 0,
     "join_touch_holds": [
-     279,
-     286
+     323,
+     333
     ],
     "placebo_holds": [
-     715,
-     858
+     829,
+     999
     ],
     "time_of_day_holds": [
-     1055,
-     1143
+     1231,
+     1331
     ],
-    "adverse_positive": 286,
+    "adverse_positive": 333,
     "realized_positive_significant": 0,
     "pnl_positive_significant": 0,
     "realized_bps": {
-     "mean": -1.7650304806495132,
+     "mean": -1.7217652796305447,
      "ci": [
-      -2.244891294731,
-      -1.324657557087953
+      -2.1805435509255524,
+      -1.3069791311891703
      ],
-     "n": 286,
+     "n": 333,
      "n_stocks": 49
     },
     "adverse_over_half_spread": {
-     "mean": 1.8147769722069098,
+     "mean": 1.8085004800846527,
      "ci": [
-      1.7354910318146783,
-      1.8950096816200326
+      1.7365154700798442,
+      1.8827902343345224
      ],
-     "n": 286,
+     "n": 333,
      "n_stocks": 49
     },
     "pnl_bps_of_notional": {
-     "mean": -1.70233345574736,
+     "mean": -1.6923456213355124,
      "ci": [
-      -2.207982472651399,
-      -1.2806864305464507
+      -2.1728741958889697,
+      -1.287964900969891
      ],
-     "n": 286,
+     "n": 333,
      "n_stocks": 49
     }
    },
@@ -245,6 +245,4189 @@
    }
   },
   "rows": [
+   {
+    "date": "2019-01-30",
+    "symbol": "SPY",
+    "ticker": "SPY",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 265.095,
+    "n_fills": 21357,
+    "realized": -0.0034978761446342946,
+    "realized_ci": [
+     -0.005746010783219334,
+     -0.0019091612302948142
+    ],
+    "realized_bps": -0.131948024090771,
+    "adverse": 0.009185015329134457,
+    "adverse_ci": [
+     0.007298074574576269,
+     0.011826997534372963
+    ],
+    "adverse_z": 7.009342431949002,
+    "adverse_over_half_spread": 1.6150502091046888,
+    "pnl_net": -3450.6767589996302,
+    "pnl_ci": [
+     -6571.438383999837,
+     -1742.6231339998453
+    ],
+    "pnl_bps_of_notional": -0.1296894352266134,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 39295.743075001046,
+     "pnl_bps_of_notional": 0.22936656126957977,
+     "realized": 0.00609703773363124,
+     "adverse_over_half_spread": 0.012386229483222905,
+     "n_fills": 85845
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 1,
+    "hidden_sub_penny_prints": 4070,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 108.19705312600126,
+    "tox_primary_d_realized_bps": 0.001674949367791657,
+    "tox_primary_d_adverse_over_half_spread": -0.020117056864030758,
+    "tox_primary_d_pnl_bps_of_notional": 0.0021041535143442314,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08290523681701961,
+     "fills": [
+      21357,
+      19480
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.0022080712178759406,
+    "tox_one_sided_d_adverse_over_half_spread": -0.015947121065416514,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.0004368505202114459,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08290523681701961,
+     "fills": [
+      21357,
+      20481
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "AAPL",
+    "ticker": "AAPL",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 163.29000000000002,
+    "n_fills": 8436,
+    "realized": -0.006457061410529219,
+    "realized_ci": [
+     -0.009069857703871904,
+     -0.00397901157304358
+    ],
+    "realized_bps": -0.39543520182063924,
+    "adverse": 0.01803380742231278,
+    "adverse_ci": [
+     0.015383226152325737,
+     0.02069008062776094
+    ],
+    "adverse_z": 13.055779532071837,
+    "adverse_over_half_spread": 1.5577613436415383,
+    "pnl_net": -2810.5239204999602,
+    "pnl_ci": [
+     -4577.953795499903,
+     -1393.9227954998748
+    ],
+    "pnl_bps_of_notional": -0.32296338171300815,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 94814.55388902275,
+     "pnl_bps_of_notional": 0.7323634304339689,
+     "realized": 0.011926251083859717,
+     "adverse_over_half_spread": -7.141095054361422e-05,
+     "n_fills": 65067
+    },
+    "placebo_holds": [
+     true,
+     true,
+     false
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 1223,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 26.723934497997107,
+    "tox_primary_d_realized_bps": -0.025089848964268732,
+    "tox_primary_d_adverse_over_half_spread": 0.026470446887663757,
+    "tox_primary_d_pnl_bps_of_notional": -0.02169737216176776,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.03818963106556986,
+     "fills": [
+      8436,
+      8036
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.01275791125134729,
+    "tox_one_sided_d_adverse_over_half_spread": 0.012741268834394415,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.0030160590996426984,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.03818963106556986,
+     "fills": [
+      8436,
+      8223
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "PFE",
+    "ticker": "PFE",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 40.94,
+    "n_fills": 5074,
+    "realized": -0.003358445996211762,
+    "realized_ci": [
+     -0.004341657363692567,
+     -0.0024969889962167162
+    ],
+    "realized_bps": -0.8203336580878755,
+    "adverse": 0.008485399659963607,
+    "adverse_ci": [
+     0.007584255272903428,
+     0.009574783185892267
+    ],
+    "adverse_z": 16.50906621554665,
+    "adverse_over_half_spread": 1.6550568264262584,
+    "pnl_net": -2178.1798519999784,
+    "pnl_ci": [
+     -2750.7628520000253,
+     -1738.7156019999745
+    ],
+    "pnl_bps_of_notional": -0.8718397930737907,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 43091.090515499156,
+     "pnl_bps_of_notional": 1.466263864480943,
+     "realized": 0.006063837152946076,
+     "adverse_over_half_spread": 0.0038104987772251335,
+     "n_fills": 14543
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 1586,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 370.2287657929992,
+    "tox_primary_d_realized_bps": -0.08467309193419392,
+    "tox_primary_d_adverse_over_half_spread": 0.0640582495676767,
+    "tox_primary_d_pnl_bps_of_notional": -0.05145011682645073,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.1618527845223459,
+     "fills": [
+      5074,
+      4214
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.0031856443059622677,
+    "tox_one_sided_d_adverse_over_half_spread": -0.003843273730403274,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.01658157468582122,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.1618527845223459,
+     "fills": [
+      5074,
+      4842
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "FB",
+    "ticker": "FB",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 146.23000000000002,
+    "n_fills": 3483,
+    "realized": -0.012153064257534164,
+    "realized_ci": [
+     -0.0172443663893238,
+     -0.0060091190185167925
+    ],
+    "realized_bps": -0.8310924063143106,
+    "adverse": 0.027713268541369955,
+    "adverse_ci": [
+     0.021117632685604508,
+     0.03310736456479071
+    ],
+    "adverse_z": 9.043809440195476,
+    "adverse_over_half_spread": 1.7810350067292484,
+    "pnl_net": -2372.923029000149,
+    "pnl_ci": [
+     -4296.076154000282,
+     -815.7547789999044
+    ],
+    "pnl_bps_of_notional": -0.6757589419975482,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 111594.71999999667,
+     "pnl_bps_of_notional": 1.0392883612273291,
+     "realized": 0.015458826669717173,
+     "adverse_over_half_spread": 0.0012933423661988723,
+     "n_fills": 52794
+    },
+    "placebo_holds": [
+     true,
+     true,
+     false
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 829,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 184.4799492940001,
+    "tox_primary_d_realized_bps": -0.07522411105444447,
+    "tox_primary_d_adverse_over_half_spread": 0.05662822330592565,
+    "tox_primary_d_pnl_bps_of_notional": -0.03923660840392784,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.030572420660712467,
+     "fills": [
+      3483,
+      3305
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.03369317002994227,
+    "tox_one_sided_d_adverse_over_half_spread": -0.035805396380893306,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.004646965695156213,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.030572420660712467,
+     "fills": [
+      3483,
+      3430
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "AMD",
+    "ticker": "AMD",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 21.479999999999997,
+    "n_fills": 19201,
+    "realized": -0.0018362627794418212,
+    "realized_ci": [
+     -0.0021280768625710914,
+     -0.0015606554221413967
+    ],
+    "realized_bps": -0.8548709401498238,
+    "adverse": 0.0068951862443212344,
+    "adverse_ci": [
+     0.006617754792105803,
+     0.007172691341308632
+    ],
+    "adverse_z": 48.96378671650179,
+    "adverse_over_half_spread": 1.3629750068744302,
+    "pnl_net": -6767.610631999974,
+    "pnl_ci": [
+     -8181.109006999907,
+     -5534.548381999981
+    ],
+    "pnl_bps_of_notional": -0.8175948671166541,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 368036.11299351254,
+     "pnl_bps_of_notional": 2.7125519604627426,
+     "realized": 0.006074630073064421,
+     "adverse_over_half_spread": -0.007164034764020271,
+     "n_fills": 65445
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 9294,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 10.845031998003833,
+    "tox_primary_d_realized_bps": -0.013566093639144492,
+    "tox_primary_d_adverse_over_half_spread": 0.005151991743296724,
+    "tox_primary_d_pnl_bps_of_notional": -0.03412449577275589,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.054442057238827425,
+     "fills": [
+      19201,
+      17822
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.05621941971459585,
+    "tox_one_sided_d_adverse_over_half_spread": -0.023827602902821488,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.053039502071780986,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.054442057238827425,
+     "fills": [
+      19201,
+      18883
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "BABA",
+    "ticker": "BABA",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 161.25,
+    "n_fills": 4367,
+    "realized": -0.017637662370767783,
+    "realized_ci": [
+     -0.023817065726452365,
+     -0.01068922446637443
+    ],
+    "realized_bps": -1.0938085191173819,
+    "adverse": 0.04221299475970734,
+    "adverse_ci": [
+     0.034954426336217884,
+     0.0487442896300196
+    ],
+    "adverse_z": 11.79922248219635,
+    "adverse_over_half_spread": 1.717697815501606,
+    "pnl_net": -4330.57337999996,
+    "pnl_ci": [
+     -7803.534005000102,
+     -1776.632629999998
+    ],
+    "pnl_bps_of_notional": -0.9549603730906998,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 128603.29291999934,
+     "pnl_bps_of_notional": 1.3519382716602917,
+     "realized": 0.022483794295592097,
+     "adverse_over_half_spread": -0.00704072004064678,
+     "n_fills": 46521
+    },
+    "placebo_holds": [
+     true,
+     true,
+     false
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 951,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 147.24782892900112,
+    "tox_primary_d_realized_bps": -0.06934310563012257,
+    "tox_primary_d_adverse_over_half_spread": 0.03846717159131807,
+    "tox_primary_d_pnl_bps_of_notional": -0.003996188191711325,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.02661335546324441,
+     "fills": [
+      4367,
+      4132
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.016521055645382535,
+    "tox_one_sided_d_adverse_over_half_spread": -0.014748324217052522,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.009113713486315178,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.02661335546324441,
+     "fills": [
+      4367,
+      4258
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "SSNC",
+    "ticker": "SSNC",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 50.04,
+    "n_fills": 308,
+    "realized": -0.011350923262890604,
+    "realized_ci": [
+     -0.024983970384467483,
+     0.001643091499106018
+    ],
+    "realized_bps": -2.2683699566128306,
+    "adverse": 0.024237839189696665,
+    "adverse_ci": [
+     0.010881030363445074,
+     0.037961238720642276
+    ],
+    "adverse_z": 3.5605401366994633,
+    "adverse_over_half_spread": 1.880809910405294,
+    "pnl_net": -285.52476099999586,
+    "pnl_ci": [
+     -698.9831360000015,
+     100.72448900006269
+    ],
+    "pnl_bps_of_notional": -2.3377264888585008,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 13311.9172,
+     "pnl_bps_of_notional": 2.307801388045764,
+     "realized": 0.011785586871209319,
+     "adverse_over_half_spread": 0.03349912229374789,
+     "n_fills": 2860
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": false,
+     "afternoon": false,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 129,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 9171.811633391997,
+    "tox_primary_d_realized_bps": -0.16842680039866348,
+    "tox_primary_d_adverse_over_half_spread": 0.04433160823612892,
+    "tox_primary_d_pnl_bps_of_notional": -0.3773092112181602,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.03701114209056185,
+     "fills": [
+      308,
+      303
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.036484505030732424,
+    "tox_one_sided_d_adverse_over_half_spread": -0.02627315390712548,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.005597145256728275,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.03701114209056185,
+     "fills": [
+      308,
+      305
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "MSFT",
+    "ticker": "MSFT",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 104.61,
+    "n_fills": 12645,
+    "realized": -0.003317537380747816,
+    "realized_ci": [
+     -0.005122667507130911,
+     -0.0019488644273638477
+    ],
+    "realized_bps": -0.3171338668146273,
+    "adverse": 0.008662331667250443,
+    "adverse_ci": [
+     0.007173706066187794,
+     0.010742299787062934
+    ],
+    "adverse_z": 8.939514003089798,
+    "adverse_over_half_spread": 1.620704409358784,
+    "pnl_net": -2974.1994999999383,
+    "pnl_ci": [
+     -5153.04899999971,
+     -1654.6242500000308
+    ],
+    "pnl_bps_of_notional": -0.2922678735815477,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 46548.61000000786,
+     "pnl_bps_of_notional": 0.5693675115665491,
+     "realized": 0.005993080185520438,
+     "adverse_over_half_spread": 0.016144136807821154,
+     "n_fills": 40576
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 2486,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 148.01508663500135,
+    "tox_primary_d_realized_bps": -0.0017073152298689414,
+    "tox_primary_d_adverse_over_half_spread": -0.0027377046603194177,
+    "tox_primary_d_pnl_bps_of_notional": -0.005322016977998556,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.054400258339583445,
+     "fills": [
+      12645,
+      11627
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.0037664716700575598,
+    "tox_one_sided_d_adverse_over_half_spread": -0.008916170872574014,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.009517146215219097,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.054400258339583445,
+     "fills": [
+      12645,
+      12268
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "PYPL",
+    "ticker": "PYPL",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 92.035,
+    "n_fills": 1487,
+    "realized": -0.007128121517315434,
+    "realized_ci": [
+     -0.012913819544247052,
+     -0.0011180633398998605
+    ],
+    "realized_bps": -0.7745011699152968,
+    "adverse": 0.019278738597432336,
+    "adverse_ci": [
+     0.012923713880054364,
+     0.02538155029894217
+    ],
+    "adverse_z": 5.607702147424738,
+    "adverse_over_half_spread": 1.5866468731847199,
+    "pnl_net": -934.2368575000417,
+    "pnl_ci": [
+     -2196.163482500147,
+     -131.27360749998326
+    ],
+    "pnl_bps_of_notional": -0.8098515624663166,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 38589.109999998705,
+     "pnl_bps_of_notional": 1.3097229870701408,
+     "realized": 0.012266707835872066,
+     "adverse_over_half_spread": -0.020929701330591927,
+     "n_fills": 14740
+    },
+    "placebo_holds": [
+     false,
+     false,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 847,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 863.5990249579991,
+    "tox_primary_d_realized_bps": -0.042512588686977264,
+    "tox_primary_d_adverse_over_half_spread": 0.023856659160524263,
+    "tox_primary_d_pnl_bps_of_notional": -0.030715608381667203,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.05886040184876031,
+     "fills": [
+      1487,
+      1443
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.07780569414823725,
+    "tox_one_sided_d_adverse_over_half_spread": 0.052237863457148315,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.07293354519576467,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "higher",
+      "realized": "lower",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.05886040184876031,
+     "fills": [
+      1487,
+      1476
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "MU",
+    "ticker": "MU",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 38.364999999999995,
+    "n_fills": 7711,
+    "realized": -0.0038677793235259886,
+    "realized_ci": [
+     -0.004626497287367544,
+     -0.003203189970037475
+    ],
+    "realized_bps": -1.008153088368562,
+    "adverse": 0.009120426358719824,
+    "adverse_ci": [
+     0.008469020695165476,
+     0.00976841017112411
+    ],
+    "adverse_z": 26.945391310494816,
+    "adverse_over_half_spread": 1.7363486062571987,
+    "pnl_net": -3724.744361000028,
+    "pnl_ci": [
+     -4334.082111000022,
+     -3143.776986000012
+    ],
+    "pnl_bps_of_notional": -1.0153364569432526,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 71069.6100000013,
+     "pnl_bps_of_notional": 1.5477934061051057,
+     "realized": 0.005933797909407662,
+     "adverse_over_half_spread": 0.0032191981270123147,
+     "n_fills": 23094
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 1201,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 63.47155422800279,
+    "tox_primary_d_realized_bps": 0.04832430065269978,
+    "tox_primary_d_adverse_over_half_spread": -0.03943730624893016,
+    "tox_primary_d_pnl_bps_of_notional": 0.04572044098493977,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.111732195879082,
+     "fills": [
+      7711,
+      6817
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.061820586843471456,
+    "tox_one_sided_d_adverse_over_half_spread": 0.04310966086818424,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.003831158121019085,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.111732195879082,
+     "fills": [
+      7711,
+      7340
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "TSLA",
+    "ticker": "TSLA",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 300.45,
+    "n_fills": 2534,
+    "realized": -0.01449926421674293,
+    "realized_ci": [
+     -0.025882514748168325,
+     -0.003756346265056162
+    ],
+    "realized_bps": -0.4825849298300193,
+    "adverse": 0.07480884754167692,
+    "adverse_ci": [
+     0.06379456599474519,
+     0.08670784248258544
+    ],
+    "adverse_z": 12.705250153385483,
+    "adverse_over_half_spread": 1.240413934525534,
+    "pnl_net": -1467.3938249999967,
+    "pnl_ci": [
+     -2447.084824999843,
+     -556.8767000000015
+    ],
+    "pnl_bps_of_notional": -0.48368982509019226,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 180082.8762745015,
+     "pnl_bps_of_notional": 2.0024498074764745,
+     "realized": 0.06053903598099097,
+     "adverse_over_half_spread": -0.002259112314972241,
+     "n_fills": 44359
+    },
+    "placebo_holds": [
+     false,
+     false,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 237,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 319.342850686,
+    "tox_primary_d_realized_bps": 0.12068187900443374,
+    "tox_primary_d_adverse_over_half_spread": -0.06199303145035584,
+    "tox_primary_d_pnl_bps_of_notional": 0.059707924444714955,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.05887020423257356,
+     "fills": [
+      2534,
+      2453
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.037186535569664295,
+    "tox_one_sided_d_adverse_over_half_spread": -0.01844414573581865,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.01765951422478712,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.05887020423257356,
+     "fills": [
+      2534,
+      2455
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "AMZN",
+    "ticker": "AMZN",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 1621.595,
+    "n_fills": 2980,
+    "realized": -0.11424498063481951,
+    "realized_ci": [
+     -0.15431423911343883,
+     -0.06283833913159749
+    ],
+    "realized_bps": -0.7045222798221474,
+    "adverse": 0.3172601611538975,
+    "adverse_ci": [
+     0.2663604154640956,
+     0.35776698587523775
+    ],
+    "adverse_z": 13.673869397468591,
+    "adverse_over_half_spread": 1.562741073562642,
+    "pnl_net": -2645.04631349996,
+    "pnl_ci": [
+     -4370.980188500006,
+     -1256.6384385000722
+    ],
+    "pnl_bps_of_notional": -0.707241677268373,
+    "conclusion_holds": true,
+    "join_touch_holds": false,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 120902.25474600111,
+     "pnl_bps_of_notional": 1.2394364502167545,
+     "realized": 0.2048901659759504,
+     "adverse_over_half_spread": -0.0057124218243467485,
+     "n_fills": 49267
+    },
+    "placebo_holds": [
+     true,
+     false,
+     false
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 200,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 183.34744679199503,
+    "tox_primary_d_realized_bps": -0.03429111767425474,
+    "tox_primary_d_adverse_over_half_spread": 0.019910503993849638,
+    "tox_primary_d_pnl_bps_of_notional": -0.004973784933149705,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.03922420107493375,
+     "fills": [
+      2980,
+      2915
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.0327638280183727,
+    "tox_one_sided_d_adverse_over_half_spread": -0.027004089749638416,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.005536337621875997,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.03922420107493375,
+     "fills": [
+      2980,
+      2909
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "FISV",
+    "ticker": "FISV",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 84.06,
+    "n_fills": 1293,
+    "realized": -0.007248797357083368,
+    "realized_ci": [
+     -0.012329271357212783,
+     -0.0020894547583413764
+    ],
+    "realized_bps": -0.8623361119537672,
+    "adverse": 0.018898253511330666,
+    "adverse_ci": [
+     0.013474215698163235,
+     0.02409856726377833
+    ],
+    "adverse_z": 7.0255062411976,
+    "adverse_over_half_spread": 1.6222434130060668,
+    "pnl_net": -663.0946950000081,
+    "pnl_ci": [
+     -1325.445820000021,
+     -109.7518199999735
+    ],
+    "pnl_bps_of_notional": -0.7467643646784649,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 39141.84532999986,
+     "pnl_bps_of_notional": 1.4293521193028338,
+     "realized": 0.011781690140845123,
+     "adverse_over_half_spread": 0.02009926323251746,
+     "n_fills": 13627
+    },
+    "placebo_holds": [
+     true,
+     false,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": false,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 249,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1161.403543432003,
+    "tox_primary_d_realized_bps": 0.026436142829735713,
+    "tox_primary_d_adverse_over_half_spread": -0.030648552443246935,
+    "tox_primary_d_pnl_bps_of_notional": 0.039926487008564826,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07394917803544068,
+     "fills": [
+      1293,
+      1196
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.12411399559745322,
+    "tox_one_sided_d_adverse_over_half_spread": 0.08553097200780457,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.059550779897725614,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.07394917803544068,
+     "fills": [
+      1293,
+      1238
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "MDR",
+    "ticker": "MDR",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 9.02,
+    "n_fills": 387,
+    "realized": -0.004943670523155745,
+    "realized_ci": [
+     -0.00811168335102743,
+     -0.0018703736231606518
+    ],
+    "realized_bps": -5.480787719684862,
+    "adverse": 0.010111394070226225,
+    "adverse_ci": [
+     0.007062058730174508,
+     0.013173365446838066
+    ],
+    "adverse_z": 6.461824973217678,
+    "adverse_over_half_spread": 1.9566437674395822,
+    "pnl_net": -317.4586699999997,
+    "pnl_ci": [
+     -544.1770449999923,
+     -103.21729499998524
+    ],
+    "pnl_bps_of_notional": -5.819798904628076,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 13233.461444999892,
+     "pnl_bps_of_notional": 6.73085640442743,
+     "realized": 0.005491299897645832,
+     "adverse_over_half_spread": 0.13327948303715093,
+     "n_fills": 983
+    },
+    "placebo_holds": [
+     true,
+     true,
+     false
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 259,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 17688.868309316997,
+    "tox_primary_d_realized_bps": 0.7875887978044459,
+    "tox_primary_d_adverse_over_half_spread": -0.1392989242497571,
+    "tox_primary_d_pnl_bps_of_notional": 0.8372825985078283,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.03308961871282844,
+     "fills": [
+      387,
+      361
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.5536533266396383,
+    "tox_one_sided_d_adverse_over_half_spread": -0.0967318443185683,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.9005345753831389,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.03308961871282844,
+     "fills": [
+      387,
+      385
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "IWM",
+    "ticker": "IWM",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 146.975,
+    "n_fills": 5410,
+    "realized": -0.004283290016816963,
+    "realized_ci": [
+     -0.006955674615033165,
+     -0.0024656527916316734
+    ],
+    "realized_bps": -0.2914298361501591,
+    "adverse": 0.009695565251137966,
+    "adverse_ci": [
+     0.007736223214224451,
+     0.012602913268245673
+    ],
+    "adverse_z": 7.0316046841155995,
+    "adverse_over_half_spread": 1.791402844714035,
+    "pnl_net": -1632.6619190000426,
+    "pnl_ci": [
+     -2896.315169000076,
+     -926.505419000012
+    ],
+    "pnl_bps_of_notional": -0.25582340896960293,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 14490.79999999973,
+     "pnl_bps_of_notional": 0.4336910289132142,
+     "realized": 0.0065351593203941015,
+     "adverse_over_half_spread": -0.047842947164314066,
+     "n_fills": 16710
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 263,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 373.3199601689994,
+    "tox_primary_d_realized_bps": 0.005361476668758865,
+    "tox_primary_d_adverse_over_half_spread": -0.02253571211523142,
+    "tox_primary_d_pnl_bps_of_notional": 0.006320303911914432,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07894067126248214,
+     "fills": [
+      5410,
+      4862
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.011838617690464473,
+    "tox_one_sided_d_adverse_over_half_spread": 0.027434948289600136,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.005030645201163253,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07894067126248214,
+     "fills": [
+      5410,
+      5150
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "NFLX",
+    "ticker": "NFLX",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 332.70500000000004,
+    "n_fills": 2180,
+    "realized": -0.02556386455745872,
+    "realized_ci": [
+     -0.0372307580182849,
+     -0.01360158534232951
+    ],
+    "realized_bps": -0.7683643034357379,
+    "adverse": 0.08997770950450978,
+    "adverse_ci": [
+     0.07761805096260792,
+     0.10157552968277192
+    ],
+    "adverse_z": 14.828656648200335,
+    "adverse_over_half_spread": 1.3968690982268257,
+    "pnl_net": -2921.4470825000376,
+    "pnl_ci": [
+     -4887.148082499789,
+     -1349.9782075000933
+    ],
+    "pnl_bps_of_notional": -1.1353174883153185,
+    "conclusion_holds": true,
+    "join_touch_holds": false,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 117591.65642999894,
+     "pnl_bps_of_notional": 1.8823047193732019,
+     "realized": 0.0631051539035385,
+     "adverse_over_half_spread": -0.006416855042698077,
+     "n_fills": 31019
+    },
+    "placebo_holds": [
+     false,
+     true,
+     false
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 120,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 350.65515434099507,
+    "tox_primary_d_realized_bps": 0.10964152624346354,
+    "tox_primary_d_adverse_over_half_spread": -0.06370054094346722,
+    "tox_primary_d_pnl_bps_of_notional": 0.020446322338383505,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.04789090697026602,
+     "fills": [
+      2180,
+      2038
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.09178889776671113,
+    "tox_one_sided_d_adverse_over_half_spread": -0.05130833426746584,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.04699290255567745,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.04789090697026602,
+     "fills": [
+      2180,
+      2112
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "FIS",
+    "ticker": "FIS",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 103.86,
+    "n_fills": 383,
+    "realized": -0.022760685229747245,
+    "realized_ci": [
+     -0.034065234471392286,
+     -0.009669305782356573
+    ],
+    "realized_bps": -2.19147749179157,
+    "adverse": 0.0446782972384549,
+    "adverse_ci": [
+     0.03142588319972361,
+     0.05616099436340149
+    ],
+    "adverse_z": 7.098414791868522,
+    "adverse_over_half_spread": 2.038465560057576,
+    "pnl_net": -245.33313599999607,
+    "pnl_ci": [
+     -589.7405110000025,
+     22.568613999985512
+    ],
+    "pnl_bps_of_notional": -1.3448007803943458,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 13625.79999999985,
+     "pnl_bps_of_notional": 1.9282570391760439,
+     "realized": 0.020859195402298723,
+     "adverse_over_half_spread": -0.045438179592427526,
+     "n_fills": 3496
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 27,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 10634.152108994,
+    "tox_primary_d_realized_bps": 0.021988446837828798,
+    "tox_primary_d_adverse_over_half_spread": -0.011493509547656267,
+    "tox_primary_d_pnl_bps_of_notional": 0.027315024786476405,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.052625402640159726,
+     "fills": [
+      383,
+      380
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.022030479825391917,
+    "tox_one_sided_d_adverse_over_half_spread": -0.011481013762435932,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.03418157274918854,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.052625402640159726,
+     "fills": [
+      383,
+      381
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "UAA",
+    "ticker": "UAA",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 21.045,
+    "n_fills": 954,
+    "realized": -0.005190752200819299,
+    "realized_ci": [
+     -0.006761375677357561,
+     -0.0036166120278019256
+    ],
+    "realized_bps": -2.466501402147445,
+    "adverse": 0.010383291205438808,
+    "adverse_ci": [
+     0.00880913597861348,
+     0.011928396176327566
+    ],
+    "adverse_z": 12.768171339841084,
+    "adverse_over_half_spread": 1.9996558901534258,
+    "pnl_net": -611.0135260000153,
+    "pnl_ci": [
+     -840.1476510000178,
+     -422.95115100001743
+    ],
+    "pnl_bps_of_notional": -2.5082047204575373,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 12975.013549999934,
+     "pnl_bps_of_notional": 2.8506244470329727,
+     "realized": 0.005963141728828474,
+     "adverse_over_half_spread": 0.009475218658887329,
+     "n_fills": 2291
+    },
+    "placebo_holds": [
+     true,
+     false,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 142,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 7804.037994616003,
+    "tox_primary_d_realized_bps": 0.10146596200167626,
+    "tox_primary_d_adverse_over_half_spread": -0.050601156411882675,
+    "tox_primary_d_pnl_bps_of_notional": 0.12449803845330809,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08813572052399853,
+     "fills": [
+      954,
+      835
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.3087278171173493,
+    "tox_one_sided_d_adverse_over_half_spread": 0.12525343313926163,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.16352726638070436,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "higher",
+      "realized": "lower",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.08813572052399853,
+     "fills": [
+      954,
+      923
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "INTC",
+    "ticker": "INTC",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 46.685,
+    "n_fills": 6068,
+    "realized": -0.003185060792502903,
+    "realized_ci": [
+     -0.0037478077285884696,
+     -0.0025752154614418973
+    ],
+    "realized_bps": -0.6822450021426375,
+    "adverse": 0.008305338060562831,
+    "adverse_ci": [
+     0.007611796754404912,
+     0.008954942999434888
+    ],
+    "adverse_z": 24.47997854358729,
+    "adverse_over_half_spread": 1.6220484996723084,
+    "pnl_net": -2360.090788000036,
+    "pnl_ci": [
+     -2917.6684130000062,
+     -1922.4169129999755
+    ],
+    "pnl_bps_of_notional": -0.6795647932482765,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 47910.319999996485,
+     "pnl_bps_of_notional": 1.2435973179890982,
+     "realized": 0.005812943962115287,
+     "adverse_over_half_spread": 0.0034728486379222157,
+     "n_fills": 19144
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 1250,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 301.02744584899483,
+    "tox_primary_d_realized_bps": 0.03768678561684533,
+    "tox_primary_d_adverse_over_half_spread": -0.03461104244921542,
+    "tox_primary_d_pnl_bps_of_notional": 0.04289676999697989,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08683911298661899,
+     "fills": [
+      6068,
+      5570
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.03896202373014621,
+    "tox_one_sided_d_adverse_over_half_spread": -0.036433387168518516,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.01549690789693614,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08683911298661899,
+     "fills": [
+      6068,
+      5875
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "QCOM",
+    "ticker": "QCOM",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 49.675,
+    "n_fills": 6072,
+    "realized": -0.0036009646175133394,
+    "realized_ci": [
+     -0.004503590788701066,
+     -0.002750677293385979
+    ],
+    "realized_bps": -0.7249048047334353,
+    "adverse": 0.008764237991697862,
+    "adverse_ci": [
+     0.007851062813992688,
+     0.009775148577411878
+    ],
+    "adverse_z": 17.87649358213659,
+    "adverse_over_half_spread": 1.6974189349565612,
+    "pnl_net": -2405.928745000008,
+    "pnl_ci": [
+     -3049.3187449999764,
+     -1947.5541200000516
+    ],
+    "pnl_bps_of_notional": -0.7475193598132677,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 46131.40335049685,
+     "pnl_bps_of_notional": 1.1990023643193788,
+     "realized": 0.006036624035514284,
+     "adverse_over_half_spread": -0.0018857994912757816,
+     "n_fills": 19115
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 706,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 277.7290936760037,
+    "tox_primary_d_realized_bps": -0.028087138918944966,
+    "tox_primary_d_adverse_over_half_spread": 0.025297678021544368,
+    "tox_primary_d_pnl_bps_of_notional": -0.014879547488493516,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.1245888184686231,
+     "fills": [
+      6072,
+      5389
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.0118267135625564,
+    "tox_one_sided_d_adverse_over_half_spread": -0.01220707082167527,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.02559135299340498,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.1245888184686231,
+     "fills": [
+      6072,
+      5824
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "MYL",
+    "ticker": "MYL",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 28.695,
+    "n_fills": 5671,
+    "realized": -0.0025585315103210807,
+    "realized_ci": [
+     -0.005705671558769258,
+     0.00062160692150263
+    ],
+    "realized_bps": -0.8916297300299985,
+    "adverse": 0.008641315851998982,
+    "adverse_ci": [
+     0.005272791850505766,
+     0.011928653806531062
+    ],
+    "adverse_z": 5.196674080828391,
+    "adverse_over_half_spread": 1.4206184810450346,
+    "pnl_net": -2263.6653350000443,
+    "pnl_ci": [
+     -3881.8845850000594,
+     -1314.6538350000656
+    ],
+    "pnl_bps_of_notional": -1.0507381931556692,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 49024.83114900212,
+     "pnl_bps_of_notional": 2.005480184864765,
+     "realized": 0.006089419033725231,
+     "adverse_over_half_spread": -0.007024764067267245,
+     "n_fills": 11869
+    },
+    "placebo_holds": [
+     false,
+     true,
+     false
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 583,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 3802.806435956998,
+    "tox_primary_d_realized_bps": 0.014767072964597722,
+    "tox_primary_d_adverse_over_half_spread": -0.017100009959436946,
+    "tox_primary_d_pnl_bps_of_notional": -0.12148965158957736,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.10372804748807166,
+     "fills": [
+      5671,
+      5165
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.18984740836615488,
+    "tox_one_sided_d_adverse_over_half_spread": -0.09281317058770289,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.051576462291473724,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.10372804748807166,
+     "fills": [
+      5671,
+      5562
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "COF",
+    "ticker": "COF",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 79.625,
+    "n_fills": 903,
+    "realized": -0.009635223082460367,
+    "realized_ci": [
+     -0.016174003539458456,
+     -0.0038812615715129277
+    ],
+    "realized_bps": -1.2100751123969062,
+    "adverse": 0.022286650310714282,
+    "adverse_ci": [
+     0.016333143160478538,
+     0.028799567182073684
+    ],
+    "adverse_z": 7.097839118001089,
+    "adverse_over_half_spread": 1.7615917879164191,
+    "pnl_net": -525.1991074999958,
+    "pnl_ci": [
+     -988.1643574999495,
+     -106.6513575000125
+    ],
+    "pnl_bps_of_notional": -0.9539525304785368,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 14112.95378249968,
+     "pnl_bps_of_notional": 1.443652662662458,
+     "realized": 0.011207398171238506,
+     "adverse_over_half_spread": 0.062250043470703856,
+     "n_fills": 4847
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": false,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 22,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 7084.299363992002,
+    "tox_primary_d_realized_bps": 0.12740972362461248,
+    "tox_primary_d_adverse_over_half_spread": -0.09199355730392522,
+    "tox_primary_d_pnl_bps_of_notional": 0.023298054982437977,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.0982675375052348,
+     "fills": [
+      903,
+      881
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.005111560362794012,
+    "tox_one_sided_d_adverse_over_half_spread": 0.004899223345727011,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.1143932945991073,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.0982675375052348,
+     "fills": [
+      903,
+      899
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "QQQ",
+    "ticker": "QQQ",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 163.39499999999998,
+    "n_fills": 9717,
+    "realized": -0.00296221361606817,
+    "realized_ci": [
+     -0.003687268531189875,
+     -0.0022448516547833265
+    ],
+    "realized_bps": -0.18129157049286515,
+    "adverse": 0.008482680068885851,
+    "adverse_ci": [
+     0.007557121477478543,
+     0.009347906057399708
+    ],
+    "adverse_z": 18.46497279558382,
+    "adverse_over_half_spread": 1.5365875585669464,
+    "pnl_net": -1686.681668999923,
+    "pnl_ci": [
+     -2675.6306689998987,
+     -1030.0265440000062
+    ],
+    "pnl_bps_of_notional": -0.16730914826756094,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 25572.22717900196,
+     "pnl_bps_of_notional": 0.36710867262434543,
+     "realized": 0.0060115699124281274,
+     "adverse_over_half_spread": 0.01930036188179462,
+     "n_fills": 34727
+    },
+    "placebo_holds": [
+     true,
+     true,
+     false
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 1762,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 134.87658017600188,
+    "tox_primary_d_realized_bps": -0.014049906535327585,
+    "tox_primary_d_adverse_over_half_spread": 0.03066263421537485,
+    "tox_primary_d_pnl_bps_of_notional": -0.007280638411821194,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.09398173530761364,
+     "fills": [
+      9717,
+      8699
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.013206954282593015,
+    "tox_one_sided_d_adverse_over_half_spread": 0.03632114524325791,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.0074004378434278095,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.09398173530761364,
+     "fills": [
+      9717,
+      9194
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "GRUB",
+    "ticker": "GRUB",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 78.33,
+    "n_fills": 469,
+    "realized": -0.020011328082856984,
+    "realized_ci": [
+     -0.03905530171238288,
+     0.0009146449801588615
+    ],
+    "realized_bps": -2.5547463402089856,
+    "adverse": 0.05534541662171462,
+    "adverse_ci": [
+     0.03417599086779988,
+     0.07384590177017646
+    ],
+    "adverse_z": 5.350187670498418,
+    "adverse_over_half_spread": 1.5663462370297199,
+    "pnl_net": -628.2186175000209,
+    "pnl_ci": [
+     -1507.2607424999915,
+     116.09525749995213
+    ],
+    "pnl_bps_of_notional": -2.862886965047273,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 35296.33563750015,
+     "pnl_bps_of_notional": 4.049441898056255,
+     "realized": 0.03159421992481201,
+     "adverse_over_half_spread": 0.02512143841078597,
+     "n_fills": 4309
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": false,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 30,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 6895.079881881,
+    "tox_primary_d_realized_bps": 0.038406514054960046,
+    "tox_primary_d_adverse_over_half_spread": -0.01226580165013913,
+    "tox_primary_d_pnl_bps_of_notional": 0.23250038993756972,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.058917260693397214,
+     "fills": [
+      469,
+      470
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.002087006680475162,
+    "tox_one_sided_d_adverse_over_half_spread": -0.001085243449996165,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.06484375289273947,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.058917260693397214,
+     "fills": [
+      469,
+      468
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "TVIX",
+    "ticker": "TVIX",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 45.635,
+    "n_fills": 2100,
+    "realized": -0.00920325738764514,
+    "realized_ci": [
+     -0.013615282359026835,
+     -0.0032316023391133534
+    ],
+    "realized_bps": -2.0167102854486996,
+    "adverse": 0.021209223420588723,
+    "adverse_ci": [
+     0.014790219755607695,
+     0.025768749410417232
+    ],
+    "adverse_z": 7.390116396912161,
+    "adverse_over_half_spread": 1.7665570069407164,
+    "pnl_net": -976.9511800000174,
+    "pnl_ci": [
+     -2039.3475550000492,
+     45.50244499998219
+    ],
+    "pnl_bps_of_notional": -1.0130665853720306,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 91145.90696400063,
+     "pnl_bps_of_notional": 2.6702852670719457,
+     "realized": 0.012047890934514109,
+     "adverse_over_half_spread": -0.009716796874997052,
+     "n_fills": 17191
+    },
+    "placebo_holds": [
+     false,
+     false,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 64,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 736.0037812659939,
+    "tox_primary_d_realized_bps": 0.048446026788782785,
+    "tox_primary_d_adverse_over_half_spread": -0.04114119560687035,
+    "tox_primary_d_pnl_bps_of_notional": 0.28679801343243916,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.06227794793245761,
+     "fills": [
+      2100,
+      1939
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.370188437391607,
+    "tox_one_sided_d_adverse_over_half_spread": -0.1521089698763003,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.3969960655277217,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.06227794793245761,
+     "fills": [
+      2100,
+      2000
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "DISH",
+    "ticker": "DISH",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 28.66,
+    "n_fills": 2012,
+    "realized": -0.006539159693629021,
+    "realized_ci": [
+     -0.010117068515832571,
+     -0.0032416027311349027
+    ],
+    "realized_bps": -2.281632830994076,
+    "adverse": 0.01278204830212061,
+    "adverse_ci": [
+     0.009245876854739668,
+     0.01668207960816617
+    ],
+    "adverse_z": 6.550878961415337,
+    "adverse_over_half_spread": 2.0474573716940014,
+    "pnl_net": -1712.2712680000027,
+    "pnl_ci": [
+     -3015.2157680000596,
+     -771.9593929999878
+    ],
+    "pnl_bps_of_notional": -3.1391190987911064,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 19517.49728900008,
+     "pnl_bps_of_notional": 2.07450927804382,
+     "realized": 0.006043822946487563,
+     "adverse_over_half_spread": 0.03971308607417971,
+     "n_fills": 4581
+    },
+    "placebo_holds": [
+     true,
+     false,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 311,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 2998.0754804909957,
+    "tox_primary_d_realized_bps": 0.18728082949754532,
+    "tox_primary_d_adverse_over_half_spread": -0.10362286617135408,
+    "tox_primary_d_pnl_bps_of_notional": -0.08397281234465392,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.06004918828655381,
+     "fills": [
+      2012,
+      1847
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.04446305635704866,
+    "tox_one_sided_d_adverse_over_half_spread": -0.026043426128102176,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.04678348220079265,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.06004918828655381,
+     "fills": [
+      2012,
+      1956
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "PG",
+    "ticker": "PG",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 93.685,
+    "n_fills": 2766,
+    "realized": -0.005861910935711584,
+    "realized_ci": [
+     -0.009511267893256882,
+     -0.002845095602731539
+    ],
+    "realized_bps": -0.6257043214721231,
+    "adverse": 0.01143968428101277,
+    "adverse_ci": [
+     0.008217411408219515,
+     0.015261225317692698
+    ],
+    "adverse_z": 6.174791360471554,
+    "adverse_over_half_spread": 2.050941042745984,
+    "pnl_net": -1357.7463740000178,
+    "pnl_ci": [
+     -2525.480874000063,
+     -704.3119990000815
+    ],
+    "pnl_bps_of_notional": -0.6728125024069211,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 8589.341830500065,
+     "pnl_bps_of_notional": 0.6436163866764698,
+     "realized": 0.006303223844282389,
+     "adverse_over_half_spread": -0.010236412381229241,
+     "n_fills": 6653
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 333,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 2031.9910671629987,
+    "tox_primary_d_realized_bps": -0.09473746357312277,
+    "tox_primary_d_adverse_over_half_spread": 0.14038095441608922,
+    "tox_primary_d_pnl_bps_of_notional": -0.054340619584003935,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07355258467220974,
+     "fills": [
+      2766,
+      2532
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.03183308715731951,
+    "tox_one_sided_d_adverse_over_half_spread": 0.047753914561952104,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.003122825977693311,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07355258467220974,
+     "fills": [
+      2766,
+      2658
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "NOV",
+    "ticker": "NOV",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 30.02,
+    "n_fills": 1589,
+    "realized": -0.0038471515004376137,
+    "realized_ci": [
+     -0.005493831662649783,
+     -0.0024444789292599415
+    ],
+    "realized_bps": -1.2815294804922097,
+    "adverse": 0.009141616779856941,
+    "adverse_ci": [
+     0.007607098684416398,
+     0.010932811887891082
+    ],
+    "adverse_z": 10.731114530560975,
+    "adverse_over_half_spread": 1.726636458528169,
+    "pnl_net": -640.6394260000169,
+    "pnl_ci": [
+     -1029.4994260000474,
+     -356.3615510000338
+    ],
+    "pnl_bps_of_notional": -1.3701580331049352,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 15509.149325999944,
+     "pnl_bps_of_notional": 2.082197634412863,
+     "realized": 0.006039445628997861,
+     "adverse_over_half_spread": 0.011774967291753717,
+     "n_fills": 3773
+    },
+    "placebo_holds": [
+     true,
+     false,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 318,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 4080.7306771669973,
+    "tox_primary_d_realized_bps": -0.07295401923711185,
+    "tox_primary_d_adverse_over_half_spread": 0.03784746514737969,
+    "tox_primary_d_pnl_bps_of_notional": -0.2507890798702317,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.13097333636902522,
+     "fills": [
+      1589,
+      1388
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.027068644283896395,
+    "tox_one_sided_d_adverse_over_half_spread": -0.01709004570821615,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.07871422674287132,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.13097333636902522,
+     "fills": [
+      1589,
+      1478
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "MO",
+    "ticker": "MO",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 46.165,
+    "n_fills": 5173,
+    "realized": -0.003905418661663956,
+    "realized_ci": [
+     -0.005247233160004582,
+     -0.0028140069564277794
+    ],
+    "realized_bps": -0.8459696007070197,
+    "adverse": 0.009359212893050875,
+    "adverse_ci": [
+     0.008153971037276678,
+     0.010842892780016008
+    ],
+    "adverse_z": 13.471050892894109,
+    "adverse_over_half_spread": 1.7160920445417673,
+    "pnl_net": -2485.151321999994,
+    "pnl_ci": [
+     -3295.3486969999617,
+     -1814.2798219999663
+    ],
+    "pnl_bps_of_notional": -0.8983248851534436,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 32440.551386001043,
+     "pnl_bps_of_notional": 1.324117129522624,
+     "realized": 0.006189699857871438,
+     "adverse_over_half_spread": 0.003968787838026636,
+     "n_fills": 12072
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 1617,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1267.7047611649978,
+    "tox_primary_d_realized_bps": -0.09833952838902478,
+    "tox_primary_d_adverse_over_half_spread": 0.07875306872168664,
+    "tox_primary_d_pnl_bps_of_notional": -0.04767926017789981,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.09312245596087444,
+     "fills": [
+      5173,
+      4615
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.04387317604051558,
+    "tox_one_sided_d_adverse_over_half_spread": 0.03525912724891178,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.04114372005950462,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.09312245596087444,
+     "fills": [
+      5173,
+      4901
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "GILD",
+    "ticker": "GILD",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 69.25999999999999,
+    "n_fills": 2981,
+    "realized": -0.004587162600628018,
+    "realized_ci": [
+     -0.008057486394873432,
+     -0.0016264879284700318
+    ],
+    "realized_bps": -0.6623105112082037,
+    "adverse": 0.011216545065506695,
+    "adverse_ci": [
+     0.008074556409142323,
+     0.014898598917208338
+    ],
+    "adverse_z": 6.16451500043518,
+    "adverse_over_half_spread": 1.6919441780482591,
+    "pnl_net": -1227.3470855000287,
+    "pnl_ci": [
+     -2058.8439605001204,
+     -677.9239604999249
+    ],
+    "pnl_bps_of_notional": -0.7536076873189447,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 12801.552958999702,
+     "pnl_bps_of_notional": 0.9740516867138962,
+     "realized": 0.006620951495428475,
+     "adverse_over_half_spread": -0.012920815552398107,
+     "n_fills": 6552
+    },
+    "placebo_holds": [
+     true,
+     false,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 234,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1394.7737304439943,
+    "tox_primary_d_realized_bps": -0.09907647517598352,
+    "tox_primary_d_adverse_over_half_spread": 0.08291323524271954,
+    "tox_primary_d_pnl_bps_of_notional": 0.007627786376492307,
+    "tox_primary": {
+     "sig": {
+      "adverse": "higher",
+      "realized": "lower",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.048190015637190026,
+     "fills": [
+      2981,
+      2746
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.01289088893115375,
+    "tox_one_sided_d_adverse_over_half_spread": 0.007749511966089306,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.023534960258422055,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.048190015637190026,
+     "fills": [
+      2981,
+      2853
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "WP",
+    "ticker": "WP",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 82.64,
+    "n_fills": 570,
+    "realized": -0.017052635217662,
+    "realized_ci": [
+     -0.02784793216752007,
+     -0.005204616181174373
+    ],
+    "realized_bps": -2.063484416464424,
+    "adverse": 0.03393392943562443,
+    "adverse_ci": [
+     0.02179453501919116,
+     0.044851133174088224
+    ],
+    "adverse_z": 5.728891540809169,
+    "adverse_over_half_spread": 2.0101497549587903,
+    "pnl_net": -1085.632182999984,
+    "pnl_ci": [
+     -1602.9304329999873,
+     -596.8613079999914
+    ],
+    "pnl_bps_of_notional": -2.990040537974928,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 29451.7506579998,
+     "pnl_bps_of_notional": 1.8550924088723637,
+     "realized": 0.015421788070901886,
+     "adverse_over_half_spread": 0.0036778534709667183,
+     "n_fills": 7799
+    },
+    "placebo_holds": [
+     true,
+     true,
+     false
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 153,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 3863.307871027995,
+    "tox_primary_d_realized_bps": -0.1982262242330775,
+    "tox_primary_d_adverse_over_half_spread": 0.0845066240111998,
+    "tox_primary_d_pnl_bps_of_notional": 0.3312651180469124,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07308013940653826,
+     "fills": [
+      570,
+      536
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.11773071151531518,
+    "tox_one_sided_d_adverse_over_half_spread": 0.04511129587082818,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.3498427828447066,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07308013940653826,
+     "fills": [
+      570,
+      559
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "UVXY",
+    "ticker": "UVXY",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 58.85,
+    "n_fills": 864,
+    "realized": 0.007137575662385431,
+    "realized_ci": [
+     -0.033845214919150816,
+     0.04549957357553964
+    ],
+    "realized_bps": 1.2128420836678728,
+    "adverse": 0.00696843020937812,
+    "adverse_ci": [
+     -0.030870809780436295,
+     0.04752079198217871
+    ],
+    "adverse_z": 0.3239089541207368,
+    "adverse_over_half_spread": 0.4940044880689475,
+    "pnl_net": 19.57279999999651,
+    "pnl_ci": [
+     -1136.5190749999724,
+     1517.4701749999579
+    ],
+    "pnl_bps_of_notional": 0.040569512817824296,
+    "conclusion_holds": false,
+    "join_touch_holds": false,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 53146.885120000166,
+     "pnl_bps_of_notional": 2.6521940876066012,
+     "realized": 0.0157278323900308,
+     "adverse_over_half_spread": -0.02683867621795286,
+     "n_fills": 10095
+    },
+    "placebo_holds": [
+     true,
+     false,
+     false
+    ],
+    "time_of_day_holds": {
+     "morning": false,
+     "midday": true,
+     "afternoon": false,
+     "trimmed": false
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 21,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 2265.191570189003,
+    "tox_primary_d_realized_bps": 0.2809905889518412,
+    "tox_primary_d_adverse_over_half_spread": -0.07805104019584436,
+    "tox_primary_d_pnl_bps_of_notional": -0.19703666214100563,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": false,
+     "off_holds": false,
+     "drawdown_lower": true,
+     "widened_time": 0.07619779651126257,
+     "fills": [
+      864,
+      820
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.19883310236439464,
+    "tox_one_sided_d_adverse_over_half_spread": -0.07453027203804868,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.09528526732884998,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": false,
+     "off_holds": false,
+     "drawdown_lower": true,
+     "widened_time": 0.07619779651126257,
+     "fills": [
+      864,
+      850
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "BERY",
+    "ticker": "BERY",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 50.739999999999995,
+    "n_fills": 329,
+    "realized": -0.021027232196650144,
+    "realized_ci": [
+     -0.03294519113505559,
+     -0.009109113753662022
+    ],
+    "realized_bps": -4.144113558661834,
+    "adverse": 0.03458669719243285,
+    "adverse_ci": [
+     0.022287489174787598,
+     0.04650928993837315
+    ],
+    "adverse_z": 5.595262940112532,
+    "adverse_over_half_spread": 2.5507420243490495,
+    "pnl_net": -818.2068360000609,
+    "pnl_ci": [
+     -1389.4312110001945,
+     -288.29321100000806
+    ],
+    "pnl_bps_of_notional": -6.4900573778312305,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 12336.086416000031,
+     "pnl_bps_of_notional": 2.494015769958831,
+     "realized": 0.012750304012971194,
+     "adverse_over_half_spread": -0.05518282455550968,
+     "n_fills": 2480
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 106,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 10120.628690293,
+    "tox_primary_d_realized_bps": -0.013016959078389241,
+    "tox_primary_d_adverse_over_half_spread": 0.011436402008688784,
+    "tox_primary_d_pnl_bps_of_notional": 0.0733773887963185,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.02878032408390988,
+     "fills": [
+      329,
+      326
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.09366157657956968,
+    "tox_one_sided_d_adverse_over_half_spread": 0.03149834765523485,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.17036603515826254,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.02878032408390988,
+     "fills": [
+      329,
+      327
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "EA",
+    "ticker": "EA",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 87.60499999999999,
+    "n_fills": 1270,
+    "realized": -0.017545052322835618,
+    "realized_ci": [
+     -0.02752391214051072,
+     -0.008067401102410844
+    ],
+    "realized_bps": -2.002745542244806,
+    "adverse": 0.034750441202057974,
+    "adverse_ci": [
+     0.025136926699798175,
+     0.04481952758352324
+    ],
+    "adverse_z": 6.758430282499058,
+    "adverse_over_half_spread": 2.0197416894205418,
+    "pnl_net": -1012.5113879999976,
+    "pnl_ci": [
+     -1821.5730129999786,
+     -378.7355130000416
+    ],
+    "pnl_bps_of_notional": -1.4349029561882554,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 36578.03999999819,
+     "pnl_bps_of_notional": 1.7360658907289206,
+     "realized": 0.015319536265210223,
+     "adverse_over_half_spread": 0.008126550868486824,
+     "n_fills": 10516
+    },
+    "placebo_holds": [
+     true,
+     true,
+     false
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": false,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 203,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1254.871637475997,
+    "tox_primary_d_realized_bps": -0.14584633284410256,
+    "tox_primary_d_adverse_over_half_spread": 0.0657878978494768,
+    "tox_primary_d_pnl_bps_of_notional": 0.010172045436026567,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08860153968484404,
+     "fills": [
+      1270,
+      1175
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.22316070065105595,
+    "tox_one_sided_d_adverse_over_half_spread": 0.11544148464461523,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.20675596645002137,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "higher",
+      "realized": "lower",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.08860153968484404,
+     "fills": [
+      1270,
+      1221
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "V",
+    "ticker": "V",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 136.135,
+    "n_fills": 1826,
+    "realized": -0.01279106613513244,
+    "realized_ci": [
+     -0.018068952395368612,
+     -0.0065357778406628046
+    ],
+    "realized_bps": -0.9395868905962788,
+    "adverse": 0.02530916726293851,
+    "adverse_ci": [
+     0.018785957440668282,
+     0.030874764701600124
+    ],
+    "adverse_z": 8.24682237787821,
+    "adverse_over_half_spread": 2.0218056240750477,
+    "pnl_net": -1667.2447614999207,
+    "pnl_ci": [
+     -3351.3913864999054,
+     -552.463636499942
+    ],
+    "pnl_bps_of_notional": -1.0160932115360868,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 19183.681618500937,
+     "pnl_bps_of_notional": 0.8862614323416999,
+     "realized": 0.0120293650051434,
+     "adverse_over_half_spread": -0.0069278641042549785,
+     "n_fills": 10769
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 264,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1851.463095400999,
+    "tox_primary_d_realized_bps": 0.02919432556627736,
+    "tox_primary_d_adverse_over_half_spread": -0.06211098734085341,
+    "tox_primary_d_pnl_bps_of_notional": 0.005275856663213396,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08051871556338476,
+     "fills": [
+      1826,
+      1736
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.06858016212576855,
+    "tox_one_sided_d_adverse_over_half_spread": -0.08478788802375514,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.014342264567424934,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08051871556338476,
+     "fills": [
+      1826,
+      1782
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "NXPI",
+    "ticker": "NXPI",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 86.66,
+    "n_fills": 821,
+    "realized": -0.014760798331843485,
+    "realized_ci": [
+     -0.02313283039981676,
+     -0.004801511648876777
+    ],
+    "realized_bps": -1.703300061371277,
+    "adverse": 0.031462392016681655,
+    "adverse_ci": [
+     0.02118238238673592,
+     0.04001330538251656
+    ],
+    "adverse_z": 6.455189591981599,
+    "adverse_over_half_spread": 1.8837957987951441,
+    "pnl_net": -759.0703689999933,
+    "pnl_ci": [
+     -1489.34611900002,
+     -108.6179940000035
+    ],
+    "pnl_bps_of_notional": -1.2797615741633837,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 43175.338783499436,
+     "pnl_bps_of_notional": 1.7604075707849816,
+     "realized": 0.015290870138431103,
+     "adverse_over_half_spread": 0.012400212879190128,
+     "n_fills": 12221
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": false,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 1,
+    "hidden_sub_penny_prints": 347,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1130.0065335359977,
+    "tox_primary_d_realized_bps": -0.18513529496435185,
+    "tox_primary_d_adverse_over_half_spread": 0.08256975776763764,
+    "tox_primary_d_pnl_bps_of_notional": -0.056157149614557866,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.05305037384599329,
+     "fills": [
+      821,
+      781
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.12986154553678522,
+    "tox_one_sided_d_adverse_over_half_spread": 0.06295049785869411,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.09416061018774058,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "higher",
+      "realized": "lower",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.05305037384599329,
+     "fills": [
+      821,
+      791
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "TXN",
+    "ticker": "TXN",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 101.73,
+    "n_fills": 1973,
+    "realized": -0.011239799947354492,
+    "realized_ci": [
+     -0.01709537545722068,
+     -0.004246872301725368
+    ],
+    "realized_bps": -1.1048658161166314,
+    "adverse": 0.023632607996256154,
+    "adverse_ci": [
+     0.01641661994752912,
+     0.029701361933596997
+    ],
+    "adverse_z": 6.744724866023295,
+    "adverse_over_half_spread": 1.9069615137265552,
+    "pnl_net": -1560.4084764999905,
+    "pnl_ci": [
+     -2589.104601499782,
+     -712.0762265000037
+    ],
+    "pnl_bps_of_notional": -1.1145734707497843,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 33167.78000350216,
+     "pnl_bps_of_notional": 1.1901195235396402,
+     "realized": 0.01215213625866054,
+     "adverse_over_half_spread": -0.014429014669997714,
+     "n_fills": 13953
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 1,
+    "hidden_sub_penny_prints": 656,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 846.8561222360004,
+    "tox_primary_d_realized_bps": 0.07180412729248768,
+    "tox_primary_d_adverse_over_half_spread": -0.07037439311491256,
+    "tox_primary_d_pnl_bps_of_notional": 0.0053683692353716506,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08992280225434643,
+     "fills": [
+      1973,
+      1873
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.08762445455505265,
+    "tox_one_sided_d_adverse_over_half_spread": -0.07440669090635432,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.013111486765513991,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08992280225434643,
+     "fills": [
+      1973,
+      1942
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "OXY",
+    "ticker": "OXY",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 66.88,
+    "n_fills": 549,
+    "realized": -0.008736431062429304,
+    "realized_ci": [
+     -0.016683445578662647,
+     -0.002465200067514049
+    ],
+    "realized_bps": -1.3062845488082093,
+    "adverse": 0.02022103246721374,
+    "adverse_ci": [
+     0.014000404378617123,
+     0.027994389217893014
+    ],
+    "adverse_z": 5.7309515265305855,
+    "adverse_over_half_spread": 1.760708252250683,
+    "pnl_net": -195.36411199998312,
+    "pnl_ci": [
+     -427.47161199996566,
+     55.447263000027306
+    ],
+    "pnl_bps_of_notional": -0.7175900020776582,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 24806.02729800018,
+     "pnl_bps_of_notional": 1.824245513971614,
+     "realized": 0.012110897814530463,
+     "adverse_over_half_spread": -0.004901059854192504,
+     "n_fills": 6803
+    },
+    "placebo_holds": [
+     true,
+     false,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 262,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 3615.056065303994,
+    "tox_primary_d_realized_bps": -0.16402164372781017,
+    "tox_primary_d_adverse_over_half_spread": 0.10051943263046659,
+    "tox_primary_d_pnl_bps_of_notional": 0.33905325899507965,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.06969079009360357,
+     "fills": [
+      549,
+      539
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.09829839020545678,
+    "tox_one_sided_d_adverse_over_half_spread": 0.058293611764898445,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.15919991393749966,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.06969079009360357,
+     "fills": [
+      549,
+      532
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "CGNX",
+    "ticker": "CGNX",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 43.95,
+    "n_fills": 316,
+    "realized": -0.015341079835720712,
+    "realized_ci": [
+     -0.03189866214190535,
+     -0.0027922516918900855
+    ],
+    "realized_bps": -3.490575616773768,
+    "adverse": 0.033733847540819255,
+    "adverse_ci": [
+     0.020094030864277062,
+     0.051591596389996254
+    ],
+    "adverse_z": 4.145393509125346,
+    "adverse_over_half_spread": 1.8340821828282052,
+    "pnl_net": -664.844332000012,
+    "pnl_ci": [
+     -1527.1019570000094,
+     84.14141799999315
+    ],
+    "pnl_bps_of_notional": -7.3195284283286925,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 17217.443652500056,
+     "pnl_bps_of_notional": 3.5020855809127305,
+     "realized": 0.015101491300745751,
+     "adverse_over_half_spread": 0.020421872900709574,
+     "n_fills": 2453
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": false,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 40,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 16206.765256389997,
+    "tox_primary_d_realized_bps": 0.012138906827105939,
+    "tox_primary_d_adverse_over_half_spread": -0.010993830188082532,
+    "tox_primary_d_pnl_bps_of_notional": -0.386259968190668,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.03732084887183592,
+     "fills": [
+      316,
+      305
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.006837562422666453,
+    "tox_one_sided_d_adverse_over_half_spread": -0.004119920726280979,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.30197520496249464,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.03732084887183592,
+     "fills": [
+      316,
+      309
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "CNX",
+    "ticker": "CNX",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 13.325,
+    "n_fills": 664,
+    "realized": -0.005739076804005252,
+    "realized_ci": [
+     -0.007928398637599336,
+     -0.0036342676441368997
+    ],
+    "realized_bps": -4.306999477677488,
+    "adverse": 0.010869381190214068,
+    "adverse_ci": [
+     0.008732775116023134,
+     0.013036011339405277
+    ],
+    "adverse_z": 9.96805875111493,
+    "adverse_over_half_spread": 2.1186620465313766,
+    "pnl_net": -509.4438035000008,
+    "pnl_ci": [
+     -690.5508034999901,
+     -314.81867850000816
+    ],
+    "pnl_bps_of_notional": -4.519371310501003,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 13264.776793000012,
+     "pnl_bps_of_notional": 4.43466228283446,
+     "realized": 0.006031313818924468,
+     "adverse_over_half_spread": 0.013363028953226927,
+     "n_fills": 1482
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 300,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 12337.100992450003,
+    "tox_primary_d_realized_bps": 1.0534626567115701,
+    "tox_primary_d_adverse_over_half_spread": -0.27725054028392493,
+    "tox_primary_d_pnl_bps_of_notional": 0.4718058251237167,
+    "tox_primary": {
+     "sig": {
+      "adverse": "lower",
+      "realized": "higher",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.09705923231056933,
+     "fills": [
+      664,
+      595
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.08229914214177324,
+    "tox_one_sided_d_adverse_over_half_spread": 0.021359887172249792,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.3512480430272049,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.09705923231056933,
+     "fills": [
+      664,
+      665
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "GLW",
+    "ticker": "GLW",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 34.105000000000004,
+    "n_fills": 2461,
+    "realized": -0.006659826940683145,
+    "realized_ci": [
+     -0.008595330185257002,
+     -0.00503264313955528
+    ],
+    "realized_bps": -1.9527421025313427,
+    "adverse": 0.012058027237783746,
+    "adverse_ci": [
+     0.010197850764179738,
+     0.014270683723908661
+    ],
+    "adverse_z": 11.520850918293032,
+    "adverse_over_half_spread": 2.2337124549194978,
+    "pnl_net": -2177.048422500028,
+    "pnl_ci": [
+     -3261.4930475000447,
+     -1388.2461725000776
+    ],
+    "pnl_bps_of_notional": -2.304912400719354,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 22356.8648490002,
+     "pnl_bps_of_notional": 1.881801364042431,
+     "realized": 0.006294146907643828,
+     "adverse_over_half_spread": -0.037016800983471154,
+     "n_fills": 6059
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 320,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1216.1711871809966,
+    "tox_primary_d_realized_bps": 0.06559278543824466,
+    "tox_primary_d_adverse_over_half_spread": -0.0535225796357377,
+    "tox_primary_d_pnl_bps_of_notional": -0.009394633831503185,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.08547375379412842,
+     "fills": [
+      2461,
+      2204
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.07670571430770014,
+    "tox_one_sided_d_adverse_over_half_spread": 0.04636993505973708,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.0744841449665139,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.08547375379412842,
+     "fills": [
+      2461,
+      2406
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "TMUS",
+    "ticker": "TMUS",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 67.65,
+    "n_fills": 470,
+    "realized": -0.013825806282310733,
+    "realized_ci": [
+     -0.027185420914083866,
+     -0.0025671195103780286
+    ],
+    "realized_bps": -2.043725984081409,
+    "adverse": 0.02624399716587563,
+    "adverse_ci": [
+     0.014593126151832366,
+     0.040039457053142546
+    ],
+    "adverse_z": 3.874419213763607,
+    "adverse_over_half_spread": 2.113351084062395,
+    "pnl_net": -739.8364499999904,
+    "pnl_ci": [
+     -1587.8192000000129,
+     -135.4321999999868
+    ],
+    "pnl_bps_of_notional": -2.8196996127391327,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 19860.51516000015,
+     "pnl_bps_of_notional": 1.7843431689431937,
+     "realized": 0.012074438970990716,
+     "adverse_over_half_spread": -0.0007560864962954169,
+     "n_fills": 5526
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 90,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 4614.666056844995,
+    "tox_primary_d_realized_bps": -0.2250858213793826,
+    "tox_primary_d_adverse_over_half_spread": 0.10285984494689648,
+    "tox_primary_d_pnl_bps_of_notional": -0.3392239693685015,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.06777387927027109,
+     "fills": [
+      470,
+      442
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.04475886363577167,
+    "tox_one_sided_d_adverse_over_half_spread": 0.030824985086630008,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.13828764039723795,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.06777387927027109,
+     "fills": [
+      470,
+      473
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "NVDA",
+    "ticker": "NVDA",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 134.685,
+    "n_fills": 8097,
+    "realized": -0.012931579336338633,
+    "realized_ci": [
+     -0.021068663713510318,
+     -0.005306501253048184
+    ],
+    "realized_bps": -0.960135080843348,
+    "adverse": 0.033587584066218076,
+    "adverse_ci": [
+     0.025936243779560247,
+     0.04147099909429698
+    ],
+    "adverse_z": 8.340360316239313,
+    "adverse_over_half_spread": 1.6260445572823081,
+    "pnl_net": -3912.9899044999825,
+    "pnl_ci": [
+     -6395.704279499841,
+     -1806.2829045000678
+    ],
+    "pnl_bps_of_notional": -0.8510631133964546,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 195367.39999999708,
+     "pnl_bps_of_notional": 1.4803224661209218,
+     "realized": 0.02004260174971475,
+     "adverse_over_half_spread": -0.002103405386694367,
+     "n_fills": 66042
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": false,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 495,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 120.00012434199743,
+    "tox_primary_d_realized_bps": -0.06517834538456284,
+    "tox_primary_d_adverse_over_half_spread": 0.033756524896372486,
+    "tox_primary_d_pnl_bps_of_notional": -0.03654122597398546,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.032312669750431997,
+     "fills": [
+      8097,
+      7836
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.029535718626816813,
+    "tox_one_sided_d_adverse_over_half_spread": 0.017466501293494252,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.056032032282717026,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": false,
+     "widened_time": 0.032312669750431997,
+     "fills": [
+      8097,
+      7927
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "AOS",
+    "ticker": "AOS",
+    "stress": false,
+    "tick_type": "small-tick",
+    "open_mid": 47.345,
+    "n_fills": 907,
+    "realized": -0.01881337307849654,
+    "realized_ci": [
+     -0.027858250049808343,
+     -0.01073312103680913
+    ],
+    "realized_bps": -3.9736768567951293,
+    "adverse": 0.0317778946753172,
+    "adverse_ci": [
+     0.023593464684822638,
+     0.04093974297229126
+    ],
+    "adverse_z": 7.428751240675555,
+    "adverse_over_half_spread": 2.451142870023852,
+    "pnl_net": -1511.2722940000262,
+    "pnl_ci": [
+     -2828.15754400001,
+     -405.7002939999599
+    ],
+    "pnl_bps_of_notional": -3.7407588752524314,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 26489.032207000502,
+     "pnl_bps_of_notional": 2.5940139153051494,
+     "realized": 0.012431818181818124,
+     "adverse_over_half_spread": -0.02660138718890971,
+     "n_fills": 5115
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 53,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 2448.8492958200004,
+    "tox_primary_d_realized_bps": 0.1260076952612517,
+    "tox_primary_d_adverse_over_half_spread": -0.06313056106721016,
+    "tox_primary_d_pnl_bps_of_notional": 0.1325947607725606,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.0609100250176584,
+     "fills": [
+      907,
+      871
+     ]
+    },
+    "tox_one_sided_d_realized_bps": -0.018052881180224363,
+    "tox_one_sided_d_adverse_over_half_spread": 0.0006621101736752344,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.14059495605111794,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.0609100250176584,
+     "fills": [
+      907,
+      897
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "BMY",
+    "ticker": "BMY",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 48.75,
+    "n_fills": 3463,
+    "realized": -0.004903772789172578,
+    "realized_ci": [
+     -0.006695479293328465,
+     -0.003184306081422327
+    ],
+    "realized_bps": -1.0059021105995032,
+    "adverse": 0.010316191218180653,
+    "adverse_ci": [
+     0.008403532145517504,
+     0.012371541531119332
+    ],
+    "adverse_z": 9.984465848374786,
+    "adverse_over_half_spread": 1.9060224839400093,
+    "pnl_net": -1415.1413979999943,
+    "pnl_ci": [
+     -1949.2947729999757,
+     -1014.410397999993
+    ],
+    "pnl_bps_of_notional": -0.9288536575206358,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 21328.199999999903,
+     "pnl_bps_of_notional": 1.2658479195417078,
+     "realized": 0.006210601719197743,
+     "adverse_over_half_spread": -0.02250614250613886,
+     "n_fills": 8428
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 548,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 780.3966173869994,
+    "tox_primary_d_realized_bps": -0.037458126061273786,
+    "tox_primary_d_adverse_over_half_spread": 0.02485957155787566,
+    "tox_primary_d_pnl_bps_of_notional": -0.00010027187503225399,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.0994978080977421,
+     "fills": [
+      3463,
+      3107
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.005951054450152842,
+    "tox_one_sided_d_adverse_over_half_spread": -0.009057542033070742,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.014012270747230104,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.0994978080977421,
+     "fills": [
+      3463,
+      3304
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "JPM",
+    "ticker": "JPM",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 104.285,
+    "n_fills": 4909,
+    "realized": -0.0055687203084785475,
+    "realized_ci": [
+     -0.00750707318716786,
+     -0.00346560560295458
+    ],
+    "realized_bps": -0.5339905363646303,
+    "adverse": 0.011436883243916745,
+    "adverse_ci": [
+     0.008858394796119076,
+     0.01395506083674807
+    ],
+    "adverse_z": 8.486363183812433,
+    "adverse_over_half_spread": 1.9489716576969434,
+    "pnl_net": -1800.825131499995,
+    "pnl_ci": [
+     -2693.2975065000564,
+     -1163.5398814999887
+    ],
+    "pnl_bps_of_notional": -0.507308422654528,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 15771.755423999064,
+     "pnl_bps_of_notional": 0.6001854253753456,
+     "realized": 0.00605628402729844,
+     "adverse_over_half_spread": 0.04167930595158646,
+     "n_fills": 13107
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 356,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 1016.6571850289984,
+    "tox_primary_d_realized_bps": 0.005751005851373601,
+    "tox_primary_d_adverse_over_half_spread": -0.02561165285257494,
+    "tox_primary_d_pnl_bps_of_notional": -0.013285552588035987,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "higher"
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07327070877132305,
+     "fills": [
+      4909,
+      4415
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.016183797045565416,
+    "tox_one_sided_d_adverse_over_half_spread": -0.03312530115926271,
+    "tox_one_sided_d_pnl_bps_of_notional": -0.01303061940703143,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.07327070877132305,
+     "fills": [
+      4909,
+      4628
+     ]
+    }
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "PTEN",
+    "ticker": "PTEN",
+    "stress": false,
+    "tick_type": "large-tick",
+    "open_mid": 11.895,
+    "n_fills": 2756,
+    "realized": -0.0030063823130116983,
+    "realized_ci": [
+     -0.004089369628138728,
+     -0.0020275575405558155
+    ],
+    "realized_bps": -2.5274336385134077,
+    "adverse": 0.008035576025624725,
+    "adverse_ci": [
+     0.007054140156717745,
+     0.009123937861581714
+    ],
+    "adverse_z": 15.298702095420445,
+    "adverse_over_half_spread": 1.5977861432284475,
+    "pnl_net": -1441.4248510000004,
+    "pnl_ci": [
+     -1873.3849759999894,
+     -1047.653475999993
+    ],
+    "pnl_bps_of_notional": -3.1510879961370186,
+    "conclusion_holds": true,
+    "join_touch_holds": true,
+    "intensity": {
+     "conclusion_holds": false,
+     "pnl_net": 58437.923425497975,
+     "pnl_bps_of_notional": 5.0068095132270365,
+     "realized": 0.005939451769604434,
+     "adverse_over_half_spread": -0.004842970355157874,
+     "n_fills": 5821
+    },
+    "placebo_holds": [
+     true,
+     true,
+     true
+    ],
+    "time_of_day_holds": {
+     "morning": true,
+     "midday": true,
+     "afternoon": true,
+     "trimmed": true
+    },
+    "midpoint_prints": 0,
+    "hidden_sub_penny_prints": 488,
+    "has_toxicity": true,
+    "tox_warmup_seconds": 2265.8414428780015,
+    "tox_primary_d_realized_bps": -0.09153249648700669,
+    "tox_primary_d_adverse_over_half_spread": 0.021257858851565947,
+    "tox_primary_d_pnl_bps_of_notional": -0.07790255778638588,
+    "tox_primary": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.04187676895427759,
+     "fills": [
+      2756,
+      2499
+     ]
+    },
+    "tox_one_sided_d_realized_bps": 0.12320070190690945,
+    "tox_one_sided_d_adverse_over_half_spread": -0.029163795189238284,
+    "tox_one_sided_d_pnl_bps_of_notional": 0.19113707735840002,
+    "tox_one_sided": {
+     "sig": {
+      "adverse": "n.s.",
+      "realized": "n.s.",
+      "pnl_net": "n.s."
+     },
+     "on_holds": true,
+     "off_holds": true,
+     "drawdown_lower": true,
+     "widened_time": 0.04187676895427759,
+     "fills": [
+      2756,
+      2739
+     ]
+    }
+   },
    {
     "date": "2019-03-27",
     "symbol": "SPY",
@@ -26147,6 +30330,21 @@
   ],
   "excluded": [
    {
+    "date": "2019-01-30",
+    "symbol": "VXX",
+    "reason": "skipped: conversion wrote no files (is the symbol in this ITCH file?)"
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "LK",
+    "reason": "skipped: conversion wrote no files (is the symbol in this ITCH file?)"
+   },
+   {
+    "date": "2019-01-30",
+    "symbol": "BYND",
+    "reason": "skipped: conversion wrote no files (is the symbol in this ITCH file?)"
+   },
+   {
     "date": "2019-03-27",
     "symbol": "VXX",
     "reason": "skipped: conversion wrote no files (is the symbol in this ITCH file?)"
@@ -26195,392 +30393,392 @@
   "toxicity": {
    "large-tick": {
     "primary": {
-     "stock_days": 142,
+     "stock_days": 164,
      "stocks": 31,
      "adverse": {
-      "lower": 2,
-      "higher": 5,
-      "n.s.": 135,
+      "lower": 3,
+      "higher": 6,
+      "n.s.": 155,
       "n/a": 0
      },
      "realized": {
-      "lower": 4,
-      "higher": 2,
-      "n.s.": 136,
+      "lower": 5,
+      "higher": 3,
+      "n.s.": 156,
       "n/a": 0
      },
      "pnl_net": {
       "lower": 0,
-      "higher": 43,
-      "n.s.": 99,
+      "higher": 55,
+      "n.s.": 109,
       "n/a": 0
      },
      "on_holds": [
-      142,
-      142
+      164,
+      164
      ],
      "off_holds": [
-      142,
-      142
+      164,
+      164
      ],
-     "drawdown_lower": 123,
-     "widened_time_median": 0.07191519340813927,
+     "drawdown_lower": 144,
+     "widened_time_median": 0.0734245839211637,
      "d_realized_bps": {
-      "mean": 0.01765120483200959,
+      "mean": 0.025483207643536034,
       "ci": [
-       -0.024992317104101516,
-       0.08683800155543843
+       -0.016979251697099483,
+       0.09644963877537685
       ],
-      "n": 142,
+      "n": 164,
       "n_stocks": 31
      },
      "d_adverse_over_half_spread": {
-      "mean": 0.001774767424138561,
+      "mean": -0.0001417492084726253,
       "ci": [
-       -0.00706566616773536,
-       0.010667376132748286
+       -0.009274762710746154,
+       0.00878697950151572
       ],
-      "n": 142,
+      "n": 164,
       "n_stocks": 31
      },
      "d_pnl_bps_of_notional": {
-      "mean": 0.022191902816536303,
+      "mean": 0.02388716379080997,
       "ci": [
-       -0.02948676895562702,
-       0.08590223869061511
+       -0.028843300944200304,
+       0.08984480592736274
       ],
-      "n": 142,
+      "n": 164,
       "n_stocks": 31
      },
      "warmup_reached": [
-      142,
-      142
+      164,
+      164
      ],
-     "warmup_median_seconds": 1030.9737044259964
+     "warmup_median_seconds": 1032.1682159784978
     },
     "one_sided": {
-     "stock_days": 142,
+     "stock_days": 164,
      "stocks": 31,
      "adverse": {
       "lower": 1,
-      "higher": 6,
-      "n.s.": 135,
+      "higher": 7,
+      "n.s.": 156,
       "n/a": 0
      },
      "realized": {
-      "lower": 6,
+      "lower": 7,
       "higher": 1,
-      "n.s.": 135,
+      "n.s.": 156,
       "n/a": 0
      },
      "pnl_net": {
       "lower": 1,
-      "higher": 21,
-      "n.s.": 120,
+      "higher": 30,
+      "n.s.": 133,
       "n/a": 0
      },
      "on_holds": [
-      142,
-      142
+      164,
+      164
      ],
      "off_holds": [
-      142,
-      142
+      164,
+      164
      ],
-     "drawdown_lower": 99,
-     "widened_time_median": 0.07191519340813927,
+     "drawdown_lower": 118,
+     "widened_time_median": 0.0734245839211637,
      "d_realized_bps": {
-      "mean": 0.02377164893421179,
+      "mean": 0.02322508839875789,
       "ci": [
-       0.006329917558882366,
-       0.04854067889344984
+       0.004508900617140022,
+       0.051981304990269976
       ],
-      "n": 142,
+      "n": 164,
       "n_stocks": 31
      },
      "d_adverse_over_half_spread": {
-      "mean": -0.007752450170638767,
+      "mean": -0.0068014397095550695,
       "ci": [
-       -0.012090183376120568,
-       -0.0035686910633296797
+       -0.01124632715666011,
+       -0.0022002561145790882
       ],
-      "n": 142,
+      "n": 164,
       "n_stocks": 31
      },
      "d_pnl_bps_of_notional": {
-      "mean": 0.005772085530049762,
+      "mean": 0.00804062001502526,
       "ci": [
-       -0.005413298831432424,
-       0.017905298628128438
+       -0.002223894443961628,
+       0.021232127697397303
       ],
-      "n": 142,
+      "n": 164,
       "n_stocks": 31
      },
      "warmup_reached": [
-      142,
-      142
+      164,
+      164
      ],
-     "warmup_median_seconds": 1030.9737044259964
+     "warmup_median_seconds": 1032.1682159784978
     }
    },
    "small-tick": {
     "primary": {
-     "stock_days": 144,
+     "stock_days": 169,
      "stocks": 32,
      "adverse": {
       "lower": 0,
       "higher": 7,
-      "n.s.": 137,
+      "n.s.": 162,
       "n/a": 0
      },
      "realized": {
       "lower": 5,
       "higher": 2,
-      "n.s.": 137,
+      "n.s.": 162,
       "n/a": 0
      },
      "pnl_net": {
       "lower": 3,
-      "higher": 15,
-      "n.s.": 126,
+      "higher": 16,
+      "n.s.": 150,
       "n/a": 0
      },
      "on_holds": [
-      137,
-      144
+      161,
+      169
      ],
      "off_holds": [
-      138,
-      144
+      162,
+      169
      ],
-     "drawdown_lower": 84,
-     "widened_time_median": 0.04840170299685134,
+     "drawdown_lower": 104,
+     "widened_time_median": 0.05092019652578206,
      "d_realized_bps": {
-      "mean": -0.011726277204075625,
+      "mean": -0.012348143243340338,
       "ci": [
-       -0.05768131412507755,
-       0.029110954304114527
+       -0.049155627599817835,
+       0.022322720281370733
       ],
-      "n": 144,
+      "n": 169,
       "n_stocks": 32
      },
      "d_adverse_over_half_spread": {
-      "mean": -0.0032345157157536125,
+      "mean": -0.002204533530384233,
       "ci": [
-       -0.019105331713622983,
-       0.012130815502663686
+       -0.01601530534096942,
+       0.011123775091215359
       ],
-      "n": 144,
+      "n": 169,
       "n_stocks": 32
      },
      "d_pnl_bps_of_notional": {
-      "mean": 0.009671374800633122,
+      "mean": 0.00879662270762212,
       "ci": [
-       -0.043177725103276325,
-       0.06477069869677755
+       -0.03880301826121272,
+       0.05681587781571417
       ],
-      "n": 144,
+      "n": 169,
       "n_stocks": 32
      },
      "warmup_reached": [
-      144,
-      144
+      169,
+      169
      ],
-     "warmup_median_seconds": 1168.9601309380014
+     "warmup_median_seconds": 1230.8420523669993
     },
     "one_sided": {
-     "stock_days": 144,
+     "stock_days": 169,
      "stocks": 32,
      "adverse": {
       "lower": 1,
-      "higher": 3,
-      "n.s.": 140,
+      "higher": 6,
+      "n.s.": 162,
       "n/a": 0
      },
      "realized": {
-      "lower": 3,
+      "lower": 6,
       "higher": 2,
-      "n.s.": 139,
+      "n.s.": 161,
       "n/a": 0
      },
      "pnl_net": {
       "lower": 4,
-      "higher": 11,
-      "n.s.": 129,
+      "higher": 12,
+      "n.s.": 153,
       "n/a": 0
      },
      "on_holds": [
-      139,
-      144
+      163,
+      169
      ],
      "off_holds": [
-      138,
-      144
+      162,
+      169
      ],
-     "drawdown_lower": 76,
-     "widened_time_median": 0.04840170299685134,
+     "drawdown_lower": 96,
+     "widened_time_median": 0.05092019652578206,
      "d_realized_bps": {
-      "mean": 0.0013532870498710202,
+      "mean": 0.001304550118081722,
       "ci": [
-       -0.023944763857290968,
-       0.0299955089136243
+       -0.020250961818095284,
+       0.025648066108587636
       ],
-      "n": 144,
+      "n": 169,
       "n_stocks": 32
      },
      "d_adverse_over_half_spread": {
-      "mean": -0.001895812420106239,
+      "mean": -0.0019611968612030743,
       "ci": [
-       -0.011134710490145217,
-       0.007435987137525946
+       -0.010770077227087942,
+       0.006605195381353863
       ],
-      "n": 144,
+      "n": 169,
       "n_stocks": 32
      },
      "d_pnl_bps_of_notional": {
-      "mean": -0.012639986203463995,
+      "mean": -0.009287896689908292,
       "ci": [
-       -0.06718314559496016,
-       0.03380128700880996
+       -0.05649752186224096,
+       0.02687253660345208
       ],
-      "n": 144,
+      "n": 169,
       "n_stocks": 32
      },
      "warmup_reached": [
-      144,
-      144
+      169,
+      169
      ],
-     "warmup_median_seconds": 1168.9601309380014
+     "warmup_median_seconds": 1230.8420523669993
     }
    },
    "all but the stress case": {
     "primary": {
-     "stock_days": 286,
+     "stock_days": 333,
      "stocks": 49,
      "adverse": {
-      "lower": 2,
-      "higher": 12,
-      "n.s.": 272,
+      "lower": 3,
+      "higher": 13,
+      "n.s.": 317,
       "n/a": 0
      },
      "realized": {
-      "lower": 9,
-      "higher": 4,
-      "n.s.": 273,
+      "lower": 10,
+      "higher": 5,
+      "n.s.": 318,
       "n/a": 0
      },
      "pnl_net": {
       "lower": 3,
-      "higher": 58,
-      "n.s.": 225,
+      "higher": 71,
+      "n.s.": 259,
       "n/a": 0
      },
      "on_holds": [
-      279,
-      286
+      325,
+      333
      ],
      "off_holds": [
-      280,
-      286
+      326,
+      333
      ],
-     "drawdown_lower": 207,
-     "widened_time_median": 0.059709159868990884,
+     "drawdown_lower": 248,
+     "widened_time_median": 0.06002945748298642,
      "d_realized_bps": {
-      "mean": 0.0028597453453093466,
+      "mean": 0.00628351304929547,
       "ci": [
-       -0.027173128426923703,
-       0.04161122056131882
+       -0.02102518584281024,
+       0.044043578204116605
       ],
-      "n": 286,
+      "n": 333,
       "n_stocks": 49
      },
      "d_adverse_over_half_spread": {
-      "mean": -0.0007473891218211343,
+      "mean": -0.001188627738211549,
       "ci": [
-       -0.0091985152368576,
-       0.007209596309664261
+       -0.008950307778527575,
+       0.006162385510615591
       ],
-      "n": 286,
+      "n": 333,
       "n_stocks": 49
      },
      "d_pnl_bps_of_notional": {
-      "mean": 0.015887860738599047,
+      "mean": 0.01622860089874166,
       "ci": [
-       -0.02218571362568714,
-       0.055993622052841856
+       -0.0192490542004587,
+       0.05659916795407044
       ],
-      "n": 286,
+      "n": 333,
       "n_stocks": 49
      },
      "warmup_reached": [
-      286,
-      286
+      333,
+      333
      ],
-     "warmup_median_seconds": 1104.297623943501
+     "warmup_median_seconds": 1123.9664693789964
     },
     "one_sided": {
-     "stock_days": 286,
+     "stock_days": 333,
      "stocks": 49,
      "adverse": {
       "lower": 2,
-      "higher": 9,
-      "n.s.": 275,
+      "higher": 13,
+      "n.s.": 318,
       "n/a": 0
      },
      "realized": {
-      "lower": 9,
+      "lower": 13,
       "higher": 3,
-      "n.s.": 274,
+      "n.s.": 317,
       "n/a": 0
      },
      "pnl_net": {
       "lower": 5,
-      "higher": 32,
-      "n.s.": 249,
+      "higher": 42,
+      "n.s.": 286,
       "n/a": 0
      },
      "on_holds": [
-      281,
-      286
+      327,
+      333
      ],
      "off_holds": [
-      280,
-      286
+      326,
+      333
      ],
-     "drawdown_lower": 175,
-     "widened_time_median": 0.059709159868990884,
+     "drawdown_lower": 214,
+     "widened_time_median": 0.06002945748298642,
      "d_realized_bps": {
-      "mean": 0.01248408211132693,
+      "mean": 0.012100250652709026,
       "ci": [
-       -0.00300103603206176,
-       0.030432468097770907
+       -0.0034827032655930807,
+       0.030855300284151267
       ],
-      "n": 286,
+      "n": 333,
       "n_stocks": 49
      },
      "d_adverse_over_half_spread": {
-      "mean": -0.004803653541000012,
+      "mean": -0.004344980125856909,
       "ci": [
-       -0.00990629945361012,
-       0.0005307148333261641
+       -0.009525074921964792,
+       0.0009228615357889779
       ],
-      "n": 286,
+      "n": 333,
       "n_stocks": 49
      },
      "d_pnl_bps_of_notional": {
-      "mean": -0.0034983282099012177,
+      "mean": -0.0007537323066977734,
       "ci": [
-       -0.03324558035835854,
-       0.019109540139063002
+       -0.025887276565911638,
+       0.018299575501057198
       ],
-      "n": 286,
+      "n": 333,
       "n_stocks": 49
      },
      "warmup_reached": [
-      286,
-      286
+      333,
+      333
      ],
-     "warmup_median_seconds": 1104.297623943501
+     "warmup_median_seconds": 1123.9664693789964
     }
    },
    "stress case (BYND)": {

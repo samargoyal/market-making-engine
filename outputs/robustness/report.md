@@ -53,17 +53,17 @@ Over a minute, that costs us at least the spread we quoted.
 ## Headline: the top-50 universe
 
 <!-- AUTO:headline -->
-Nasdaq main venue, the fixed top-50 list, 6 of 8 sample days (2019-03-27, 2019-07-30, 2019-08-30, 2019-10-18, 2019-10-30, 2019-12-30): **286 stock-days** of 49 stocks, plus the BYND stress case reported apart.
+Nasdaq main venue, the fixed top-50 list, 7 of 8 sample days (2019-01-30, 2019-03-27, 2019-07-30, 2019-08-30, 2019-10-18, 2019-10-30, 2019-12-30): **333 stock-days** of 49 stocks, plus the BYND stress case reported apart.
 
 | | all stocks but BYND |
 |---|---|
-| key conclusion holds (per stock-day) | 280 of 286 |
-| inconclusive (an interval includes 0) | 6 |
+| key conclusion holds (per stock-day) | 326 of 333 |
+| inconclusive (an interval includes 0) | 7 |
 | contradicted (significantly against) | 0 |
-| adverse selection > 0 (point estimate) | 286 of 286 |
-| realized half-spread, bps of price | -1.77 [-2.24, -1.32] |
-| adverse selection / effective half-spread | +1.81 [+1.74, +1.90] |
-| net PnL, bps of traded notional | -1.70 [-2.21, -1.28] |
+| adverse selection > 0 (point estimate) | 333 of 333 |
+| realized half-spread, bps of price | -1.72 [-2.18, -1.31] |
+| adverse selection / effective half-spread | +1.81 [+1.74, +1.88] |
+| net PnL, bps of traded notional | -1.69 [-2.17, -1.29] |
 | stock-days with realized or net PnL significantly > 0 | 0 / 0 |
 
 BYND (stress case): the conclusion holds on 5 of 5 days.
@@ -79,9 +79,9 @@ more.
 <!-- AUTO:groups -->
 | group | stock-days (stocks) | holds | inconclusive | contradicted | realized (bps of price) | adverse / half-spread | net PnL (bps of notional) | join-the-touch holds | placebo holds | time-of-day windows hold |
 |---|---|---|---|---|---|---|---|---|---|---|
-| large-tick | 142 (31) | 142 / 142 | 0 | 0 | -1.51 [-2.29, -0.93] | +1.69 [+1.64, +1.75] | -1.60 [-2.54, -0.93] | 142 / 142 | 384 / 426 | 566 / 568 |
-| small-tick | 144 (32) | 138 / 144 | 6 | 0 | -2.02 [-2.69, -1.44] | +1.94 [+1.81, +2.06] | -1.81 [-2.36, -1.39] | 137 / 144 | 331 / 432 | 489 / 575 |
-| all but the stress case | 286 (49) | 280 / 286 | 6 | 0 | -1.77 [-2.24, -1.32] | +1.81 [+1.74, +1.90] | -1.70 [-2.21, -1.28] | 279 / 286 | 715 / 858 | 1055 / 1143 |
+| large-tick | 164 (31) | 164 / 164 | 0 | 0 | -1.49 [-2.24, -0.93] | +1.70 [+1.65, +1.76] | -1.58 [-2.48, -0.94] | 164 / 164 | 442 / 492 | 654 / 656 |
+| small-tick | 169 (32) | 162 / 169 | 7 | 0 | -1.95 [-2.56, -1.42] | +1.91 [+1.80, +2.03] | -1.80 [-2.31, -1.38] | 159 / 169 | 387 / 507 | 577 / 675 |
+| all but the stress case | 333 (49) | 326 / 333 | 7 | 0 | -1.72 [-2.18, -1.31] | +1.81 [+1.74, +1.88] | -1.69 [-2.17, -1.29] | 323 / 333 | 829 / 999 | 1231 / 1331 |
 | stress case (BYND) | 5 (1) | 5 / 5 | 0 | 0 | -3.55 [n/a, n/a] | +1.74 [n/a, n/a] | -3.74 [n/a, n/a] | 5 / 5 | 13 / 15 | 18 / 20 |
 <!-- /AUTO:groups -->
 
@@ -90,7 +90,7 @@ more.
 <!-- AUTO:per_day -->
 | date | stock-days | holds | large-tick / small-tick | mean adverse / half-spread | mean net PnL (bps) | stocks with visible midpoint (½-tick) executions | hidden sub-penny prints |
 |---|---|---|---|---|---|---|---|
-| 2019-01-30 | no results yet | | | | | | |
+| 2019-01-30 | 47 | 46 / 47 | 22 / 25 | 1.77 | -1.63 | 3 | 36,045 |
 | 2019-03-27 | 47 | 45 / 47 | 22 / 25 | 1.69 | -1.49 | 4 | 25,542 |
 | 2019-07-30 | 50 | 50 / 50 | 26 / 24 | 2.00 | -2.37 | 6 | 63,583 |
 | 2019-08-30 | 49 | 49 / 49 | 25 / 24 | 1.71 | -1.56 | 4 | 28,561 |
@@ -103,10 +103,11 @@ more.
 ### Stock-days where the conclusion is not confirmed
 
 <!-- AUTO:not_confirmed -->
-A stock-day is **contradicted** only if its own intervals significantly disagree with the conclusion (realized half-spread interval above 0, or adverse-selection interval below 0). Otherwise it is **inconclusive**: an interval includes 0. 'Low fill count' means fewer fills than the block's median stock-day (1,899).
+A stock-day is **contradicted** only if its own intervals significantly disagree with the conclusion (realized half-spread interval above 0, or adverse-selection interval below 0). Otherwise it is **inconclusive**: an interval includes 0. 'Low fill count' means fewer fills than the block's median stock-day (1,942).
 
 | date | stock | tick | fills | realized ¢ [95% CI] | adverse ¢ [95% CI] | verdict |
 |---|---|---|---|---|---|---|
+| 2019-01-30 | UVXY | small-tick | 864 | +0.714 [-3.385, +4.550] | +0.697 [-3.087, +4.752] | inconclusive (low fill count, CI includes 0) |
 | 2019-03-27 | FISV | small-tick | 603 | +0.036 [-0.363, +0.395] | +1.172 [+0.837, +1.538] | inconclusive (low fill count, CI includes 0) |
 | 2019-03-27 | OXY | small-tick | 206 | +0.046 [-0.953, +1.495] | +1.143 [-0.282, +2.114] | inconclusive (low fill count, CI includes 0) |
 | 2019-10-18 | COF | small-tick | 188 | +0.234 [-0.805, +1.613] | +1.913 [+0.581, +2.868] | inconclusive (low fill count, CI includes 0) |
@@ -125,6 +126,9 @@ A stock-day is excluded, not replaced, when:
 <!-- AUTO:excluded -->
 | date | stock | reason |
 |---|---|---|
+| 2019-01-30 | VXX | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
+| 2019-01-30 | LK | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
+| 2019-01-30 | BYND | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
 | 2019-03-27 | VXX | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
 | 2019-03-27 | LK | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
 | 2019-03-27 | BYND | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
@@ -265,12 +269,12 @@ Each stock-day run OFF (the headline) and under the pre-registered primary spec 
 
 | group | run | stock-days (stocks) | warm-up reached (median min) | widened (median share of quoted time) | Δ realized half-spread (bps of price) | Δ adverse selection / effective half-spread | Δ net PnL (bps of traded notional) | adverse sel. lower / higher | realized lower / higher | net PnL lower / higher | max drawdown lower | conclusion holds OFF → ON |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| large-tick | primary spec (both sides) | 142 (31) | 142 / 142 (17.2) | 7.2% | +0.018 [-0.025, +0.087] | +0.002 [-0.007, +0.011] | +0.022 [-0.029, +0.086] | 2 / 5 | 4 / 2 | 0 / 43 | 123 / 142 | 142 / 142 → 142 / 142 |
-| large-tick | one-sided (side being hit) | 142 (31) | 142 / 142 (17.2) | 7.2% | +0.024 [+0.006, +0.049] | -0.008 [-0.012, -0.004] | +0.006 [-0.005, +0.018] | 1 / 6 | 6 / 1 | 1 / 21 | 99 / 142 | 142 / 142 → 142 / 142 |
-| small-tick | primary spec (both sides) | 144 (32) | 144 / 144 (19.5) | 4.8% | -0.012 [-0.058, +0.029] | -0.003 [-0.019, +0.012] | +0.010 [-0.043, +0.065] | 0 / 7 | 5 / 2 | 3 / 15 | 84 / 144 | 138 / 144 → 137 / 144 |
-| small-tick | one-sided (side being hit) | 144 (32) | 144 / 144 (19.5) | 4.8% | +0.001 [-0.024, +0.030] | -0.002 [-0.011, +0.007] | -0.013 [-0.067, +0.034] | 1 / 3 | 3 / 2 | 4 / 11 | 76 / 144 | 138 / 144 → 139 / 144 |
-| all but the stress case | primary spec (both sides) | 286 (49) | 286 / 286 (18.4) | 6.0% | +0.003 [-0.027, +0.042] | -0.001 [-0.009, +0.007] | +0.016 [-0.022, +0.056] | 2 / 12 | 9 / 4 | 3 / 58 | 207 / 286 | 280 / 286 → 279 / 286 |
-| all but the stress case | one-sided (side being hit) | 286 (49) | 286 / 286 (18.4) | 6.0% | +0.012 [-0.003, +0.030] | -0.005 [-0.010, +0.001] | -0.003 [-0.033, +0.019] | 2 / 9 | 9 / 3 | 5 / 32 | 175 / 286 | 280 / 286 → 281 / 286 |
+| large-tick | primary spec (both sides) | 164 (31) | 164 / 164 (17.2) | 7.3% | +0.025 [-0.017, +0.096] | -0.000 [-0.009, +0.009] | +0.024 [-0.029, +0.090] | 3 / 6 | 5 / 3 | 0 / 55 | 144 / 164 | 164 / 164 → 164 / 164 |
+| large-tick | one-sided (side being hit) | 164 (31) | 164 / 164 (17.2) | 7.3% | +0.023 [+0.005, +0.052] | -0.007 [-0.011, -0.002] | +0.008 [-0.002, +0.021] | 1 / 7 | 7 / 1 | 1 / 30 | 118 / 164 | 164 / 164 → 164 / 164 |
+| small-tick | primary spec (both sides) | 169 (32) | 169 / 169 (20.5) | 5.1% | -0.012 [-0.049, +0.022] | -0.002 [-0.016, +0.011] | +0.009 [-0.039, +0.057] | 0 / 7 | 5 / 2 | 3 / 16 | 104 / 169 | 162 / 169 → 161 / 169 |
+| small-tick | one-sided (side being hit) | 169 (32) | 169 / 169 (20.5) | 5.1% | +0.001 [-0.020, +0.026] | -0.002 [-0.011, +0.007] | -0.009 [-0.056, +0.027] | 1 / 6 | 6 / 2 | 4 / 12 | 96 / 169 | 162 / 169 → 163 / 169 |
+| all but the stress case | primary spec (both sides) | 333 (49) | 333 / 333 (18.7) | 6.0% | +0.006 [-0.021, +0.044] | -0.001 [-0.009, +0.006] | +0.016 [-0.019, +0.057] | 3 / 13 | 10 / 5 | 3 / 71 | 248 / 333 | 326 / 333 → 325 / 333 |
+| all but the stress case | one-sided (side being hit) | 333 (49) | 333 / 333 (18.7) | 6.0% | +0.012 [-0.003, +0.031] | -0.004 [-0.010, +0.001] | -0.001 [-0.026, +0.018] | 2 / 13 | 13 / 3 | 5 / 42 | 214 / 333 | 326 / 333 → 327 / 333 |
 | stress case (BYND) | primary spec (both sides) | 5 (1) | 5 / 5 (10.4) | 3.2% | -0.038 [n/a, n/a] | +0.007 [n/a, n/a] | +0.083 [n/a, n/a] | 0 / 1 | 1 / 0 | 0 / 1 | 4 / 5 | 5 / 5 → 5 / 5 |
 | stress case (BYND) | one-sided (side being hit) | 5 (1) | 5 / 5 (10.4) | 3.2% | -0.098 [n/a, n/a] | +0.022 [n/a, n/a] | +0.044 [n/a, n/a] | 0 / 0 | 0 / 0 | 0 / 1 | 4 / 5 | 5 / 5 → 5 / 5 |
 <!-- /AUTO:stage4_universe -->
