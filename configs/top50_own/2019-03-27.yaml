@@ -102,7 +102,7 @@ universe:                  # scripts/run_universe.py: many stocks from one ITCH 
   itch_path: data/raw/itch/03272019/03272019.NASDAQ_ITCH50.gz   # the Nasdaq main-venue sample day (docs/05)
   date: "2019-03-27"
   window: [34200, 57600]   # seconds after midnight: 9:30-16:00, the export's file window
-  symbols: [SPY, AAPL, QQQ, MSFT, AMD, CNC, MU, TQQQ, EWZ, VXXB, AMZN, TVIX, IWM, JD, TSLA, NVDA, FB, INTC, CSCO, WDC, CVS, QCOM, NFLX, JPM, IQ, AMRN, WCG, CMCSA, CRON, ATVI, RBZ, C, CELG, PYPL, PEP, ON, BAC, V, BIIB, DIS, LEN, CRM, BBBY, GOOGL, SMH, JNJ, TXN, WMT, CTRP, TMUS]
+  symbols: ["SPY", "AAPL", "QQQ", "MSFT", "AMD", "CNC", "MU", "TQQQ", "EWZ", "VXXB", "AMZN", "TVIX", "IWM", "JD", "TSLA", "NVDA", "FB", "INTC", "CSCO", "WDC", "CVS", "QCOM", "NFLX", "JPM", "IQ", "AMRN", "WCG", "CMCSA", "CRON", "ATVI", "RBZ", "C", "CELG", "PYPL", "PEP", "ON", "BAC", "V", "BIIB", "DIS", "LEN", "CRM", "BBBY", "GOOGL", "SMH", "JNJ", "TXN", "WMT", "CTRP", "TMUS"]
   stress_symbols: []   # reported separately
   notes: []
   archive_parquet: true   # pack each converted pair as Parquet after its run

@@ -104,6 +104,13 @@ def _set(text: str, section: str, key: str, value: str) -> str:
     return text[:start.end()] + block + text[end:]
 
 
+
+def yaml_list(symbols: list[str]) -> str:
+    """A flow list of QUOTED tickers. Bare, YAML 1.1 reads ON, NO, Y, OFF ...
+    as booleans: ON Semiconductor's ``ON`` became True, and str(True).upper()
+    is TRUE, TrueCar's ticker, which then ran in its place."""
+    return "[" + ", ".join(f'"{s}"' for s in symbols) + "]"
+
 def config_text(template: str, date: str, itch: str, reference: str | None,
                 symbols: list[str], notes: bool, stress: list[str] = STRESS,
                 kind: str = "top50", table: str | None = None) -> str:
@@ -120,8 +127,8 @@ def config_text(template: str, date: str, itch: str, reference: str | None,
     u = "universe"
     text = _set(text, u, "itch_path", itch)
     text = _set(text, u, "date", f'"{date}"')
-    text = _set(text, u, "symbols", "[" + ", ".join(symbols) + "]")
-    text = _set(text, u, "stress_symbols", "[" + ", ".join(stress) + "]")
+    text = _set(text, u, "symbols", yaml_list(symbols))
+    text = _set(text, u, "stress_symbols", yaml_list(stress))
     if not notes:  # the AAPL earnings note belongs to 2019-07-30 only
         text = re.sub(r"^  notes:.*\n(    - .*\n)*", "  notes: []\n", text, flags=re.M)
     text = _set(text, u, "lobster_dir", f"{ARCHIVE}/{date}")
@@ -141,25 +148,28 @@ def config_text(template: str, date: str, itch: str, reference: str | None,
     return text
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    """``--own-only``: write only configs/top50_own (leave the fixed-list
+    configs alone, e.g. while a pipeline run is reading one)."""
+    own_only = "--own-only" in (sys.argv[1:] if argv is None else argv)
     template = TEMPLATE.read_text(encoding="utf-8")
     ranked = top_symbols()
     symbols = [s for s in ranked if s not in STRESS]
     OUT.mkdir(parents=True, exist_ok=True)
-    for date, (itch, reference) in DAYS.items():
+    for date, (itch, reference) in ({} if own_only else DAYS).items():
         path = OUT / f"{date}.yaml"
         write_if_changed(path, config_text(template, date, itch, reference, symbols,
                                            date == "2019-07-30"))
         print(f"{path.relative_to(REPO_ROOT)}: {len(symbols)} symbols + stress {STRESS}")
-    for date, itch in RECENT_DAYS.items():
+    for date, itch in ({} if own_only else RECENT_DAYS).items():
         day = [RENAMES.get(s, s) for s in symbols if s not in RETIRED]
         stress = [RENAMES.get(s, s) for s in STRESS]
         text = config_text(template, date, itch, None, day, False, stress=stress)
         tmap = {new: old for old, new in RENAMES.items()}
         text = text.replace("  archive_parquet: true", "  ticker_map: {" + ", ".join(
-            f"{k}: {v}" for k, v in tmap.items()) + "}   # day ticker: fixed-list name (renames only)\n"
+            f'"{k}": "{v}"' for k, v in tmap.items()) + "}   # day ticker: fixed-list name (renames only)\n"
             "  retired:                 # fixed-list names gone by this day: excluded, not replaced\n"
-            + "".join(f'    {k}: "{v}"\n' for k, v in RETIRED.items())
+            + "".join(f'    "{k}": "{v}"\n' for k, v in RETIRED.items())
             + "  archive_parquet: true", 1)
         path = OUT / f"{date}.yaml"
         write_if_changed(path, text)
