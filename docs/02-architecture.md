@@ -1134,6 +1134,22 @@ each.
   | 1 | inventory | 3.02 | 31.4 | 5.0 | 0.02 | 1.7 |
   | 1 | symmetric | 3.02 | 44.0 | 11.0 | 0.00 | 5.1 |
 
+  The paper's parameters and table captions, quoted from the journal
+  PDF's text (added 2026-12-15 at the user's request, before any AS run).
+  Text extraction loses the PDF's Greek glyphs and its "=" glyph, so those
+  are restored in brackets; the dropped symbols are fixed by context.
+  - Section 3.3, "Numerical simulations": "As far as our simulation is
+    concerned, we chose the following parameters: s [=] 100, T [=] 1,
+    [σ] [=] 2, d t [=] 0.005, q [=] 0, [γ] [=] 0.1, k [=] 1.5 and
+    A [=] 140."
+  - Table 1: "1000 simulations with [γ] [=] 0.1."
+  - Table 2: "1000 simulations with [γ] [=] 0.01."
+  - Table 3: "1000 simulations with [γ] [=] 1."
+  - So `gamma = 0.1` is the paper's main example: its parameter list and
+    Table 1. It is our primary. The paper's text calls 0.01 "close to risk
+    neutral" and 1 "very risk averse" (Tables 2 and 3). Every run starts
+    flat (`q = 0`), as the paper's does.
+
   The paper's procedure, from its text: each side fills one share with
   probability `lambda(delta) dt`, at `s ± delta`; then the mid moves by
   `±sigma sqrt(dt)`. Our quotes read the clock of the last step already
@@ -1357,6 +1373,16 @@ with the stress stocks apart):
 - That is 10 comparisons per tick group, 20 in all, at the 95% level, so
   about one false positive is expected. The report says so and reads the
   pattern, not single cells.
+- **Benjamini–Hochberg (added 2026-12-15 at the user's request, before any
+  run):** alongside the raw intervals, the report marks which of the 20
+  comparisons (60 s) survive a Benjamini–Hochberg correction at an FDR of
+  5%, applied to all 20 together.
+  - Each comparison's two-sided p-value comes from the same cluster
+    bootstrap (the same resamples and seed):
+    `p = min(1, 2 min((#{d* <= 0} + 1)/(B + 1), (#{d* >= 0} + 1)/(B + 1)))`
+    with `B = 2000`.
+  - The raw-interval reading above stays the pre-declared one; BH is
+    reported beside it, and the summary says which comparisons pass both.
 - The summary ranks the trade types by their 60 s markout per group.
 
 **Per stock-day measures:**
@@ -1397,6 +1423,7 @@ with the stress stocks apart):
 - The sweep flag.
 - Index alignment: only index events strictly before `t` (no look-ahead).
 - The VPIN percentile equals the Stage 4 tracker's.
+- The BH step-up rule on hand-made p-values, and the bootstrap p-value.
 - Kyle's lambda recovers a planted slope.
 - The PIN MLE recovers planted parameters on simulated counts.
 
