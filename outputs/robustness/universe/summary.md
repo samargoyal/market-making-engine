@@ -54,6 +54,38 @@ Each stock-day run OFF (the headline) and under the pre-registered primary spec 
 | stress case (BYND) | timed (primary) − random timing (control) | 5 (1) | 5 / 5 (10.4) | 3.2% | -0.100 [n/a, n/a] | +0.027 [n/a, n/a] | -0.030 [n/a, n/a] | 0 / 1 | 0 / 0 | 0 / 0 | 2 / 5 | 5 / 5 → 5 / 5 |
 
 
+### Stage 5, step 1: the microprice signal's predictive power
+
+Per stock-day (`scripts/robustness/signal_power.py`, pre-registered in docs/02 and run before any Stage 5 trading run): on a 1 s grid, the OLS slope of the mid change over H on the signal (1 = an unbiased forecast), the correlation, and the sign hit rate; the placebo is the signal lagged by 10 min. Means over stock-days with 95% cluster-bootstrap intervals over stocks.
+
+| group | stock-days (stocks) | horizon | slope | correlation | hit rate | placebo slope | placebo correlation | placebo hit rate |
+|---|---|---|---|---|---|---|---|---|
+| large-tick | 164 (31) | 1 s | 0.261 [0.198, 0.328] | 0.146 [0.127, 0.164] | 0.704 [0.685, 0.722] | -0.000 [-0.002, 0.002] | 0.000 [-0.001, 0.002] | 0.501 [0.499, 0.502] |
+| large-tick | 164 (31) | 5 s | 0.464 [0.378, 0.551] | 0.138 [0.122, 0.154] | 0.638 [0.620, 0.654] | 0.001 [-0.005, 0.007] | 0.000 [-0.002, 0.002] | 0.501 [0.500, 0.503] |
+| large-tick | 164 (31) | 10 s | 0.531 [0.441, 0.623] | 0.120 [0.103, 0.135] | 0.606 [0.590, 0.620] | -0.005 [-0.013, 0.004] | -0.001 [-0.003, 0.002] | 0.501 [0.499, 0.503] |
+| large-tick | 164 (31) | 30 s | 0.585 [0.480, 0.683] | 0.081 [0.066, 0.094] | 0.563 [0.551, 0.575] | -0.024 [-0.047, -0.000] | -0.004 [-0.008, 0.000] | 0.502 [0.499, 0.504] |
+| large-tick | 164 (31) | 60 s | 0.611 [0.487, 0.730] | 0.059 [0.047, 0.071] | 0.544 [0.535, 0.553] | -0.014 [-0.059, 0.027] | -0.002 [-0.007, 0.004] | 0.502 [0.500, 0.505] |
+| large-tick | 164 (31) | next mid change (event time) | | | 0.633 [0.628, 0.638] | | | 0.502 [0.500, 0.504] |
+| small-tick | 169 (32) | 1 s | 0.066 [0.053, 0.083] | 0.064 [0.056, 0.074] | 0.586 [0.578, 0.594] | -0.001 [-0.002, 0.001] | -0.001 [-0.003, 0.000] | 0.501 [0.499, 0.502] |
+| small-tick | 169 (32) | 5 s | 0.128 [0.110, 0.150] | 0.063 [0.055, 0.071] | 0.556 [0.549, 0.563] | 0.001 [-0.004, 0.007] | -0.000 [-0.002, 0.003] | 0.500 [0.499, 0.501] |
+| small-tick | 169 (32) | 10 s | 0.156 [0.131, 0.184] | 0.056 [0.047, 0.066] | 0.542 [0.536, 0.548] | 0.004 [-0.005, 0.016] | 0.001 [-0.002, 0.004] | 0.500 [0.499, 0.502] |
+| small-tick | 169 (32) | 30 s | 0.200 [0.154, 0.248] | 0.043 [0.032, 0.055] | 0.522 [0.519, 0.526] | -0.003 [-0.021, 0.017] | -0.001 [-0.006, 0.003] | 0.500 [0.498, 0.502] |
+| small-tick | 169 (32) | 60 s | 0.213 [0.143, 0.291] | 0.035 [0.023, 0.049] | 0.513 [0.510, 0.516] | 0.008 [-0.025, 0.044] | -0.000 [-0.006, 0.006] | 0.500 [0.497, 0.502] |
+| small-tick | 169 (32) | next mid change (event time) | | | 0.581 [0.574, 0.587] | | | 0.500 [0.499, 0.502] |
+| all but the stress case | 333 (49) | 1 s | 0.162 [0.122, 0.208] | 0.104 [0.090, 0.120] | 0.644 [0.626, 0.662] | -0.000 [-0.002, 0.001] | -0.001 [-0.002, 0.000] | 0.501 [0.500, 0.501] |
+| all but the stress case | 333 (49) | 5 s | 0.294 [0.233, 0.361] | 0.100 [0.087, 0.114] | 0.596 [0.583, 0.610] | 0.001 [-0.003, 0.005] | 0.000 [-0.001, 0.002] | 0.501 [0.500, 0.502] |
+| all but the stress case | 333 (49) | 10 s | 0.341 [0.273, 0.414] | 0.087 [0.075, 0.100] | 0.573 [0.562, 0.585] | -0.000 [-0.007, 0.006] | -0.000 [-0.002, 0.002] | 0.501 [0.500, 0.502] |
+| all but the stress case | 333 (49) | 30 s | 0.390 [0.311, 0.474] | 0.062 [0.051, 0.072] | 0.543 [0.535, 0.551] | -0.013 [-0.029, 0.002] | -0.002 [-0.005, 0.000] | 0.501 [0.499, 0.502] |
+| all but the stress case | 333 (49) | 60 s | 0.409 [0.315, 0.506] | 0.047 [0.037, 0.057] | 0.528 [0.522, 0.535] | -0.003 [-0.033, 0.026] | -0.001 [-0.005, 0.003] | 0.501 [0.499, 0.503] |
+| all but the stress case | 333 (49) | next mid change (event time) | | | 0.607 [0.598, 0.615] | | | 0.501 [0.500, 0.502] |
+| stress case (BYND) | 5 (1) | 1 s | 0.019 [n/a, n/a] | 0.033 [n/a, n/a] | 0.557 [n/a, n/a] | -0.002 [n/a, n/a] | -0.003 [n/a, n/a] | 0.497 [n/a, n/a] |
+| stress case (BYND) | 5 (1) | 5 s | 0.057 [n/a, n/a] | 0.048 [n/a, n/a] | 0.548 [n/a, n/a] | -0.005 [n/a, n/a] | -0.002 [n/a, n/a] | 0.500 [n/a, n/a] |
+| stress case (BYND) | 5 (1) | 10 s | 0.084 [n/a, n/a] | 0.053 [n/a, n/a] | 0.542 [n/a, n/a] | -0.003 [n/a, n/a] | -0.002 [n/a, n/a] | 0.500 [n/a, n/a] |
+| stress case (BYND) | 5 (1) | 30 s | 0.072 [n/a, n/a] | 0.033 [n/a, n/a] | 0.526 [n/a, n/a] | -0.012 [n/a, n/a] | -0.005 [n/a, n/a] | 0.503 [n/a, n/a] |
+| stress case (BYND) | 5 (1) | 60 s | 0.080 [n/a, n/a] | 0.027 [n/a, n/a] | 0.519 [n/a, n/a] | -0.039 [n/a, n/a] | -0.010 [n/a, n/a] | 0.497 [n/a, n/a] |
+| stress case (BYND) | 5 (1) | next mid change (event time) | | | 0.558 [n/a, n/a] | | | 0.498 [n/a, n/a] |
+
+
 ### Stock-days where the conclusion is not confirmed
 
 A stock-day is **contradicted** only if its own intervals significantly disagree with the conclusion (realized half-spread interval above 0, or adverse-selection interval below 0). Otherwise it is **inconclusive**: an interval includes 0. 'Low fill count' means fewer fills than the block's median stock-day (1,942).
