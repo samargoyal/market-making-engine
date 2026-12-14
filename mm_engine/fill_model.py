@@ -33,12 +33,17 @@ def is_quoted(px: float | None) -> bool:
     return px is not None and not math.isnan(px)
 
 
+INTENSITY_PROBABILITIES = ("poisson", "linear")
+
+
 class IntensityFill:
     """Avellaneda–Stoikov Poisson-intensity fills: ``lambda(d) = A*exp(-kappa*d)``.
 
     ``d`` is the quote's distance from mid (``mid - bid`` or ``ask - mid``).
     Each side fills its full ``quote_size`` this step with probability
-    ``1 - exp(-lambda(d) * dt)``, independently of the other side.
+    ``1 - exp(-lambda(d) * dt)`` (``probability="poisson"``, the default), or
+    ``min(1, lambda(d) * dt)`` (``"linear"``: the Avellaneda–Stoikov paper's
+    own simulation, AS-1 in docs/02), independently of the other side.
 
     Deliberately **flow-blind**: fills ignore market-order volume and direction,
     so this model cannot see adverse selection. It is the naive baseline that
@@ -57,8 +62,11 @@ class IntensityFill:
         kappa: float,
         dt: float = 1.0,
         rng: np.random.Generator | int | None = None,
+        probability: str = "poisson",
     ) -> None:
         """``rng``: a seeded numpy Generator, or an int seed; None means seed 0."""
+        if probability not in INTENSITY_PROBABILITIES:
+            raise ValueError(f"probability must be one of {INTENSITY_PROBABILITIES}, got {probability!r}")
         if A <= 0:
             raise ValueError("A must be > 0")
         if kappa <= 0:
@@ -69,10 +77,13 @@ class IntensityFill:
         self.kappa = float(kappa)
         self.dt = float(dt)
         self.rng = np.random.default_rng(0 if rng is None else rng)
+        self.probability = probability
 
     def fill_probability(self, distance: float) -> float:
         """P(fill this step) for a quote ``distance`` price units from mid."""
         intensity = self.A * math.exp(min(-self.kappa * distance, _MAX_EXPONENT))
+        if self.probability == "linear":
+            return min(1.0, intensity * self.dt)
         return -math.expm1(-intensity * self.dt)
 
     def fills(

@@ -1087,19 +1087,40 @@ each.
   - No tick grid, no inventory cap, no terminal penalty. PnL is
     `cash + q_T S_T`.
 - **Runs:** 1000 seeded paths (seeds 0–999), with the same paths for every
-  strategy. `gamma = 0.1` is the primary; `gamma` = 0.01 and 0.5 are also
-  run, as in the paper's other tables.
+  strategy. `gamma = 0.1` is the primary; `gamma` = 0.01 and 1 are also
+  run, as in the paper's Tables 2 and 3.
   - The paper's "inventory" strategy is our `ASQuoter` in `finite` mode
     with `horizon = T`.
-  - The paper's "symmetric" strategy uses the same spread, centred on `S`.
+  - The paper's "symmetric" strategy quotes the inventory strategy's
+    AVERAGE spread over the period, constant, centred on `S` (the paper's
+    definition).
+  - Corrected 2026-12-14, before any AS run, after reading the paper's
+    text: the spec first said 0.5 and "the same spread".
 - **Engine options this needs** (OFF by default):
   - `fill.intensity_probability: poisson` (now: `1 - exp(-lambda dt)`) |
     `linear` (the paper's `min(1, lambda dt)`);
   - a generator of the paper's paths, `synth.as_paper_paths`.
 - **Reported:** mean spread, mean and std of PnL, mean and std of the
   final inventory, and the inventory distribution, for each strategy and
-  `gamma`, beside the paper's published table. Those numbers are quoted
-  from the paper itself, checked against it, not from memory.
+  `gamma`, beside the paper's published tables. Source: *Quantitative
+  Finance* 8(3), 2008, Tables 1–3, read from the journal PDF's text, not
+  from memory. Average spread / profit / std(profit) / final q /
+  std(final q):
+
+  | `gamma` | strategy | spread | profit | std(profit) | final q | std(final q) |
+  |---|---|---|---|---|---|---|
+  | 0.1 | inventory | 1.49 | 65.0 | 6.6 | 0.08 | 2.9 |
+  | 0.1 | symmetric | 1.49 | 68.4 | 12.7 | 0.26 | 8.4 |
+  | 0.01 | inventory | 1.35 | 68.6 | 8.7 | 0.12 | 5.1 |
+  | 0.01 | symmetric | 1.35 | 68.8 | 12.8 | 0.09 | 8.7 |
+  | 1 | inventory | 3.02 | 31.4 | 5.0 | 0.02 | 1.7 |
+  | 1 | symmetric | 3.02 | 44.0 | 11.0 | 0.00 | 5.1 |
+
+  The paper's procedure, from its text: each side fills one share with
+  probability `lambda(delta) dt`, at `s ± delta`; then the mid moves by
+  `±sigma sqrt(dt)`. Our quotes read the clock of the last step already
+  seen, so `T - t` lags by at most one step (`dt = 0.005`), stated beside
+  the result.
 - **Match rule, fixed now:**
   - Mean PnL and mean final inventory match the paper if they lie within
     `3 * sqrt(2) * std / sqrt(1000)` of the paper's value: two independent

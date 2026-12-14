@@ -54,6 +54,7 @@ fill:
   seed: 1                  # seed for the fill model's RNG
   intensity_A: 2.8         # fill intensity per step at zero distance (calibrated when enabled)
   intensity_kappa: 250.0   # intensity decay per price unit (calibrated: = quoter.kappa)
+  intensity_probability: poisson  # AS-1 (docs/02): poisson 1-exp(-lambda dt) | linear min(1, lambda dt), the paper's
   dt: 1.0                  # one step
   # Realism options for the queue model's order mode, all off by default: best case for
   # the maker on latency and post-only, hidden fills off (conservative). Measured on

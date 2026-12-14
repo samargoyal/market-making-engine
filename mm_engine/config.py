@@ -198,4 +198,5 @@ def make_fill_model(fill_cfg: dict, order_flow: lob.OrderFlow | None = None,
         kappa=fill_cfg["intensity_kappa"],
         dt=fill_cfg["dt"],
         rng=np.random.default_rng(fill_cfg["seed"]),
+        probability=fill_cfg.get("intensity_probability", "poisson"),
     )

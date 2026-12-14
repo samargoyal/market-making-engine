@@ -134,3 +134,34 @@ def generate(
     )
     validate_market_state(df)
     return df
+
+
+def as_paper_paths(sigma: float = 2.0, s0: float = 100.0, T: float = 1.0, dt: float = 0.005,
+                   seed: int = 0, half_width: float = 1e-6) -> tuple[pd.DataFrame, float]:
+    """One price path of the Avellaneda–Stoikov (2008) simulation (AS-1 in docs/02).
+
+    The mid takes ``n = round(T / dt)`` binomial steps of ``±sigma*sqrt(dt)``
+    with probability 1/2 each, from ``s0``. Returns the canonical frame of the
+    ``n`` trading steps (row ``k``: time ``k*dt``, mid ``S_k``) and the terminal
+    price ``S_n``, at which the paper marks the final inventory.
+
+    There is no order book: ``best_bid``/``best_ask`` sit ``half_width`` around
+    the mid only to satisfy the schema, sizes are 1 and every flow column is 0.
+    The paper's fills (``IntensityFill``) depend only on the quote's distance
+    from the mid. SYNTHETIC, not market data.
+    """
+    n = int(round(T / dt))
+    if n < 1 or sigma < 0 or half_width <= 0:
+        raise ValueError("need T/dt >= 1, sigma >= 0, half_width > 0")
+    rng = np.random.default_rng(seed)
+    steps = np.where(rng.random(n) < 0.5, 1.0, -1.0) * sigma * np.sqrt(dt)
+    path = s0 + np.concatenate(([0.0], np.cumsum(steps)))
+    mid = path[:-1]
+    zeros = np.zeros(n)
+    df = pd.DataFrame({"time": dt * np.arange(n), "mid": mid, "best_bid": mid - half_width,
+                       "best_ask": mid + half_width, "bid_sz": np.ones(n), "ask_sz": np.ones(n),
+                       "mo_buy_vol": zeros, "mo_sell_vol": zeros, "bid_add_vol": zeros,
+                       "bid_cancel_vol": zeros, "ask_add_vol": zeros, "ask_cancel_vol": zeros},
+                      columns=list(MARKET_STATE_COLUMNS))
+    validate_market_state(df)
+    return df, float(path[-1])
