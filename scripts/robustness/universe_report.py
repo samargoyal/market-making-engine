@@ -191,6 +191,53 @@ def queue_position_fields(qp: dict | None) -> dict:
     return out
 
 
+WF_RUNS = (("primary", "out-of-sample (previous day)"), ("expanding", "out-of-sample (median of earlier days)"))
+WF_METRICS = (("realized_bps", "realized half-spread (bps of price)"),
+              ("adverse_over_half_spread", "adverse selection / effective half-spread"),
+              ("pnl_bps_of_notional", "net PnL (bps of traded notional)"))
+WF_RATIOS = (("h", "target half-spread h"), ("sigma", "sigma"), ("tau", "tau"), ("gamma", "gamma"),
+             ("kappa", "kappa"))
+
+
+def walk_forward_fields(w: dict | None, open_mid: float) -> dict:
+    """One stock-day's Stage 6 walk-forward, flattened as ``wf_<run>_<metric>``,
+    ``wf_<run>_d_<metric>`` (out-of-sample − in-sample) and ``wf_ratio_<param>``."""
+    out = {"has_walk_forward": bool(w)}
+    if not w:
+        return out
+    out["wf_skipped"] = w.get("skipped")
+    out["wf_previous_date"] = w.get("previous_date")
+    if w.get("skipped"):
+        return out
+    out["wf_source"] = w["primary"]["source"]
+    out["wf_train_dates"] = w["primary"]["dates"]
+    out["wf_previous_missing"] = w["primary"].get("previous_missing")
+
+    def bps(x):
+        return 1e4 * x / open_mid if _finite(x) else math.nan
+
+    for run in ("in_sample",) + tuple(r for r, _ in WF_RUNS):
+        e = w["in_sample"] if run == "in_sample" else w[run]["eval"]
+        out[f"wf_{run}_realized_bps"] = bps(e["realized"])
+        out[f"wf_{run}_adverse_over_half_spread"] = e["adverse_over_half_spread"]
+        out[f"wf_{run}_pnl_bps_of_notional"] = e["pnl_bps_of_notional"]
+        out[f"wf_{run}_n_fills"] = e["n_fills"]
+        out[f"wf_{run}_holds"] = e["conclusion_holds"]
+    for run, _ in WF_RUNS:
+        d = w[run]["diff"]
+        out[f"wf_{run}_d_realized_bps"] = bps(d["realized"])
+        out[f"wf_{run}_d_adverse_over_half_spread"] = d["adverse_over_half_spread"]
+        out[f"wf_{run}_d_pnl_bps_of_notional"] = d["pnl_bps_of_notional"]
+        out[f"wf_{run}_sig"] = {k: _sig_of(d, k) for k in ("adverse", "realized", "pnl_net")}
+    if w["primary"]["source"] == "previous day":
+        tr, te = w["primary"]["params"], w["in_sample_params"]
+        for k, _ in WF_RATIOS:
+            key = "target_half_spread" if k == "h" else k
+            ok = _finite(tr.get(key)) and _finite(te.get(key)) and tr[key] > 0
+            out[f"wf_ratio_{k}"] = te[key] / tr[key] if ok else math.nan
+    return out
+
+
 def _read(path: Path):
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
@@ -207,6 +254,7 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
     mp = _read(C.REPO_ROOT / rb["out_dir"] / "microprice" / "results.json") or {"stocks": []}
     sp = _read(C.REPO_ROOT / rb["out_dir"] / "signal_power" / "results.json") or {"stocks": []}
     qp = _read(C.REPO_ROOT / rb["out_dir"] / "queue_position" / "results.json") or {"stocks": []}
+    wf = _read(C.REPO_ROOT / rb["out_dir"] / "walk_forward" / "results.json") or {"stocks": []}
     info = {"date": date, "config": str(cfg_path.relative_to(C.REPO_ROOT)).replace("\\", "/"),
             "has_results": boot is not None}
     if boot is None:
@@ -220,6 +268,7 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
     mp_by = {s["symbol"]: s for s in mp["stocks"]}
     sp_by = {s["symbol"]: s for s in sp["stocks"]}
     qp_by = {s["symbol"]: s for s in qp["stocks"]}
+    wf_by = {s["symbol"]: s for s in wf["stocks"]}
     rows = []
     for s in boot["stocks"]:
         e = s["eval"]
@@ -250,6 +299,7 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
             **microprice_fields(mp_by.get(s["symbol"]), s["open_mid"]),
             **signal_power_fields(sp_by.get(s["symbol"])),
             **queue_position_fields(qp_by.get(s["symbol"])),
+            **walk_forward_fields(wf_by.get(s["symbol"]), s["open_mid"]),
         })
     excluded = [{"date": date, "symbol": sym,
                  "reason": exclusion_reason(
@@ -612,6 +662,143 @@ def queue_position_lines(rows: list[dict]) -> tuple[list[str], dict]:
     return lines + [""], stats
 
 
+def _gap_days(a: str, b: str) -> int:
+    from datetime import date
+    return (date.fromisoformat(b) - date.fromisoformat(a)).days
+
+
+def walk_forward_lines(rows: list[dict]) -> tuple[list[str], dict]:
+    wf = [r for r in rows if r.get("has_walk_forward")]
+    if not wf:
+        return [], {}
+    run = [r for r in wf if not r.get("wf_skipped")]
+    by_day_symbol = {(r["date"], r["symbol"]): r for r in rows}
+    for r in run:  # the train - test gap: the train day's in-sample headline - this day's out-of-sample
+        train = by_day_symbol.get((r["wf_train_dates"][0], r["symbol"])) \
+            if r["wf_source"] == "previous day" else None
+        for k, _ in WF_METRICS:
+            r[f"wf_gap_{k}"] = (train[k] - r[f"wf_primary_{k}"]) if train is not None \
+                and _finite(train.get(k)) and _finite(r[f"wf_primary_{k}"]) else math.nan
+    stats: dict = {}
+    for g, rs in groups(run):
+        st = stats.setdefault(g, {"stock_days": len(rs), "stocks": len({r["symbol"] for r in rs})})
+        for k, _ in WF_METRICS:
+            st[f"in_sample_{k}"] = cluster_bootstrap(rs, f"wf_in_sample_{k}")
+            st[f"gap_{k}"] = cluster_bootstrap(rs, f"wf_gap_{k}")
+        h_in = [r["wf_in_sample_holds"] for r in rs if r["wf_in_sample_holds"] is not None]
+        st["in_sample_holds"] = [int(sum(h_in)), len(h_in)]
+        st["in_sample_fills"] = int(sum(r["wf_in_sample_n_fills"] for r in rs))
+        for rn, _ in WF_RUNS:
+            h = [r[f"wf_{rn}_holds"] for r in rs if r[f"wf_{rn}_holds"] is not None]
+            st[f"{rn}_holds"] = [int(sum(h)), len(h)]
+            st[f"{rn}_fills"] = int(sum(r[f"wf_{rn}_n_fills"] for r in rs))
+            for k, _ in WF_METRICS:
+                st[f"{rn}_{k}"] = cluster_bootstrap(rs, f"wf_{rn}_{k}")
+                st[f"{rn}_d_{k}"] = cluster_bootstrap(rs, f"wf_{rn}_d_{k}")
+            for k in ("adverse", "realized", "pnl_net"):
+                st[f"{rn}_sig_{k}"] = {v: sum(1 for r in rs if r[f"wf_{rn}_sig"][k] == v)
+                                       for v in ("lower", "higher", "n.s.", "n/a")}
+        for k, _ in WF_RATIOS:
+            vals = [r.get(f"wf_ratio_{k}") for r in rs]
+            vals = [v for v in vals if _finite(v)]
+            st[f"ratio_{k}"] = {"pairs": len(vals), "median": float(np.median(vals)) if vals else math.nan,
+                                "outside": sum(1 for v in vals if not 0.5 <= v <= 2.0)}
+    main = stats.get("all but the stress case")
+    moved = []
+    if main:
+        for k in ("adverse_over_half_spread", "realized_bps"):
+            c = main[f"primary_d_{k}"]
+            lo, hi = c["ci"]
+            if c["n"] and _finite(lo) and _finite(hi) and (lo > 0 or hi < 0):
+                moved.append((k, "higher" if lo > 0 else "lower"))
+    stats["reading"] = {"changes": bool(moved), "moved": moved}
+
+    def ci(c, spec="+.3f"):
+        return _mean_ci(c, spec)
+
+    names = dict(WF_METRICS)
+    verdict = ("out-of-sample calibration **changes** the Stage 3 result: out-of-sample − in-sample is "
+               + "; ".join(f"{d} for {names[k]}" for k, d in moved)
+               if moved else "the result **does not depend** on calibrating on the day itself: "
+               "out-of-sample − in-sample includes 0 for adverse selection / effective half-spread and "
+               "for the realized half-spread")
+    lines = [
+        "### Stage 6: walk-forward", "",
+        "Pre-registered in docs/02 before any Stage 6 run (`scripts/robustness/walk_forward.py`). Each "
+        "test stock-day runs with the calibrated parameters of the previous sample day (sigma, gamma, "
+        "kappa, A, tau; read from that day's universe record), unchanged; without one, the median of its "
+        "earlier days (listed). Sizing comes from the test day's opening mid. Nothing is chosen by PnL. "
+        "**The sample days are one to two months apart**, so this tests whether parameters fitted in "
+        "one month's market carry over to another's. Means over stock-days with 95% cluster-bootstrap "
+        "intervals over stocks; per stock-day, 'lower / higher' counts its paired block-bootstrap "
+        "interval excluding 0 that way.", "",
+        f"**Reading, fixed before it ran (all but the stress case):** {verdict}. Measured, not gated.", "",
+        "**Per test day**", "",
+        "| test day | train day | gap (days) | stock-days run (median fallback) | skipped | conclusion holds: "
+        "in-sample → out-of-sample | realized (bps): in → out | adverse / effective: in → out | "
+        "net PnL (bps): in → out | fills in → out |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for d in sorted({r["date"] for r in wf}):
+        ds = [r for r in wf if r["date"] == d]
+        rs = [r for r in ds if not r.get("wf_skipped") and not r["stress"]]
+        prev = next((r["wf_previous_date"] for r in ds if r.get("wf_previous_date")), None)
+        if not rs:
+            lines.append(f"| {d} | {prev or '—'} | {_gap_days(prev, d) if prev else '—'} | 0 | {len(ds)} | | | | | |")
+            continue
+        fb = sum(1 for r in rs if r["wf_source"] != "previous day")
+        cells = []
+        for k, spec in (("realized_bps", "+.2f"), ("adverse_over_half_spread", ".2f"), ("pnl_bps_of_notional", "+.2f")):
+            a = [r[f"wf_in_sample_{k}"] for r in rs if _finite(r[f"wf_in_sample_{k}"])]
+            b = [r[f"wf_primary_{k}"] for r in rs if _finite(r[f"wf_primary_{k}"])]
+            cells.append(f"{C.num(np.mean(a) if a else math.nan, spec)} → {C.num(np.mean(b) if b else math.nan, spec)}")
+        hi = [r["wf_in_sample_holds"] for r in rs if r["wf_in_sample_holds"] is not None]
+        ho = [r["wf_primary_holds"] for r in rs if r["wf_primary_holds"] is not None]
+        lines.append(
+            f"| {d} | {prev} | {_gap_days(prev, d)} | {len(rs)} ({fb}) | {sum(1 for r in ds if r.get('wf_skipped'))} | "
+            f"{sum(hi)} / {len(hi)} → {sum(ho)} / {len(ho)} | " + " | ".join(cells)
+            + f" | {sum(r['wf_in_sample_n_fills'] for r in rs):,} → {sum(r['wf_primary_n_fills'] for r in rs):,} |")
+    lines += ["", "(Per-day means are plain means over the day's stock-days, stress case apart.)", "",
+              "**Out-of-sample − in-sample on the same test day** (the primary comparison)", "",
+              "| group | run | stock-days (stocks) | fills in → out | " + " | ".join(f"Δ {lbl}" for _, lbl in WF_METRICS)
+              + " | adverse sel. lower / higher | realized lower / higher | net PnL lower / higher | "
+              "conclusion holds in → out |", "|---|---|---|---|" + "---|" * len(WF_METRICS) + "---|---|---|---|"]
+    for g, st in stats.items():
+        if g == "reading":
+            continue
+        for rn, label in WF_RUNS:
+            lines.append(
+                f"| {g} | {label} | {st['stock_days']} ({st['stocks']}) | {st['in_sample_fills']:,} → "
+                f"{st[rn + '_fills']:,} | " + " | ".join(ci(st[f'{rn}_d_{k}']) for k, _ in WF_METRICS)
+                + "".join(f" | {st[f'{rn}_sig_{k}']['lower']} / {st[f'{rn}_sig_{k}']['higher']}"
+                          for k in ("adverse", "realized", "pnl_net"))
+                + f" | {st['in_sample_holds'][0]} / {st['in_sample_holds'][1]} → "
+                f"{st[rn + '_holds'][0]} / {st[rn + '_holds'][1]} |")
+    lines += ["", "**Train − test gap** (reported only: the train day's in-sample headline minus the test "
+              "day's out-of-sample run; it mixes the parameters' staleness with the change in market "
+              "between the two days; previous-day stock-days only)", "",
+              "| group | " + " | ".join(lbl for _, lbl in WF_METRICS) + " |", "|---|" + "---|" * len(WF_METRICS)]
+    for g, st in stats.items():
+        if g == "reading":
+            continue
+        lines.append(f"| {g} | " + " | ".join(ci(st[f'gap_{k}']) for k, _ in WF_METRICS) + " |")
+    lines += ["", "**Parameter stability** (the test day's own calibration / the previous day's, per stock; "
+              "'outside' = a move of more than 2× either way. gamma moves with the price level through "
+              "the cap in shares.)", "",
+              "| group | parameter | pairs | median ratio | outside [0.5, 2] |", "|---|---|---|---|---|"]
+    for g, st in stats.items():
+        if g == "reading":
+            continue
+        for k, lbl in WF_RATIOS:
+            c = st[f"ratio_{k}"]
+            lines.append(f"| {g} | {lbl} | {c['pairs']} | {C.num(c['median'], '.3f')} | {c['outside']} |")
+    listed = [r for r in wf if r.get("wf_skipped") or (not r.get("wf_skipped") and r["wf_source"] != "previous day")]
+    lines += ["", "**Listed stock-days** (no saved calibration on the previous sample day)", "",
+              "| test day | stock | what | reason |", "|---|---|---|---|"]
+    lines += [f"| {r['date']} | {r['symbol']} | skipped | {r['wf_skipped']} |" if r.get("wf_skipped") else
+              f"| {r['date']} | {r['symbol']} | median of {', '.join(r['wf_train_dates'])} | previous day "
+              f"{r['wf_previous_date']}: {r['wf_previous_missing']} |" for r in listed] or ["| none | | | |"]
+    return lines + [""], stats
+
+
 def groups(rows: list[dict]) -> list[tuple[str, list[dict]]]:
     return [(g, rs) for g, rs in (
         ("large-tick", [r for r in rows if not r["stress"] and r["tick_type"] == "large-tick"]),
@@ -690,6 +877,8 @@ def report(blocks: dict[str, list[tuple[dict, list[dict], list[dict]]]]) -> tupl
         lines += [""] + mp_lines if mp_lines else []
         qp_lines, qp_stats = queue_position_lines(rows)
         lines += [""] + qp_lines if qp_lines else []
+        wf_lines, wf_stats = walk_forward_lines(rows)
+        lines += [""] + wf_lines if wf_lines else []
         misses = [r for r in rows if r["conclusion_holds"] is False]
         low = float(np.median([r["n_fills"] for r in rows])) if rows else 0.0
         lines += ["", "### Stock-days where the conclusion is not confirmed", "",
@@ -709,7 +898,8 @@ def report(blocks: dict[str, list[tuple[dict, list[dict], list[dict]]]]) -> tupl
         lines.append("")
         data[name] = {"days": [d for d, _, _ in days], "groups": stats, "rows": rows,
                       "excluded": excluded, "toxicity": tox_stats, "signal_power": sp_stats,
-                      "microprice": mp_stats, "queue_position": qp_stats}
+                      "microprice": mp_stats, "queue_position": qp_stats,
+                      "walk_forward": wf_stats}
     return lines, data
 
 

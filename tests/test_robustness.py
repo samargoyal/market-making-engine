@@ -139,6 +139,13 @@ def fixture_universe(tmp_path_factory):
     cfg2["universe"]["out_dir"] = str(tmp / "out")
     cfg2_path.write_text(yaml.safe_dump(cfg2))
     cfg["robustness"]["oos_config"] = str(cfg2_path)
+    # Stage 6: an "earlier" day that is this same day's universe output, so the
+    # walk-forward's out-of-sample run must reproduce the in-sample run exactly
+    train = json.loads(json.dumps(cfg))
+    train["universe"]["date"] = "2000-01-01"
+    train_path = tmp / "train_day.yaml"
+    train_path.write_text(yaml.safe_dump(train))
+    cfg["robustness"]["walk_forward_configs"] = [str(train_path)]
     return cfg, tmp
 
 
@@ -233,6 +240,15 @@ def test_every_robustness_test_runs_end_to_end(C, fixture_universe):
     again = qmod.per_stock(st, cfg)  # now the Stage 5 results are saved: the runs match them
     assert all(again["runs"][run]["matches_saved"] for run in ("off", "signal"))
     assert (tmp / "robustness" / "queue_position" / "fills" / "TEST.npz").is_file()
+    # Stage 6: parameters read back from the earlier day's record reproduce the run exactly
+    wf = rows["walk_forward"][0]
+    assert wf["in_sample_matches_record"] and "skipped" not in wf
+    assert wf["primary"]["source"] == "previous day" and wf["primary"]["dates"] == ["2000-01-01"]
+    for k in ("n_fills", "adverse", "realized", "pnl_net"):
+        assert wf["in_sample"][k] == e[k]
+        assert wf["primary"]["eval"][k] == wf["in_sample"][k]
+    assert wf["primary"]["diff"]["fills_base_run"][0] == wf["primary"]["diff"]["fills_base_run"][1]
+    assert wf["expanding"]["reused"] == "primary"
     oos = rows["out_of_sample"][0]
     # the same day with day 1's own parameters reproduces day 1 exactly
     for k in ("n_fills", "adverse", "realized", "pnl_net"):

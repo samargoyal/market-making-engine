@@ -534,6 +534,21 @@ were committed to docs/02 before it ran. It uses the 7 days above and not
 _Pending._
 <!-- /AUTO:stage5_queue -->
 
+## Stage 6: walk-forward (parameters fixed in advance from an earlier day)
+
+The question: does the Stage 3 result depend on calibrating on the day
+itself? Each test stock-day is run with the parameters calibrated on the
+previous sample day, unchanged, next to its in-sample headline. The spec was
+written into docs/02 and committed before any Stage 6 run: the runs, the
+fallback for a missing previous day, the comparisons and the reading.
+Nothing is chosen by PnL. Our sample days are one to two months apart, so
+this tests whether parameters fitted in one month's market carry over to a
+different month's, not day-to-day persistence.
+
+<!-- AUTO:stage6_universe -->
+_Pending._
+<!-- /AUTO:stage6_universe -->
+
 ## Selection check: a day run with its own top 50
 
 The fixed list was chosen on 2019-07-30. Days before that date therefore carry

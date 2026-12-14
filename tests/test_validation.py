@@ -240,3 +240,40 @@ def test_stage3_reports_our_realized_curve_and_priority_anomalies_when_given():
     assert v["queue priority anomalies"]["status"] == "INFO"
     assert v["queue priority anomalies"]["detail"].startswith("3 executions")
     assert "no markout curve" in v["our realized half-spread"]["detail"]
+
+
+# --- Stage 6: the walk-forward plan ----------------------------------------------------
+
+def test_walk_forward_plan_trains_only_on_earlier_days():
+    from mm_engine.validation import walk_forward_plan
+
+    dates = ["2019-08-30", "2019-01-30", "2019-03-27", "2019-03-27"]
+    prev = walk_forward_plan(dates)
+    assert prev == [{"test": "2019-03-27", "train": ["2019-01-30"]},
+                    {"test": "2019-08-30", "train": ["2019-03-27"]}]
+    grow = walk_forward_plan(dates, window="expanding")
+    assert grow[-1] == {"test": "2019-08-30", "train": ["2019-01-30", "2019-03-27"]}
+    for plan in (prev, grow):
+        for p in plan:
+            assert all(d < p["test"] for d in p["train"])
+    with pytest.raises(ValueError):
+        walk_forward_plan(dates, window="rolling")
+
+
+def test_pool_params_takes_the_median_per_key_and_skips_missing_values():
+    from mm_engine.validation import pool_params
+
+    days = [{"sigma": 1.0, "tau": 5.0}, {"sigma": 3.0, "tau": float("nan")}, {"sigma": 2.0, "tau": 7.0}]
+    assert pool_params(days, ("sigma", "tau")) == {"sigma": 2.0, "tau": 6.0}
+    with pytest.raises(ValueError):
+        pool_params([], ("sigma",))
+
+
+def test_parameter_ratios_flag_moves_of_more_than_two_x():
+    from mm_engine.validation import parameter_ratios
+
+    rows = parameter_ratios({"2019-03-27": {"gamma": 0.03}, "2019-01-30": {"gamma": 0.01},
+                             "2019-07-30": {"gamma": 0.045}}, ("gamma",))
+    assert [(r["from"], r["to"]) for r in rows] == [("2019-01-30", "2019-03-27"), ("2019-03-27", "2019-07-30")]
+    assert rows[0]["gamma"] == pytest.approx(3.0) and rows[0]["gamma_outside"]
+    assert rows[1]["gamma"] == pytest.approx(1.5) and not rows[1]["gamma_outside"]

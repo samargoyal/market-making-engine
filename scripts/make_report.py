@@ -292,6 +292,7 @@ def blocks() -> dict[str, list[str]]:
         "stage5_universe": _from_universe_summary("### Stage 5: the microprice skew") or ["_Pending._"],
         "stage5_queue": _from_universe_summary("### Stage 5 diagnostic: the queue position of our fills")
         or ["_Pending._"],
+        "stage6_universe": _from_universe_summary("### Stage 6: walk-forward") or ["_Pending._"],
     }
 
 

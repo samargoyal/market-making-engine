@@ -230,3 +230,57 @@ def test_queue_position_fields_lines_and_the_pre_declared_reading(U):
     _, stats = U.queue_position_lines(rows(share_sig=0.2))  # (a) only
     assert stats["reading"]["verdict"] == "partly supported"
     assert U.queue_position_lines([row("C", -1.0) | U.queue_position_fields(None)]) == ([], {})
+
+
+def wf_record(d_aoh=0.0, ci_adv=(-0.001, 0.001), source="previous day", skipped=None):
+    """A Stage 6 walk-forward results row: in-sample vs out-of-sample."""
+    if skipped:
+        return {"skipped": skipped, "previous_date": "2019-03-27"}
+    ev = {"realized": -0.002, "adverse_over_half_spread": 1.8, "pnl_bps_of_notional": -1.5, "n_fills": 100,
+          "conclusion_holds": True}
+    out_ev = {**ev, "adverse_over_half_spread": 1.8 + d_aoh, "n_fills": 90}
+    d = {"realized": 0.0, "realized_ci": [-0.001, 0.001], "adverse": 0.0, "adverse_ci": list(ci_adv),
+         "pnl_net": 1.0, "pnl_net_ci": [-2.0, 4.0], "adverse_over_half_spread": d_aoh,
+         "pnl_bps_of_notional": 0.1, "fills_base_run": [100, 90]}
+    p = {"sigma": 0.01, "tau": 6.0, "gamma": 0.02, "kappa": 200.0, "target_half_spread": 0.005}
+    run = {"source": source, "dates": ["2019-03-27"] if source == "previous day" else ["2019-01-30"],
+           "params": p, "eval": out_ev, "diff": d}
+    if source != "previous day":
+        run["previous_missing"] = "skipped: export checks failed"
+    return {"fixed_name": "X", "tick": 0.01, "previous_date": "2019-03-27",
+            "in_sample_params": {**p, "gamma": 0.05}, "in_sample_matches_record": True,
+            "in_sample": ev, "primary": run, "expanding": {**run, "reused": "primary"}}
+
+
+def test_walk_forward_fields_lines_and_the_pre_declared_reading(U):
+    f = U.walk_forward_fields(wf_record(), open_mid=50.0)
+    assert f["has_walk_forward"] and f["wf_source"] == "previous day"
+    assert f["wf_ratio_gamma"] == pytest.approx(2.5) and f["wf_ratio_h"] == pytest.approx(1.0)
+    assert f["wf_primary_sig"]["adverse"] == "n.s."
+    skipped = U.walk_forward_fields(wf_record(skipped="no saved calibration on any earlier day"), 50.0)
+    assert skipped["wf_skipped"] and "wf_source" not in skipped
+
+    def rows(rec_of):
+        out = []
+        for i, sym in enumerate(("A", "B", "C")):
+            r = row(sym, -1.0) | {"date": "2019-07-30", "open_mid": 50.0}
+            r.update(U.walk_forward_fields(rec_of(i), 50.0))
+            out.append(r)
+            out.append(row(sym, -2.0) | {"date": "2019-03-27", "has_walk_forward": False})  # the train day
+        return out
+
+    lines, stats = U.walk_forward_lines(rows(lambda i: wf_record()))
+    assert lines[0] == "### Stage 6: walk-forward"
+    assert stats["reading"] == {"changes": False, "moved": []}
+    assert any("does not depend" in x for x in lines)
+    s = stats["all but the stress case"]
+    assert s["ratio_gamma"]["outside"] == 3 and s["ratio_sigma"]["outside"] == 0
+    assert s["gap_realized_bps"]["mean"] == pytest.approx(-2.0 - (-0.4))  # train row − out-of-sample
+    _, stats = U.walk_forward_lines(rows(lambda i: wf_record(d_aoh=0.2 + 0.01 * i)))
+    assert stats["reading"]["moved"] == [("adverse_over_half_spread", "higher")]
+    lines, _ = U.walk_forward_lines(rows(lambda i: wf_record(source="fallback") if i == 0 else
+                                         wf_record(skipped="no saved calibration on any earlier day")
+                                         if i == 1 else wf_record()))
+    listed = lines[lines.index("**Listed stock-days** (no saved calibration on the previous sample day)"):]
+    assert any("| A | median of 2019-01-30 |" in x for x in listed)
+    assert any("| B | skipped |" in x for x in listed)

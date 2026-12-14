@@ -1,5 +1,6 @@
-"""Validation: sigma checks (Stage 1), the Stage 2 acceptance bar, and
-walk-forward out-of-sample validation (Stage 6, docs/04).
+"""Validation: sigma checks (Stage 1), the Stage 2 acceptance bar, and the
+walk-forward plan of Stage 6 (docs/02, "Stage 6 PRIMARY SPEC"; it supersedes
+docs/04's grid and objective).
 
 The Stage 2 parameter fitting itself lives in ``calibration.py``.
 """
@@ -277,4 +278,57 @@ def stage3_acceptance(
                 "still ahead (they did not fill us)",
             )
         )
+    return out
+
+
+# --- Stage 6: walk-forward ---------------------------------------------------------
+
+WALK_FORWARD_WINDOWS = ("previous", "expanding")
+STABILITY_BAND = (0.5, 2.0)  # docs/04: a parameter that moves > 2x between days is flagged
+
+
+def walk_forward_plan(dates, window: str = "previous") -> list[dict]:
+    """One ``{"test": d, "train": [...]}`` per date that has an earlier one.
+
+    ``previous``: the train set is the sample day just before ``d``;
+    ``expanding``: every earlier sample day. Dates are ISO strings; the
+    train set never holds ``d`` or a later day.
+    """
+    if window not in WALK_FORWARD_WINDOWS:
+        raise ValueError(f"window must be one of {WALK_FORWARD_WINDOWS}")
+    days = sorted({str(d) for d in dates})
+    plan = []
+    for i, d in enumerate(days[1:], start=1):
+        plan.append({"test": d, "train": days[i - 1:i] if window == "previous" else days[:i]})
+    return plan
+
+
+def pool_params(params: list[dict], keys) -> dict:
+    """Per-key median over ``params`` (one dict per earlier day): the
+    expanding window, and the fallback for a missing previous day."""
+    if not params:
+        raise ValueError("pool_params needs at least one day's parameters")
+    out = {}
+    for k in keys:
+        vals = [float(p[k]) for p in params if p.get(k) is not None and math.isfinite(float(p[k]))]
+        out[k] = float(np.median(vals)) if vals else math.nan
+    return out
+
+
+def parameter_ratios(params_by_date: dict, keys) -> list[dict]:
+    """For each pair of consecutive dates in ``params_by_date`` ({date: params}),
+    the ratio later / earlier of each key, and whether it leaves
+    ``STABILITY_BAND`` (a > 2x move either way)."""
+    days = sorted(params_by_date)
+    out = []
+    lo, hi = STABILITY_BAND
+    for a, b in zip(days, days[1:]):
+        row = {"from": a, "to": b}
+        for k in keys:
+            x, y = params_by_date[a].get(k), params_by_date[b].get(k)
+            ok = x is not None and y is not None and math.isfinite(x) and math.isfinite(y) and x > 0
+            r = y / x if ok else math.nan
+            row[k] = r
+            row[f"{k}_outside"] = bool(ok and not lo <= r <= hi)
+        out.append(row)
     return out

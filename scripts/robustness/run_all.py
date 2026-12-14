@@ -5,7 +5,8 @@
 Tests (``--tests``, default all): bootstrap, sensitivity, baselines,
 realism, time_of_day, queue_mode, out_of_sample, the Stage 4 ablation
 toxicity, the Stage 5 signal_power and microprice, and the Stage 5
-diagnostic queue_position (not in --cheap: 2020-01-30 is held out from it). ``--cheap`` runs the
+diagnostic queue_position (not in --cheap: 2020-01-30 is held out from it),
+and the Stage 6 walk_forward (run by scripts/walk_forward.py). ``--cheap`` runs the
 inexpensive subset used per stock-day in Phase 3 (bootstrap, baselines,
 time_of_day, queue_mode, from Stage 4 the toxicity ablation, and from
 Stage 5 signal_power and the microprice ablation). Outputs: outputs/robustness/<test>/summary.md and
@@ -32,11 +33,12 @@ import sensitivity  # noqa: E402
 import signal_power  # noqa: E402
 import time_of_day  # noqa: E402
 import toxicity  # noqa: E402
+import walk_forward  # noqa: E402
 from mm_engine.config import load_config  # noqa: E402
 
 MODULES = {m.NAME: m for m in (bootstrap_ci, sensitivity, baselines, realism, time_of_day,
                                queue_mode, out_of_sample, toxicity, signal_power, microprice,
-                               queue_position)}
+                               queue_position, walk_forward)}
 CHEAP = ("bootstrap", "baselines", "time_of_day", "queue_mode", "toxicity",
          "signal_power", "microprice")
 
