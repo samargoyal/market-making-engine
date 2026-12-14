@@ -86,6 +86,59 @@ Per stock-day (`scripts/robustness/signal_power.py`, pre-registered in docs/02 a
 | stress case (BYND) | 5 (1) | next mid change (event time) | | | 0.558 [n/a, n/a] | | | 0.498 [n/a, n/a] |
 
 
+### Stage 5: the microprice skew
+
+Each stock-day run OFF (the headline), under the pre-registered primary spec (the reservation price centred on the microprice), the 10-min lagged placebo, the pre-declared thresholded variant, the Stage 4 toxicity spec alone and both together, same calibration and fills (`scripts/robustness/microprice.py`, docs/02). Means of the change with 95% cluster-bootstrap intervals over stocks; per stock-day, 'lower / higher' counts its paired block-bootstrap interval excluding 0 that way. Fills are totals, base → run, next to every adverse-selection number. The reading fixed in advance: the skew improves the maker's fills only if signal − placebo lowers adverse selection / effective half-spread with an interval (all but the stress case) that excludes 0. Measured, not gated.
+
+| group | comparison (run − base) | stock-days (stocks) | fills base → run | Δ realized half-spread (bps of price) | Δ adverse selection / effective half-spread | Δ net PnL (bps of traded notional) | adverse sel. lower / higher | realized lower / higher | net PnL lower / higher | max drawdown lower | conclusion holds base → run |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| large-tick | signal − OFF | 164 (31) | 653,938 → 157,131 | -0.893 [-2.133, -0.209] | +0.353 [+0.230, +0.480] | -0.928 [-1.761, -0.314] | 7 / 14 | 19 / 4 | 0 / 116 | 152 / 164 | 164 / 164 → 139 / 164 |
+| large-tick | placebo − OFF | 164 (31) | 653,938 → 472,217 | +0.056 [-0.037, +0.172] | +0.031 [-0.013, +0.083] | -0.019 [-0.396, +0.334] | 9 / 4 | 8 / 8 | 0 / 62 | 129 / 164 | 164 / 164 → 164 / 164 |
+| large-tick | signal − placebo (the key comparison) | 164 (31) | 472,217 → 157,131 | -0.949 [-2.283, -0.234] | +0.322 [+0.212, +0.437] | -0.910 [-1.872, -0.234] | 3 / 13 | 14 / 3 | 0 / 64 | 145 / 164 | 164 / 164 → 139 / 164 |
+| large-tick | thresholded (|I| ≥ 0.5) − OFF | 164 (31) | 653,938 → 227,622 | -0.207 [-0.370, -0.043] | +0.182 [+0.106, +0.262] | -0.245 [-0.429, -0.088] | 7 / 10 | 18 / 5 | 0 / 123 | 155 / 164 | 164 / 164 → 156 / 164 |
+| large-tick | signal + toxicity − toxicity | 164 (31) | 595,453 → 145,293 | -0.917 [-2.211, -0.215] | +0.357 [+0.229, +0.487] | -1.009 [-1.857, -0.356] | 6 / 14 | 17 / 2 | 0 / 108 | 150 / 164 | 164 / 164 → 130 / 164 |
+| large-tick | signal + toxicity − OFF | 164 (31) | 653,938 → 145,293 | -0.891 [-2.115, -0.218] | +0.357 [+0.231, +0.484] | -0.985 [-1.806, -0.361] | 4 / 14 | 17 / 2 | 0 / 116 | 153 / 164 | 164 / 164 → 130 / 164 |
+| small-tick | signal − OFF | 169 (32) | 229,749 → 233,849 | -0.698 [-1.155, -0.415] | +1.396 [+1.207, +1.640] | -0.770 [-1.178, -0.441] | 43 / 0 | 57 / 2 | 79 / 1 | 16 / 169 | 162 / 169 → 162 / 169 |
+| small-tick | placebo − OFF | 169 (32) | 229,749 → 319,853 | -0.364 [-0.587, -0.181] | +1.113 [+0.947, +1.290] | -0.562 [-1.014, -0.234] | 53 / 0 | 38 / 1 | 78 / 0 | 12 / 169 | 162 / 169 → 163 / 169 |
+| small-tick | signal − placebo (the key comparison) | 169 (32) | 319,853 → 233,849 | -0.334 [-0.625, -0.131] | +0.283 [+0.080, +0.531] | -0.208 [-0.392, -0.033] | 6 / 16 | 18 / 6 | 6 / 13 | 109 / 169 | 163 / 169 → 162 / 169 |
+| small-tick | thresholded (|I| ≥ 0.5) − OFF | 169 (32) | 229,749 → 236,851 | -0.605 [-1.011, -0.359] | +1.056 [+0.906, +1.260] | -0.598 [-0.876, -0.367] | 41 / 1 | 48 / 0 | 81 / 1 | 17 / 169 | 162 / 169 → 163 / 169 |
+| small-tick | signal + toxicity − toxicity | 169 (32) | 219,518 → 223,921 | -0.702 [-1.171, -0.409] | +1.371 [+1.187, +1.612] | -0.802 [-1.211, -0.459] | 37 / 1 | 56 / 1 | 79 / 0 | 20 / 169 | 161 / 169 → 159 / 169 |
+| small-tick | signal + toxicity − OFF | 169 (32) | 229,749 → 223,921 | -0.715 [-1.174, -0.427] | +1.369 [+1.182, +1.609] | -0.794 [-1.213, -0.459] | 39 / 0 | 54 / 2 | 75 / 1 | 24 / 169 | 162 / 169 → 159 / 169 |
+| all but the stress case | signal − OFF | 333 (49) | 883,687 → 390,980 | -0.794 [-1.491, -0.388] | +0.882 [+0.716, +1.061] | -0.848 [-1.279, -0.497] | 50 / 14 | 76 / 6 | 79 / 117 | 168 / 333 | 326 / 333 → 301 / 333 |
+| all but the stress case | placebo − OFF | 333 (49) | 883,687 → 792,070 | -0.157 [-0.303, -0.032] | +0.580 [+0.414, +0.769] | -0.295 [-0.609, -0.025] | 62 / 4 | 46 / 9 | 78 / 62 | 141 / 333 | 326 / 333 → 327 / 333 |
+| all but the stress case | signal − placebo (the key comparison) | 333 (49) | 792,070 → 390,980 | -0.637 [-1.356, -0.243] | +0.302 [+0.185, +0.426] | -0.553 [-1.081, -0.179] | 9 / 29 | 32 / 9 | 6 / 77 | 254 / 333 | 327 / 333 → 301 / 333 |
+| all but the stress case | thresholded (|I| ≥ 0.5) − OFF | 333 (49) | 883,687 → 464,473 | -0.409 [-0.633, -0.256] | +0.625 [+0.490, +0.775] | -0.424 [-0.600, -0.287] | 48 / 11 | 66 / 5 | 81 / 124 | 172 / 333 | 326 / 333 → 319 / 333 |
+| all but the stress case | signal + toxicity − toxicity | 333 (49) | 814,971 → 369,214 | -0.808 [-1.513, -0.394] | +0.872 [+0.708, +1.046] | -0.904 [-1.357, -0.528] | 43 / 15 | 73 / 3 | 79 / 108 | 170 / 333 | 325 / 333 → 289 / 333 |
+| all but the stress case | signal + toxicity − OFF | 333 (49) | 883,687 → 369,214 | -0.802 [-1.469, -0.406] | +0.871 [+0.708, +1.043] | -0.888 [-1.321, -0.522] | 43 / 14 | 71 / 4 | 75 / 117 | 177 / 333 | 326 / 333 → 289 / 333 |
+| stress case (BYND) | signal − OFF | 5 (1) | 11,352 → 13,561 | -2.178 [n/a, n/a] | +1.964 [n/a, n/a] | -2.234 [n/a, n/a] | 1 / 0 | 5 / 0 | 5 / 0 | 0 / 5 | 5 / 5 → 5 / 5 |
+| stress case (BYND) | placebo − OFF | 5 (1) | 11,352 → 15,032 | -1.335 [n/a, n/a] | +1.153 [n/a, n/a] | -1.245 [n/a, n/a] | 0 / 0 | 3 / 0 | 5 / 0 | 0 / 5 | 5 / 5 → 5 / 5 |
+| stress case (BYND) | signal − placebo (the key comparison) | 5 (1) | 15,032 → 13,561 | -0.843 [n/a, n/a] | +0.811 [n/a, n/a] | -0.989 [n/a, n/a] | 0 / 0 | 1 / 0 | 2 / 0 | 0 / 5 | 5 / 5 → 5 / 5 |
+| stress case (BYND) | thresholded (|I| ≥ 0.5) − OFF | 5 (1) | 11,352 → 13,347 | -2.119 [n/a, n/a] | +1.705 [n/a, n/a] | -2.161 [n/a, n/a] | 0 / 0 | 4 / 0 | 5 / 0 | 0 / 5 | 5 / 5 → 5 / 5 |
+| stress case (BYND) | signal + toxicity − toxicity | 5 (1) | 10,946 → 13,206 | -2.090 [n/a, n/a] | +1.876 [n/a, n/a] | -2.317 [n/a, n/a] | 0 / 0 | 4 / 0 | 5 / 0 | 0 / 5 | 5 / 5 → 5 / 5 |
+| stress case (BYND) | signal + toxicity − OFF | 5 (1) | 11,352 → 13,206 | -2.129 [n/a, n/a] | +1.883 [n/a, n/a] | -2.234 [n/a, n/a] | 0 / 0 | 4 / 0 | 5 / 0 | 0 / 5 | 5 / 5 → 5 / 5 |
+
+**Quoting presence** (reported, not part of the reading): mean share of steps after the open hold on which each side is at the touch / inside it / behind it / not quoted.
+
+| group | run | bid: at / inside / behind / not quoted | ask: at / inside / behind / not quoted |
+|---|---|---|---|
+| large-tick | OFF | 57.3% / 1.8% / 40.9% / 0.1% | 58.0% / 1.9% / 40.0% / 0.1% |
+| large-tick | signal | 52.6% / 3.8% / 43.6% / 0.0% | 53.6% / 4.0% / 42.3% / 0.0% |
+| large-tick | placebo | 55.3% / 2.7% / 42.0% / 0.0% | 55.8% / 2.9% / 41.3% / 0.0% |
+| large-tick | thresholded | 53.3% / 3.5% / 43.2% / 0.0% | 54.5% / 3.7% / 41.8% / 0.0% |
+| small-tick | OFF | 26.3% / 20.6% / 53.0% / 0.0% | 26.9% / 21.6% / 51.4% / 0.0% |
+| small-tick | signal | 21.2% / 23.5% / 55.2% / 0.1% | 21.3% / 24.5% / 54.2% / 0.0% |
+| small-tick | placebo | 23.4% / 24.2% / 52.3% / 0.1% | 23.9% / 25.4% / 50.6% / 0.0% |
+| small-tick | thresholded | 22.2% / 23.1% / 54.6% / 0.1% | 22.4% / 24.1% / 53.4% / 0.0% |
+| all but the stress case | OFF | 41.6% / 11.3% / 47.0% / 0.0% | 42.2% / 11.9% / 45.8% / 0.0% |
+| all but the stress case | signal | 36.7% / 13.8% / 49.5% / 0.0% | 37.2% / 14.4% / 48.3% / 0.0% |
+| all but the stress case | placebo | 39.1% / 13.6% / 47.2% / 0.0% | 39.6% / 14.3% / 46.1% / 0.0% |
+| all but the stress case | thresholded | 37.5% / 13.4% / 49.0% / 0.1% | 38.2% / 14.1% / 47.7% / 0.0% |
+| stress case (BYND) | OFF | 10.3% / 34.0% / 55.6% / 0.1% | 10.7% / 40.8% / 48.4% / 0.1% |
+| stress case (BYND) | signal | 7.4% / 35.7% / 56.6% / 0.3% | 7.5% / 41.2% / 51.2% / 0.2% |
+| stress case (BYND) | placebo | 8.6% / 39.1% / 52.2% / 0.1% | 8.7% / 43.6% / 47.6% / 0.1% |
+| stress case (BYND) | thresholded | 7.8% / 35.2% / 56.8% / 0.2% | 7.9% / 41.4% / 50.5% / 0.2% |
+
+
 ### Stock-days where the conclusion is not confirmed
 
 A stock-day is **contradicted** only if its own intervals significantly disagree with the conclusion (realized half-spread interval above 0, or adverse-selection interval below 0). Otherwise it is **inconclusive**: an interval includes 0. 'Low fill count' means fewer fills than the block's median stock-day (1,942).

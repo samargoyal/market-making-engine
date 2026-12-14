@@ -182,7 +182,17 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
    0 on every measure (Δ adverse/effective +0.001 [−0.008, +0.008]), so there
    is no evidence the detector's timing matters. See
    `outputs/robustness/universe/summary.md`.
-5. Microstructure signal + reservation-price skew + its ablation.
+5. Microstructure signal + reservation-price skew + its ablation
+   (`sim.use_signal`, OFF by default; spec pre-registered in docs/02). ✅
+   Built, tested, measured on the 13-stock basket and 333 top-50 stock-days;
+   the regression check passes. Step 1: the microprice predicts the mid
+   (slope 0.16–0.41 at 1–60 s, event-time hit 60.7%; the 10-min lagged
+   placebo is about 0). Step 2: the skew does not improve the fills.
+   Signal − placebo raises adverse/effective by +0.30 [+0.19, +0.43] and
+   lowers the realized half-spread by 0.64 bps, with fills 792k → 391k. The
+   skew backs off the side the move is headed to. Its dollar PnL gain on
+   large-tick stocks is only from fewer losing fills, and it loses on
+   small-tick stocks.
 6. **Walk-forward validation** (`docs/04`) — makes the result defensible.
 7. Stretch: RL maker, or square-root/propagator inventory unwind.
 

@@ -6,7 +6,8 @@ Tests (``--tests``, default all): bootstrap, sensitivity, baselines,
 realism, time_of_day, queue_mode, out_of_sample, and the Stage 4
 ablation toxicity. ``--cheap`` runs the
 inexpensive subset used per stock-day in Phase 3 (bootstrap, baselines,
-time_of_day, queue_mode, and from Stage 4 the toxicity ablation). Outputs: outputs/robustness/<test>/summary.md and
+time_of_day, queue_mode, from Stage 4 the toxicity ablation, and from
+Stage 5 signal_power and the microprice ablation). Outputs: outputs/robustness/<test>/summary.md and
 results.json. ``--summaries-only`` rewrites each summary.md from its saved
 results.json without running anything. ``--merge`` with ``--symbols`` adds or
 re-runs those stocks and keeps the saved rows of the others.
@@ -33,7 +34,8 @@ from mm_engine.config import load_config  # noqa: E402
 
 MODULES = {m.NAME: m for m in (bootstrap_ci, sensitivity, baselines, realism, time_of_day,
                                queue_mode, out_of_sample, toxicity, signal_power, microprice)}
-CHEAP = ("bootstrap", "baselines", "time_of_day", "queue_mode", "toxicity")
+CHEAP = ("bootstrap", "baselines", "time_of_day", "queue_mode", "toxicity",
+         "signal_power", "microprice")
 
 
 def main(argv=None) -> int:

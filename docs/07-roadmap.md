@@ -343,6 +343,18 @@ intervals".
   before step 2 (`microprice.py`, the trading ablation); both ran on the
   13-stock basket and every top-50 day with results, aggregated with
   cluster-bootstrap intervals; the regression check passes.
+- **Status (2026-12-14): done.** The regression check passed with the Stage 5
+  code in place: 4 of 4 Stage 3 tests identical. Step 1 ran and was
+  committed before any trading run. The signal predicts the mid at 1–60 s on
+  333 stock-days, and the 10-minute placebo is about 0. Step 2 then ran on
+  the 13-stock basket, with the coefficient grid, and on all 7 top-50 days.
+  Coefficient 0 quotes exactly as OFF on all 13 stocks, and PnL reconciles on
+  every run. The pre-declared reading: there is no evidence that the skew
+  improves the maker's fills. Signal − placebo raises adverse selection /
+  effective half-spread, with a universe interval that excludes 0 on the
+  side of worse fills. It cuts fills by about half. Dollar PnL improves on
+  large-tick stock-days only because fewer losing fills are taken. Numbers:
+  `outputs/robustness/report.md` and the universe summary.
 
 ## Stage 6 — Walk-forward validation
 - `validation.py` + `scripts/walk_forward.py` per `04-spec-walkforward.md`,
