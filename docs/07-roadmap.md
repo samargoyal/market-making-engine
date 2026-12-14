@@ -395,6 +395,15 @@ intervals".
 - Replace the linear terminal impact (`terminal_impact_bps`) with a
   square-root-law + propagator unwind cost, as an option, compared against the
   linear version. Spec pre-registered in docs/02 ("Phase 4 additions").
+- ✅ **Done 2026-12-15** on 338 stock-days (7 days), accounting only.
+  - Every model lowers net PnL with an interval excluding 0 (the
+    pre-declared "matters"), but by little: Y = 1 gives −0.031 bps
+    [−0.060, −0.010] against a headline of −1.69. The propagator gives
+    −0.036.
+  - No sign flips under Y = 1 or the propagator; two under Y = 2.
+  - The headline stays linear.
+  - Report: `outputs/robustness/report.md`, Stage 7.
+  - 2020-01-30 is added once its pipeline has run.
 
 ## Phase 4 additions (pre-registered 2026-12-14 in docs/02, in this order)
 1. Stage 7 (above).

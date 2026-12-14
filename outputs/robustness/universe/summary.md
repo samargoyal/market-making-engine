@@ -312,6 +312,22 @@ Pre-registered in docs/02 before any Stage 6 run (`scripts/robustness/walk_forwa
 | 2019-10-30 | BERY | median of 2019-01-30, 2019-03-27, 2019-07-30, 2019-08-30 | previous day 2019-10-18: worker error: ValueError: only 4 intervals of 5264.08 in the data; need 10 |
 
 
+### Stage 7: the unwind cost
+
+Pre-registered in docs/02 (`scripts/robustness/unwind.py`). Accounting only: the final inventory |q_T| of each headline run is charged a square-root-law cost (Y = 0.5, 1, 2) or a propagator cost (fitted on the day's trades, unwind at 10% participation) instead of the flat 1 bp; both models also pay the half-spread for crossing. Fills, the Harris split and the Stage 3 conclusion are the headline's by construction. Δ net PnL per traded notional = model − linear, in bps (negative: the model costs more); means over stock-days with 95% cluster-bootstrap intervals over stocks. 'Sign flips' counts stock-days whose net PnL changes sign.
+
+The record's linear charge equals |q_T| × mid_T × 1 bp on 338 of 338 stock-days; the propagator is fitted on 338 of 338 (too few trades otherwise).
+
+| group | stock-days (stocks) | median final inventory ($) | median share of the day's volume | Δ net, square-root law, Y = 1 (primary) (bps) | Δ net, square-root law, Y = 0.5 (bps) | Δ net, square-root law, Y = 2 (bps) | Δ net, propagator (bps) | sign flips (Y = 1 / propagator) |
+|---|---|---|---|---|---|---|---|---|
+| large-tick | 164 (31) | 7,649 | 8.04e-05 | -0.026 [-0.068, -0.003] | -0.018 [-0.047, -0.002] | -0.043 [-0.110, -0.006] | -0.043 [-0.115, -0.004] | 0 / 0 |
+| small-tick | 169 (32) | 11,335 | 1.05e-04 | -0.035 [-0.075, -0.009] | -0.022 [-0.047, -0.006] | -0.060 [-0.130, -0.015] | -0.029 [-0.063, -0.007] | 0 / 0 |
+| all but the stress case | 333 (49) | 9,260 | 9.21e-05 | -0.031 [-0.060, -0.010] | -0.020 [-0.039, -0.006] | -0.052 [-0.100, -0.016] | -0.036 [-0.077, -0.009] | 0 / 0 |
+| stress case (BYND) | 5 (1) | 13,796 | 4.43e-05 | -0.009 [n/a, n/a] | -0.007 [n/a, n/a] | -0.012 [n/a, n/a] | -0.006 [n/a, n/a] | 0 / 0 |
+
+**Reading, fixed before it ran (all but the stress case):** an unwind model matters for net PnL only if its Δ net PnL per traded notional has an interval excluding 0. square-root law, Y = 1 (primary): matters (lowers net PnL); square-root law, Y = 0.5: matters (lowers net PnL); square-root law, Y = 2: matters (lowers net PnL); propagator: matters (lowers net PnL). The Stage 3 conclusion is unaffected by construction.
+
+
 ### Stock-days where the conclusion is not confirmed
 
 A stock-day is **contradicted** only if its own intervals significantly disagree with the conclusion (realized half-spread interval above 0, or adverse-selection interval below 0). Otherwise it is **inconclusive**: an interval includes 0. 'Low fill count' means fewer fills than the block's median stock-day (1,942).

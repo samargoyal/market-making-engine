@@ -810,8 +810,49 @@ Stage 3 conclusion cannot change; only net PnL can. The spec and the reading
 were written into docs/02 and committed before any Stage 7 run.
 
 <!-- AUTO:stage7_universe -->
-_Pending._
+Pre-registered in docs/02 (`scripts/robustness/unwind.py`). Accounting only: the final inventory |q_T| of each headline run is charged a square-root-law cost (Y = 0.5, 1, 2) or a propagator cost (fitted on the day's trades, unwind at 10% participation) instead of the flat 1 bp; both models also pay the half-spread for crossing. Fills, the Harris split and the Stage 3 conclusion are the headline's by construction. Δ net PnL per traded notional = model − linear, in bps (negative: the model costs more); means over stock-days with 95% cluster-bootstrap intervals over stocks. 'Sign flips' counts stock-days whose net PnL changes sign.
+
+The record's linear charge equals |q_T| × mid_T × 1 bp on 338 of 338 stock-days; the propagator is fitted on 338 of 338 (too few trades otherwise).
+
+| group | stock-days (stocks) | median final inventory ($) | median share of the day's volume | Δ net, square-root law, Y = 1 (primary) (bps) | Δ net, square-root law, Y = 0.5 (bps) | Δ net, square-root law, Y = 2 (bps) | Δ net, propagator (bps) | sign flips (Y = 1 / propagator) |
+|---|---|---|---|---|---|---|---|---|
+| large-tick | 164 (31) | 7,649 | 8.04e-05 | -0.026 [-0.068, -0.003] | -0.018 [-0.047, -0.002] | -0.043 [-0.110, -0.006] | -0.043 [-0.115, -0.004] | 0 / 0 |
+| small-tick | 169 (32) | 11,335 | 1.05e-04 | -0.035 [-0.075, -0.009] | -0.022 [-0.047, -0.006] | -0.060 [-0.130, -0.015] | -0.029 [-0.063, -0.007] | 0 / 0 |
+| all but the stress case | 333 (49) | 9,260 | 9.21e-05 | -0.031 [-0.060, -0.010] | -0.020 [-0.039, -0.006] | -0.052 [-0.100, -0.016] | -0.036 [-0.077, -0.009] | 0 / 0 |
+| stress case (BYND) | 5 (1) | 13,796 | 4.43e-05 | -0.009 [n/a, n/a] | -0.007 [n/a, n/a] | -0.012 [n/a, n/a] | -0.006 [n/a, n/a] | 0 / 0 |
+
+**Reading, fixed before it ran (all but the stress case):** an unwind model matters for net PnL only if its Δ net PnL per traded notional has an interval excluding 0. square-root law, Y = 1 (primary): matters (lowers net PnL); square-root law, Y = 0.5: matters (lowers net PnL); square-root law, Y = 2: matters (lowers net PnL); propagator: matters (lowers net PnL). The Stage 3 conclusion is unaffected by construction.
 <!-- /AUTO:stage7_universe -->
+
+**What it says.** By the rule fixed before the run, every unwind model
+**matters**: each lowers net PnL per traded notional, with an interval
+excluding 0. The effect is small:
+
+- The primary square-root law (Y = 1) changes net PnL by −0.031 bps
+  [−0.060, −0.010] on the 333 non-stress stock-days. That is about 2% of the
+  headline's net PnL of −1.69 bps.
+- The propagator gives −0.036 bps [−0.077, −0.009]; Y = 2 gives −0.052.
+
+It is small because the maker ends the day nearly flat. The median final
+inventory is $9,260, about 0.009% of the stock's volume that day, so the
+impact of unwinding it is a few dollars against a day's PnL in the
+thousands. The largest charge was $174, for MYL on 2019-07-30 (3,405
+shares, 0.1% of its volume); the flat 1 bp charged it $7.
+
+No stock-day's net PnL changes sign under the primary model or the
+propagator. Under Y = 2, two small winning days turn negative: GRUB on
+2019-10-18 and BERY on 2019-10-30.
+
+The fitted kernels look as long-memory order flow predicts. On 2019-07-30,
+AAPL's and MSFT's G start near half a cent per trade at lag 1 and decay
+slowly over hundreds of trades. They are plotted by `unwind.plot_kernels`
+(`outputs/robustness/unwind/propagator_2019-07-30.png`, generated, not
+committed).
+
+**Why the headline stays linear.** The spec fixed this before the run: Stage
+7 is an option, and the flat 1 bp stays the headline charge. The square-root
+law makes the headline's net PnL slightly worse, not better. Every number
+above is beside the headline, not in it.
 
 ## Selection check: a day run with its own top 50
 

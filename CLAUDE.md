@@ -212,7 +212,17 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
    more fills. h is the stable parameter (median ratio 1.000); tau, gamma
    and sigma drift. VXX (VXXB earlier), LK and BYND were skipped on 07-30
    (no earlier day); 2020-01-30 is still to come (trained on 12-30).
-7. Stretch: RL maker, or square-root/propagator inventory unwind.
+7. **Square-root-law + propagator inventory unwind** (`sim.unwind_cost`,
+   accounting only, linear by default; spec pre-registered in docs/02). ✅
+   Built, tested, measured on 338 stock-days (7 days). Every linear charge
+   matches its record, and the propagator is fitted on every stock-day.
+   Reading (pre-declared): every model matters, lowering net PnL with an
+   interval excluding 0, but by little. The primary sqrt law (Y = 1) gives
+   −0.031 bps of traded notional [−0.060, −0.010], about 2% of the
+   headline's −1.69; the propagator gives −0.036. The maker ends nearly
+   flat (median $9,260, 0.009% of the day's volume). No sign flips under
+   Y = 1 or the propagator. The headline stays linear. An RL maker is
+   future work.
 
 A stage is DONE only when its tests pass AND its result is reproducible from a
 single command. See `docs/06-testing.md`.
