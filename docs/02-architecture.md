@@ -823,8 +823,14 @@ The regression check runs after Stage 6, as after every stage.
 
 ### Phase 4 additions (pre-registered 2026-12-14, committed before any of their results)
 
-Four additions, in this order of work: Stage 7, the fee scenario, the
-December 2025 block, and queue-priority-aware quoting. Each is an option,
+Additions, in this order of work: Stage 7, the December 2025 block,
+queue-priority-aware quoting, then Stage 8. **Decisions (2026-12-14,
+before any run):** Stage 7, the December block and queue-priority quoting
+were approved as written. The fee scenario was DROPPED: results are from
+pure market making only. Stage 8 was approved with one change, decided
+before any run on mechanical grounds: the ×2 widening applies only to
+stocks whose median spread on the training day is at least 3 ticks
+(component 3 below). Each is an option,
 OFF by default, with its tests in the same change. After each one,
 `scripts/regression_check.py` must show the Stage 3 results unchanged. No
 profitability gate; nothing is tuned on the data it is judged on. The
@@ -915,50 +921,14 @@ too, once processed.
   the linear charge.
 - `scripts/robustness/unwind.py` runs it per stock-day.
 
-#### Fee scenario: maker rebate and taker fee (a reported main scenario, labelled ASSUMPTIONS)
+#### Fee scenario: DROPPED (2026-12-14, before any run)
 
-**Why:** a passive maker earns an exchange rebate on every share it adds,
-and on a large-tick book the rebate is a large part of the economics. The
-headline stays no-fee. This scenario reports the same runs with fees.
-
-**Option:** `sim.maker_rebate_per_share: 0.0` and
-`sim.taker_fee_per_share: 0.0`. Both are OFF, and both pass to `attribute`,
-which already books them. Fees change no quote and no fill: the quoter
-ignores them. The scenario is therefore computed from the saved records
-(`filled_volume`, `|q_T|`, `total_pnl_net`, `traded_notional`), exactly as
-a re-run would book it.
-
-**ASSUMPTIONS:**
-- Every share we fill earns the rebate `r`: all our fills add displayed
-  liquidity, post-only.
-- The terminal unwind pays a taker fee of $0.0030 per share on `|q_T|`.
-  This is the Rule 610 access-fee cap, in force on our 2019–20 days and
-  still in December 2025. The $0.001 cap was adopted in 2024, but its
-  compliance date was moved to November 2026.
-- `r` is $0.0010, **$0.0020 (main)** or $0.0029 per share.
-  - Real rebates depend on the member's monthly volume tier.
-  - $0.0029 is among the top 2019 Nasdaq credits for displayed liquidity.
-  - $0.0020 is a common standard tier on Nasdaq-family books.
-  - $0.0010 stands for a member below the volume tiers. A maker trading
-    only our size would not reach the top tiers on its own volume.
-- None of these is the fee of a real member. The report says so beside
-  every number.
-
-**Reported, by tick group:**
-- Mean net PnL per traded notional (bps): no-fee next to each `r`, with
-  cluster-bootstrap intervals over stocks.
-- Stock-days with net PnL > 0 (point).
-- The rebate expressed in bps of price.
-- The break-even rebate per share, `-net PnL / filled shares` (median and
-  interquartile range), against the assumed range.
-
-**Reading, fixed now:** for each group and each `r`, the maker "breaks
-even or better under this assumption" if the mean's interval lies above
-0, "loses" if it lies below 0, and is "inconclusive" otherwise. The Stage 3
-conclusion is per-fill and unaffected by construction.
-
-**Tests:** `attribute` books `r * filled - fee * |q_T|` (already tested).
-The scenario aggregation on a hand-made record gives the hand-computed bps.
+The fee scenario was proposed as a reported main scenario and dropped by
+decision before any run. Every result is from pure market making, with no
+rebate or fee income. Fees appear only in the existing sensitivity on the
+13-stock basket (`scripts/robustness/realism.py`): assumed maker rebates
+on every fill and a taker fee on the exit, labelled assumptions. No config
+option is added.
 
 #### December 2025 recent-era block
 
@@ -988,9 +958,14 @@ The scenario aggregation on a hand-made record gives the hand-computed bps.
   A flagged stock-day is excluded and listed.
 
 **Runs:** the same universe run (OFF headline, plus the cheap subset with
-the Stage 4–5 options), Stage 7 and the fee scenario.
+the Stage 4–5 options) and Stage 7.
 - Reported as a separate "Recent era (December 2025)" block, never pooled
   with 2019–20.
+- **Labelling:** every result evaluated on December days only is labelled
+  **"preliminary (N days)"** in the report, with N the number of December
+  days it uses. That covers the block itself, Stage 6 within it,
+  queue-priority quoting and Stage 8. The December data may be only one or
+  two days by the freeze.
 
 **Stage 6 within the block:**
 - Each December day after the first is a test day trained on the previous
@@ -1058,7 +1033,6 @@ The other outcomes:
 
 Also reported, by tick group:
 - fills, realized half-spread, adverse selection / effective;
-- net PnL with the fee scenario;
 - the share of decisions where the rule kept an order, and the time at
   the touch;
 - the inventory half-life and the share of steps at the cap.
@@ -1083,7 +1057,7 @@ future work.
 is one pre-declared attempt to make pure market making profitable. It has
 no rebates and no fee income of any kind, three components fixed in
 advance, and a pass rule judged on data not used to design it. It runs
-after Stage 7, the fee scenario, the December block and queue-priority
+after Stage 7, the December block and queue-priority
 quoting. If time runs out it is reported as not evaluated, and it stays in
 future work.
 
@@ -1100,7 +1074,9 @@ are 0.
   - The mids are as of the decision's information time, no later (an
     as-of join on timestamps).
   - The ETF is the mean of SPY's and QQQ's changes. SPY uses QQQ's, and
-    QQQ uses SPY's.
+    QQQ uses SPY's. Every other instrument, IWM included, uses the mean of
+    SPY's and QQQ's 5-s log mid changes; IWM's own mid is never an input
+    to its fair value.
 - **Shift:** the reservation price (both quotes) moves by
   `beta_i * x * mid_i`.
 - **beta_i:** the OLS slope, through 0, of the stock's log mid change over
@@ -1138,13 +1114,19 @@ below). The thresholds are fixed: the medians themselves. On a one-tick
 book the spread condition is nearly always true, so there the volatility
 condition does the selecting.
 
-**3. Wider quotes.** The calibrated half-spread `h` is multiplied by
-`widen_factor = 2`, before tick rounding. The inventory skew `k` is
-unchanged. Factor 2 is a round number and the same widening as the 2019
-robustness run (kappa × 0.5); it is not chosen by any result. On a
-one-tick book any factor above 1 puts the quote one tick behind the touch,
-and that 2019 run showed fills collapse there. That is expected, and it is
-reported.
+**3. Wider quotes.** For a stock whose median touch spread on the
+TRAINING day (the day that gives its `beta`) is at least 3 ticks, the
+calibrated half-spread `h` is multiplied by `widen_factor = 2`, before tick
+rounding. The inventory skew `k` is unchanged.
+- **Factor 1 (no widening) for every other stock and for the ETFs (SPY,
+  QQQ, IWM).** The training day's spread is `2 * target_half_spread` from
+  its record, in ticks.
+- Reason (decided 2026-12-14, before any run, on mechanical grounds, not
+  from any result): on a one-tick book `h` is half a tick, so any factor
+  above 1 just moves the quote one tick behind the touch, where it leaves
+  the queue at the touch. It does not quote a wider spread.
+- Factor 2 is a round number, the same widening as the 2019 robustness run
+  (kappa × 0.5), and not chosen by any result.
 
 **Runs on each December 2025 stock-day** (same calibration and fills):
 - the plain Stage 3 maker (OFF);

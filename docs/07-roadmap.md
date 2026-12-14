@@ -389,15 +389,15 @@ intervals".
 
 ## Phase 4 additions (pre-registered 2026-12-14 in docs/02, in this order)
 1. Stage 7 (above).
-2. **Fee scenario:** maker rebate / taker fee as a reported main scenario
-   beside the no-fee headline. The rates are labelled assumptions: rebate
-   $0.0010 / **$0.0020** / $0.0029 per share, taker fee $0.0030 on the
-   terminal unwind.
+2. ~~Fee scenario~~ **dropped** (2026-12-14, before any run): results are
+   pure market making only. Fees stay only in the existing realism
+   sensitivity on the 13-stock basket.
 3. **December 2025 recent-era block:** the 8 days 2025-12-08 to 12-18
    (11-28, a half-day, skipped). They are downloaded and verified one at a
    time within disk limits, and processed only after Stage 7. The same
    checks, the 2019 list with renames mapped, a half-cent tick flag, and
-   Stage 6 day-to-day within the block. Reported separately.
+   Stage 6 day-to-day within the block. Reported separately; any
+   December-only result is labelled "preliminary (N days)".
 4. **Queue-priority-aware quoting** (`sim.queue_priority`): keep a resting
    order when the new target is at most one tick more aggressive. It is
    designed and checked on 2019 data only, and evaluated ONLY on the
@@ -411,7 +411,8 @@ intervals".
      placebo);
    - selective quoting (spread ≥ its 5-minute median, volatility ≤ its
      30-minute median);
-   - quotes widened ×2.
+   - quotes widened ×2, only for stocks with a median spread of at least 3
+     ticks on the training day (factor 1 on one-tick stocks and the ETFs).
 
    It is evaluated ONLY on the December 2025 block, against the plain
    maker and a time-shifted placebo. It passes per group (ETFs,
