@@ -223,6 +223,21 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
    flat (median $9,260, 0.009% of the day's volume). No sign flips under
    Y = 1 or the propagator. The headline stays linear. An RL maker is
    future work.
+- **A–S paper checks** (AS-1 to AS-3, spec pre-registered in docs/02; options
+  `fill.intensity_probability`, `quoter.model: glft_exact`,
+  `calibration.finite_reference`, all OFF by default). ✅ Run 2026-12-15.
+  AS-1: in the paper's own world our engine matches all six rows of its
+  Tables 1–3. On real data its fill assumption is the one that fails:
+  flow-blind fills give adverse selection ≈ 0, queue fills 1.81× the
+  effective half-spread. AS-2: the exact inventory-limited quotes (GLFT)
+  do not change the basket result (Δ net −0.253 bps [−0.710, +0.134],
+  Δ inventory std +0.010 [−0.017, +0.037]). With the closed form's κ they
+  sit 5–9% beyond half a tick at q = 0, so on large-tick stocks they quote
+  a tick behind the touch and fills fall 48–99%. AS-3: the finite horizon
+  leaves net PnL unchanged (+0.015 [−0.022, +0.048]) but ends the day
+  with more inventory (+$83,673 [+53,590, +111,189] of |q_T|), because
+  its skew fades to 0 at the close. The headline keeps the closed-form,
+  infinite-horizon quotes.
 
 A stage is DONE only when its tests pass AND its result is reproducible from a
 single command. See `docs/06-testing.md`.

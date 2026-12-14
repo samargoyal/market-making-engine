@@ -854,6 +854,318 @@ committed).
 law makes the headline's net PnL slightly worse, not better. Every number
 above is beside the headline, not in it.
 
+## The Avellaneda–Stoikov paper checks (AS-1 to AS-3)
+
+Three checks taken from the paper itself. Each was written into docs/02 and
+committed before it ran; none changes the headline.
+- **AS-1** runs our engine in the paper's own simulated world.
+- **AS-2** compares our closed-form quotes with the exact solution
+  when inventory is capped.
+- **AS-3** compares our infinite-horizon mode with a finite horizon of one
+  session.
+
+### AS-1: our engine in the paper's own world
+
+<!-- AUTO:as1_paper -->
+SYNTHETIC: the paper's model world (Avellaneda & Stoikov 2008, section 3.3), not market data. sigma = 2, S0 = 100, T = 1, dt = 0.005, A = 140, k = 1.5; one share per fill with probability lambda(delta)·dt; PnL = cash + q_T·S_T; 1000 seeded paths, the same for both strategies. Our quotes read the clock of the last step seen, so T − t lags the paper's by at most one step (dt). Paper: Quantitative Finance 8(3), Tables 1–3, read from the journal PDF.
+
+Match rule (fixed before the run): means within 3·√2·std/√1000 of the paper's; standard deviations within 10%.
+
+| gamma | strategy | spread (ours / paper) | profit (ours / paper) | std profit | final q | std final q | fills | matches |
+|---|---|---|---|---|---|---|---|---|
+| 0.1 (primary) | inventory | 1.49 / 1.49 | 64.6 / 65.0 | 6.5 / 6.6 | -0.08 / 0.08 | 2.9 / 2.9 | 96.9 | all |
+| 0.1 (primary) | symmetric | 1.49 / 1.49 | 68.2 / 68.4 | 13.2 / 12.7 | -0.15 / 0.26 | 8.2 / 8.4 | 91.6 | all |
+| 0.01 | inventory | 1.35 / 1.35 | 68.1 / 68.6 | 9.0 / 8.7 | -0.16 / 0.12 | 5.1 / 5.1 | 102.1 | all |
+| 0.01 | symmetric | 1.35 / 1.35 | 68.4 / 68.8 | 13.6 / 12.8 | -0.13 / 0.09 | 8.6 / 8.7 | 101.8 | all |
+| 1 | inventory | 3.04 / 3.02 | 31.1 / 31.4 | 4.8 / 5.0 | -0.05 / 0.02 | 1.6 / 1.7 | 55.6 | all |
+| 1 | symmetric | 3.04 / 3.02 | 43.3 / 44.0 | 11.2 / 11.0 | -0.22 / 0.00 | 5.0 / 5.1 | 28.5 | all |
+
+The final-inventory distributions: `outputs/robustness/as_paper/summary.md`.
+<!-- /AUTO:as1_paper -->
+
+**What it says.** In the paper's world, our engine reproduces the paper:
+every row of its Tables 1–3 matches by the rule fixed before the run. The
+paper's point holds too. At γ = 0.1 the inventory strategy gives up a
+little mean profit against the symmetric one (64.6 against 68.2) for half
+the standard deviation (6.5 against 13.2).
+
+The one visible gap is the γ = 1 spread, 3.04 against the paper's 3.02.
+Our quotes read the clock of the last step seen, so T − t averages about
+one step longer than the paper's. That adds about γσ²·dt = 0.02 to the
+spread. The gap is inside the match rule.
+
+**Which of the paper's assumptions fail on real data.** In the paper's
+world a maker earns the spread: about 65 on about 97 one-share fills at a
+1.49 spread. On real data it does not. Each row of the table below is an
+assumption of the paper's world, beside what the headline runs measure.
+
+<!-- AUTO:as1_real -->
+Pre-registered in docs/02 (AS-1, 'Then'). Each row is an assumption of the Avellaneda–Stoikov paper's simulated world, beside what the headline runs find (queue model, order mode). Rows marked 'mean' are means over stock-days with 95% cluster-bootstrap intervals over stocks; the others are medians over stock-days [10th, 90th percentile]. Nothing here is a test; it describes the gap.
+
+| paper's assumption | measured on real data | large-tick | small-tick | all but the stress case | stress case (BYND) |
+|---|---|---|---|---|---|
+| fills independent of the next price move (adverse selection 0) | adverse selection / effective half-spread, queue model (mean) | +1.70 [+1.65, +1.76] | +1.91 [+1.80, +2.03] | +1.81 [+1.74, +1.88] | +1.74 [n/a, n/a] |
+| fills independent of the next price move (adverse selection 0) | realized half-spread, bps of price, queue model (mean) | -1.49 [-2.24, -0.93] | -1.95 [-2.56, -1.42] | -1.72 [-2.18, -1.31] | -3.55 [n/a, n/a] |
+| fills independent of the next price move (adverse selection 0) | adverse selection / effective half-spread, IntensityFill (flow-blind, as the paper) | +0.00 [-0.02, +0.02] | +0.00 [-0.02, +0.02] | +0.00 [-0.02, +0.02] | -0.00 [-0.01, +0.01] |
+| fill probability depends only on the distance from the mid | our fills per market order reaching the touch, queue model | 0.231 [0.161, 0.290] | 0.080 [0.052, 0.117] | 0.140 [0.060, 0.273] | 0.097 [0.073, 0.114] |
+| fill probability depends only on the distance from the mid | the same, IntensityFill | 0.646 [0.599, 0.675] | 0.856 [0.717, 1.000] | 0.709 [0.614, 0.956] | 0.982 [0.946, 1.011] |
+| fill probability depends only on the distance from the mid | queue model ÷ IntensityFill | 0.36 [0.25, 0.45] | 0.09 [0.06, 0.15] | 0.20 [0.07, 0.42] | 0.10 [0.08, 0.12] |
+| continuous prices | share of time the spread is one tick | 0.83 [0.64, 0.92] | 0.18 [0.01, 0.44] | 0.48 [0.06, 0.91] | 0.03 [0.01, 0.06] |
+| continuous prices | large-tick stock-days (median spread one tick: the quote sits at the touch) | 164 of 164 | 0 of 169 | 164 of 333 | 0 of 5 |
+| one share per fill | quote size, shares ($20,000 at the open) | 492 [127, 1,930] | 187 [71, 432] | 298 [94, 1,002] | 174 [112, 253] |
+| one share per fill | mean fill as a share of the quote size (partial fills) | 0.22 [0.08, 0.58] | 0.34 [0.16, 0.58] | 0.27 [0.11, 0.58] | 0.33 [0.29, 0.42] |
+| constant sigma (a Brownian mid) | sigma per √s at 1 s ÷ at 30 min (volatility signature) | 1.08 [0.77, 1.57] | 1.04 [0.72, 1.60] | 1.07 [0.75, 1.59] | 0.79 [0.68, 1.13] |
+| constant sigma (a Brownian mid) | 30 min intervals in a day (the 30 min sigma's relative sampling error is about 1/√(2n)) | 12 [12, 12] | 12 [12, 12] | 12 [12, 12] | 12 [12, 12] |
+| constant sigma (a Brownian mid) | sigma, this day ÷ the previous sample day (Stage 6 pairs) | 0.92 [0.49, 1.43] | 1.01 [0.57, 1.89] | 0.94 [0.52, 1.78] | 0.60 [0.33, 0.98] |
+<!-- /AUTO:as1_real -->
+
+- **Fills independent of the next price move.** This is the assumption
+  that decides the result.
+  - In the paper, a fill tells you nothing about where the price goes
+    next, so adverse selection is 0 by construction.
+  - On real prices, the paper's own fill rule gives the same answer.
+    IntensityFill fills on distance alone, as the paper does, and its
+    adverse selection is about 0.
+  - With true queue position it is 1.81 times the effective
+    half-spread, so the realized half-spread is −1.72 bps. A queue fill
+    comes only after the flow has cleared the queue ahead of us, and
+    those are the fills the price then moves against.
+- **Fill probability depends only on the distance.** The queue model takes
+  0.14 of the market orders that reach our touch; IntensityFill takes
+  0.71. The median ratio is 0.20: 0.36 on large-tick stocks and 0.09 on
+  small-tick ones.
+- **Continuous prices.** On large-tick stocks the spread is one tick 83%
+  of the time (median). There, a quote can only sit at the touch, half a
+  tick from the mid, whatever the formula says. The formula's spread is
+  not something the maker can set.
+- **One share per fill.** Our quotes are $20,000 a side, a median of 298
+  shares. The mean fill is 0.27 of the quote, so most fills are partial.
+- **A constant sigma.** Within the day the volatility signature is flat at
+  the median: sigma per √s at 1 s is 1.07 times its value at 30 min. It
+  varies across stock-days (10th to 90th percentile 0.75 to 1.59), but the
+  30-min sigma rests on 12 intervals a day, so much of that spread is
+  sampling error. Across days sigma does move: against the previous sample
+  day, the 10th to 90th percentile of its ratio is 0.52 to 1.78. Under
+  calibration sigma cancels out of the posted quotes, so this assumption
+  matters less here than the first two.
+
+### AS-2: the exact quotes with an inventory limit
+
+The paper's quotes are an approximation. With an inventory limit, the
+problem has an exact solution (Guéant, Lehalle and Fernandez-Tapia, 2013):
+a matrix exponential, solved here without approximation and checked
+against a brute-force integration of the HJB equation.
+
+#### In the paper's world, with a limit of 5 shares
+
+<!-- AUTO:as2_world -->
+SYNTHETIC: the AS-1 world with |q| <= 5 shares, one share per fill, gamma = 0.1, finite horizon T = 1; 1000 seeded paths, the same for both. Exact = Guéant–Lehalle–Fernandez-Tapia (2013), solved as a matrix exponential; closed form = our ASQuoter in finite mode. Both are behind the same cap: a side is pulled at the limit.
+
+##### Quotes: distance from the mid
+
+At t = 0 (T − t = 1):
+
+| q | bid: closed form | bid: exact | ask: closed form | ask: exact |
+|---|---|---|---|---|
+| -5 | -1.155 | 0.165 | pulled | pulled |
+| -4 | -0.755 | 0.368 | 2.445 | 1.126 |
+| -3 | -0.355 | 0.471 | 2.045 | 0.923 |
+| -2 | 0.045 | 0.546 | 1.645 | 0.820 |
+| -1 | 0.445 | 0.613 | 1.245 | 0.744 |
+| +0 | 0.845 | 0.678 | 0.845 | 0.678 |
+| +1 | 1.245 | 0.744 | 0.445 | 0.613 |
+| +2 | 1.645 | 0.820 | 0.045 | 0.546 |
+| +3 | 2.045 | 0.923 | -0.355 | 0.471 |
+| +4 | 2.445 | 1.126 | -0.755 | 0.368 |
+| +5 | pulled | pulled | -1.155 | 0.165 |
+
+At t = 0.5 (T − t = 0.5):
+
+| q | bid: closed form | bid: exact | ask: closed form | ask: exact |
+|---|---|---|---|---|
+| -5 | -0.255 | 0.165 | pulled | pulled |
+| -4 | -0.055 | 0.368 | 1.545 | 1.126 |
+| -3 | 0.145 | 0.471 | 1.345 | 0.923 |
+| -2 | 0.345 | 0.546 | 1.145 | 0.820 |
+| -1 | 0.545 | 0.613 | 0.945 | 0.744 |
+| +0 | 0.745 | 0.678 | 0.745 | 0.678 |
+| +1 | 0.945 | 0.744 | 0.545 | 0.613 |
+| +2 | 1.145 | 0.820 | 0.345 | 0.546 |
+| +3 | 1.345 | 0.923 | 0.145 | 0.471 |
+| +4 | 1.545 | 1.126 | -0.055 | 0.368 |
+| +5 | pulled | pulled | -0.255 | 0.165 |
+
+##### Inventory
+
+| quoter | std final q | share of steps at the limit | median / 90% / 99% of |q| over all steps | final q distribution |
+|---|---|---|---|---|
+| closed form | 2.56 | 0.005 | 1 / 2 / 4 | -5: 33, -4: 62, -3: 104, -2: 122, -1: 130, 0: 126, 1: 130, 2: 120, 3: 77, 4: 60, 5: 36 |
+| exact | 2.21 | 0.006 | 1 / 3 / 4 | -5: 10, -4: 40, -3: 103, -2: 130, -1: 159, 0: 145, 1: 162, 2: 118, 3: 76, 4: 39, 5: 18 |
+
+##### PnL
+
+| quoter | mean PnL | std PnL | mean spread | fills per path |
+|---|---|---|---|---|
+| closed form | 64.40 | 6.49 | 1.494 | 96.7 |
+| exact | 66.95 | 6.80 | 1.366 | 102.4 |
+<!-- /AUTO:as2_world -->
+
+**What it says.** The two quoters behave differently near the limit.
+- **The closed form skews much harder.** At t = 0 it moves both quotes
+  0.4 per share of inventory. The exact solution moves them about 0.07
+  per share near q = 0, rising to 0.2 next to the limit.
+- **The closed form quotes through the mid.** At t = 0, from three shares
+  out, one of its distances is negative: a maker long three shares offers
+  below the mid. The paper's world has no tick grid and no post-only rule,
+  and its fill probability is min(1, λ·dt). So that quote fills at the
+  next step with certainty. The exact quotes always stay on their own
+  side.
+- **The exact solution does better on both counts, on the same 1000
+  paths.** It earns 66.95 against 64.40, with a smaller inventory std
+  (2.21 against 2.56), more fills (102.4 against 96.7) and a tighter mean
+  spread (1.366 against 1.494). Its PnL std is slightly higher (6.80
+  against 6.49).
+
+The exact quotes are the same at t = 0 and t = 0.5. Its matrix's spectral
+gap is 11.6, so the quotes stay stationary until about 0.2 before T. For
+most of a session, then, the exact finite-horizon solution is its ergodic
+(T → ∞) limit. The basket half below uses that limit.
+
+#### On the 13-stock basket (2019-07-30)
+
+<!-- AUTO:as2_basket -->
+**Reading (fixed in docs/02):** Net PnL per traded notional (bps): exact − closed form -0.253 [-0.710, +0.134] over 12 non-stress stocks: the exact solution does not change the result. Inventory std (share of the cap): exact − closed form +0.010 [-0.017, +0.037] over 12 non-stress stocks: the exact solution does not change the result. Otherwise our closed-form approximation is adequate for the purpose.
+
+| stock | tick | posted quotes differ | fills (closed form / exact) | adverse / effective | net PnL, bps of notional | inventory std, share of cap |
+|---|---|---|---|---|---|---|
+| AMD | large-tick | 43.7% | 5,543 / 55 | 1.62 / 2.26 | -0.93 / -2.94 | 0.050 / 0.023 |
+| PFE | large-tick | 43.4% | 8,748 / 2,124 | 1.44 / 0.67 | -0.82 / +0.23 | 0.061 / 0.065 |
+| MU | large-tick | 53.5% | 5,463 / 216 | 1.52 / 1.55 | -0.64 / -0.77 | 0.048 / 0.013 |
+| INTC | large-tick | 45.5% | 3,592 / 117 | 1.61 / 2.30 | -0.66 / -1.93 | 0.049 / 0.007 |
+| AAPL | large-tick | 25.5% | 7,455 / 3,895 | 1.67 / 1.43 | -0.21 / -0.15 | 0.092 / 0.109 |
+| MSFT | large-tick | 45.0% | 4,688 / 563 | 1.83 / 1.53 | -0.32 / -0.42 | 0.053 / 0.038 |
+| FB | small-tick | 26.7% | 3,511 / 2,703 | 1.93 / 2.12 | -0.59 / -0.45 | 0.078 / 0.126 |
+| TSLA | small-tick | 72.7% | 2,209 / 2,171 | 2.07 / 1.68 | -1.68 / -1.61 | 0.093 / 0.185 |
+| NFLX | small-tick | 71.9% | 1,976 / 1,864 | 2.21 / 2.40 | -1.61 / -2.08 | 0.089 / 0.160 |
+| AMZN | small-tick | 97.8% | 2,119 / 2,174 | 1.73 / 1.76 | -0.53 / -0.76 | 0.086 / 0.165 |
+| SPY | large-tick | 35.4% | 8,035 / 376 | 1.34 / 0.92 | -0.07 / -0.00 | 0.057 / 0.024 |
+| QQQ | large-tick | 40.8% | 2,713 / 88 | 1.43 / 1.52 | -0.12 / -0.33 | 0.055 / 0.013 |
+| BYND | stress | 96.3% | 4,796 / 5,455 | 2.01 / 2.15 | -5.81 / -8.90 | 0.163 / 0.402 |
+
+Per stock, with inventory half-lives and the exact inputs: `outputs/robustness/as_exact/summary.md`.
+<!-- /AUTO:as2_basket -->
+
+**What it says.** By the rule fixed before the run, the exact solution
+**does not change the result**, so our closed form is adequate for the
+purpose.
+- Exact − closed form, over the 12 non-stress stocks:
+  - net PnL per traded notional: −0.253 bps [−0.710, +0.134];
+  - inventory std: +0.010 of the cap [−0.017, +0.037].
+- The PnL interval is wide. One day and 12 stocks cannot rule out the
+  exact quotes doing up to 0.7 bps worse, or 0.13 better.
+
+Three things the pooled numbers hide:
+
+1. **On large-tick stocks the comparison is mostly about the tick grid.**
+   - The calibration backs κ out so that the closed form's half-spread
+     at q = 0 is exactly h: half a tick on a one-tick market.
+   - With the same γ, κ, σ and A, the exact quotes at q = 0 sit 0.525¢
+     to 0.547¢ from the mid: 5–9% beyond half a tick.
+   - When the spread is one tick, passive rounding puts such a quote a
+     full tick behind the touch. So the exact quoter's fills fall by 48%
+     (AAPL) to 99% (AMD) on all eight large-tick stocks.
+2. **The pooled inventory std hides two opposite effects.**
+   - Near q = 0, the exact quotes skew 0.30 to 0.52 times as hard per
+     lot as the closed form, as in the simulated world (0.30 to 0.32 on
+     the small-tick stocks).
+   - On the four small-tick stocks, where the exact quoter fills 77% to
+     103% as often as the closed form, its inventory std is 1.6 to 2.0
+     times the closed form's.
+   - On six of the eight large-tick stocks it is lower, because the
+     exact quoter barely trades there.
+3. **A κ refitted for the exact model** (so that its own q = 0 distance
+   is h) would remove the first effect. That comparison was not
+   pre-registered and was not run.
+
+PFE's exact run ends slightly positive (+0.23 bps). That is one stock on
+one day with no interval, and we draw nothing from it.
+
+### AS-3: a finite horizon of one session
+
+The paper's own quotes have a horizon: the inventory skew and part of the
+spread scale with the time left, T − t. Our headline uses the
+infinite-horizon form with a fixed holding time. AS-3 runs the finite form
+over one session. It is calibrated so that at mid-session it
+quotes exactly as the headline does (about 12:45).
+
+<!-- AUTO:as3_basket -->
+**Reading (fixed in docs/02):** Net PnL per traded notional (bps): finite − infinite +0.015 [-0.022, +0.048] over 12 non-stress stocks: finite mode does not change the result. |q_T| notional ($): finite − infinite +83,673 [+53,590, +111,189] over 12 non-stress stocks: finite mode CHANGES the result.
+
+| stock | tick | fills (infinite / finite) | adverse / effective | net PnL, bps of notional | inventory std, share of cap | |q_T| notional ($) |
+|---|---|---|---|---|---|---|
+| AMD | large-tick | 5,543 / 3,532 | 1.62 / 1.55 | -0.93 / -0.86 | 0.050 / 0.044 | 20,251 / 440 |
+| PFE | large-tick | 8,748 / 7,384 | 1.44 / 1.52 | -0.82 / -0.93 | 0.061 / 0.052 | 26,242 / 52,756 |
+| MU | large-tick | 5,463 / 3,286 | 1.52 / 1.51 | -0.64 / -0.56 | 0.048 / 0.039 | 14,667 / 44,665 |
+| INTC | large-tick | 3,592 / 2,761 | 1.61 / 1.62 | -0.66 / -0.61 | 0.049 / 0.041 | 5,583 / 83,384 |
+| AAPL | large-tick | 7,455 / 7,468 | 1.67 / 1.67 | -0.21 / -0.22 | 0.092 / 0.087 | 87,725 / 184,850 |
+| MSFT | large-tick | 4,688 / 4,208 | 1.83 / 1.80 | -0.32 / -0.31 | 0.053 / 0.050 | 13,615 / 116,078 |
+| FB | small-tick | 3,511 / 3,498 | 1.93 / 2.01 | -0.59 / -0.53 | 0.078 / 0.078 | 5,517 / 115,865 |
+| TSLA | small-tick | 2,209 / 2,089 | 2.07 / 2.21 | -1.68 / -1.62 | 0.093 / 0.112 | 1,211 / 98,838 |
+| NFLX | small-tick | 1,976 / 1,828 | 2.21 / 2.24 | -1.61 / -1.53 | 0.089 / 0.125 | 23,469 / 145,054 |
+| AMZN | small-tick | 2,119 / 2,018 | 1.73 / 1.92 | -0.53 / -0.57 | 0.086 / 0.152 | 34,192 / 77,882 |
+| SPY | large-tick | 8,035 / 6,014 | 1.34 / 1.41 | -0.07 / -0.06 | 0.057 / 0.056 | 301 / 146,494 |
+| QQQ | large-tick | 2,713 / 1,327 | 1.43 / 1.48 | -0.12 / -0.21 | 0.055 / 0.047 | 18,411 / 188,960 |
+| BYND | stress | 4,796 / 4,454 | 2.01 / 2.01 | -5.81 / -5.21 | 0.163 / 0.198 | 29,202 / 190,008 |
+
+By hour, pooled over the non-stress stocks (fills summed; the other two columns are medians over stocks):
+
+| hour (ET) | fills, infinite | fills, finite | inventory std, finite ÷ infinite | Δ net PnL, finite − infinite (bps of notional) |
+|---|---|---|---|---|
+| 9:30-10:30 | 21,042 | 16,986 | 0.74 | -0.02 |
+| 10:30-11:30 | 8,773 | 5,536 | 0.75 | +0.00 |
+| 11:30-12:30 | 6,087 | 2,546 | 0.73 | -0.02 |
+| 12:30-13:30 | 4,654 | 4,199 | 1.01 | +0.04 |
+| 13:30-14:30 | 5,762 | 5,746 | 1.04 | -0.00 |
+| 14:30-15:30 | 4,706 | 4,698 | 1.00 | +0.00 |
+| 15:30-16:00 | 5,028 | 5,702 | 1.70 | +0.05 |
+
+Per stock, with inventory half-lives and the exact inputs: `outputs/robustness/as_finite/summary.md`.
+<!-- /AUTO:as3_basket -->
+
+**What it says.** By the rule fixed before the run:
+- **Net PnL: no change.** Finite − infinite is +0.015 bps [−0.022,
+  +0.048], so our infinite mode loses nothing on PnL.
+- **Closing inventory: the finite mode CHANGES the result, for the
+  worse.** It ends the day with more inventory: +$83,673 [+53,590,
+  +111,189] of |q_T|, against a cap of $200,000. That happens on 11 of
+  the 12 stocks; AMD is the exception.
+
+Why the finite mode ends the day less flat:
+- The paper's objective has no terminal penalty. Inventory is marked at
+  the mid at T.
+- So the finite skew fades to 0 toward the close, and nothing pulls the
+  inventory back.
+- In the last half hour its inventory std is 1.70 times the infinite
+  mode's (median over stocks). Before mid-session, when the skew is up
+  to twice as strong, it is about 0.74 times.
+- The flat 1 bp exit charge is already in net PnL, which is why the extra
+  inventory barely moves it. A square-root unwind cost (Stage 7) of these
+  larger positions was not computed.
+
+Fills fall mainly before mid-session: 21,042 against 16,986 in the first
+hour, and 6,087 against 2,546 from 11:30 to 12:30.
+- Before mid-session the finite half-spread is above h. That is the same
+  tick-grid edge as in AS-2: on a one-tick market the quote goes a tick
+  behind the touch.
+- After it, the half-spread is below h, and post-only rounding keeps the
+  quote at the touch. From 13:30 to 15:30 fills are within 1% of the
+  infinite mode's; in the last half hour they are 13% higher.
+
+**Reading for the headline.** Neither check changes the headline's
+conclusion, and the headline keeps its closed-form, infinite-horizon
+quotes. The paper's simulated world and our real-data results differ
+because of how fills arrive, not because of the quoting formula.
+
 ## Selection check: a day run with its own top 50
 
 The fixed list was chosen on 2019-07-30. Days before that date therefore carry
@@ -880,10 +1192,12 @@ _Not run._
 
 Every number in this report should be read with these limitations in mind.
 
-1. **Calibration is in-sample.** Each stock-day is calibrated on that same
-   day: the quotes sit at the day's median touch half-spread, with a linear
-   inventory skew. The out-of-sample check covers only 13 stocks, from
-   2019-07-30 to 2019-08-30 (day 1's parameters run unchanged on day 2).
+1. **The headline's calibration is in-sample.** Each stock-day is
+   calibrated on that same day: the quotes sit at the day's median touch
+   half-spread, with a linear inventory skew. Stage 6 reruns 288
+   stock-days with the previous sample day's parameters, and the
+   conclusion still holds (see Stage 6). Those days are 12 to 125 days
+   apart, so this is not a day-to-day walk-forward.
 2. **The mid is the venue's own.** Markouts and the mid use Nasdaq's book
    only, not the consolidated best bid and offer across all exchanges.
 3. **No fees or rebates by default.** The headline results carry no exchange

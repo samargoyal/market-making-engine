@@ -42,3 +42,22 @@ def test_every_block_in_the_targets_is_generated(M):
         found = set(M.PATTERN.findall(path.read_text(encoding="utf-8")) and
                     [m.group("name") for m in M.PATTERN.finditer(path.read_text(encoding="utf-8"))])
         assert found <= names, (path, found - names)
+
+
+def test_demote_moves_only_headings(M):
+    assert M._demote(["## A", "text #1", "### B"], 2) == ["#### A", "text #1", "##### B"]
+
+
+def test_as3_hours_pool_the_non_stress_stocks(M):
+    def stock(sym, stress, inf_fills, fin_fills, inf_std, fin_std, inf_pnl, fin_pnl):
+        hour = {"span": [34200.0, 37800.0]}
+        return {"symbol": sym, "stress": stress,
+                "infinite": {"hours": [{**hour, "n_fills": inf_fills, "inventory_std": inf_std,
+                                        "pnl_bps_of_notional": inf_pnl}]},
+                "finite": {"hours": [{**hour, "n_fills": fin_fills, "inventory_std": fin_std,
+                                      "pnl_bps_of_notional": fin_pnl}]}}
+    rows = [stock("A", False, 10, 12, 100.0, 50.0, -1.0, -0.5), stock("B", False, 5, 4, 10.0, 10.0, -2.0, -2.0),
+            stock("Z", True, 999, 0, 1.0, 9.0, 0.0, 9.0)]
+    out = M._as3_hours(rows)
+    # fills summed over A and B; inventory std ratio median of 0.5 and 1.0; Δ PnL median of +0.5 and 0
+    assert out[-1] == "| 9:30-10:30 | 15 | 16 | 0.75 | +0.25 |"

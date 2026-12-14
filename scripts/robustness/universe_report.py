@@ -308,6 +308,113 @@ def unwind_lines(rows: list[dict]) -> tuple[list[str], dict]:
     return lines + [""], stats
 
 
+def paper_fields(rec: dict) -> dict:
+    """AS-1's real-data numbers from one stock-day's universe record: what the
+    Avellaneda–Stoikov paper's world assumes away (docs/02, AS-1 'Then')."""
+    bt = rec.get("backtest") or {}
+    q, i, sz = bt.get("queue") or {}, bt.get("intensity") or {}, bt.get("sizing") or {}
+    ours = q.get("ours") or {}
+    n, vol, qs = ours.get("n_fills"), ours.get("volume"), sz.get("quote_size")
+    sig = sorted((s["interval"], s["sigma"], s.get("n_intervals")) for s in rec.get("volatility_signature") or []
+                 if _finite(s.get("sigma")) and s["sigma"] > 0)
+    spread = (rec.get("facts") or {}).get("spread") or {}
+    return {
+        "as1_quote_shares": qs if qs else math.nan,
+        "as1_fill_share_of_quote": vol / n / qs if n and vol and qs else math.nan,
+        "as1_fills_per_hit_queue": (q.get("activity") or {}).get("fills_per_market_hit_step", math.nan),
+        "as1_fills_per_hit_intensity": (i.get("activity") or {}).get("fills_per_market_hit_step", math.nan),
+        "as1_share_1_tick": spread.get("share_1_tick", math.nan),
+        "as1_sigma_short_over_long": sig[0][1] / sig[-1][1] if len(sig) > 1 else math.nan,
+        "as1_sigma_long_n": sig[-1][2] if len(sig) > 1 and sig[-1][2] else math.nan,
+        "as1_sigma_intervals": [sig[0][0], sig[-1][0]] if len(sig) > 1 else None,
+    }
+
+
+def _med_range(vals, spec: str) -> str:
+    """Median [10th, 90th percentile] over stock-days."""
+    vals = [v for v in vals if v is not None and math.isfinite(v)]
+    if not vals:
+        return "n/a"
+    p10, med, p90 = np.percentile(vals, [10, 50, 90])
+    return f"{C.num(med, spec)} [{C.num(p10, spec)}, {C.num(p90, spec)}]"
+
+
+def paper_lines(rows: list[dict]) -> tuple[list[str], dict]:
+    """AS-1's list: each assumption of the paper's world beside what the
+    headline runs find on real data."""
+    rows = [r for r in rows if "as1_fill_share_of_quote" in r]
+    if not rows:
+        return [], {}
+    gs = groups(rows)
+    iv = next((r["as1_sigma_intervals"] for r in rows if r.get("as1_sigma_intervals")), None)
+    lo, hi = (f"{iv[0]:g} s", f"{iv[1] / 60:g} min" if iv[1] >= 60 else f"{iv[1]:g} s") if iv else ("?", "?")
+    lines = ["### AS-1: the paper's assumptions on real data", "",
+             "Pre-registered in docs/02 (AS-1, 'Then'). Each row is an assumption of the "
+             "Avellaneda–Stoikov paper's simulated world, beside what the headline runs find "
+             "(queue model, order mode). Rows marked 'mean' are means over stock-days with 95% "
+             "cluster-bootstrap intervals over stocks; the others are medians over stock-days "
+             "[10th, 90th percentile]. Nothing here is a test; it describes the gap.", "",
+             "| paper's assumption | measured on real data | " + " | ".join(g for g, _ in gs) + " |",
+             "|---|---|" + "---|" * len(gs)]
+    stats = {g: {} for g, _ in gs}
+
+    def add(assumption: str, what: str, cell):
+        cells = []
+        for g, rs in gs:
+            text, value = cell(rs)
+            stats[g][what] = value
+            cells.append(text)
+        lines.append(f"| {assumption} | {what} | " + " | ".join(cells) + " |")
+
+    def mean_ci(key, spec):
+        def cell(rs):
+            s = cluster_bootstrap(rs, key)
+            return _mean_ci(s, spec), s
+        return cell
+
+    def med(get, spec):
+        def cell(rs):
+            vals = [get(r) for r in rs]
+            vals = [v for v in vals if v is not None and math.isfinite(v)]
+            return _med_range(vals, spec), (float(np.median(vals)) if vals else math.nan)
+        return cell
+
+    def intensity(key):
+        return lambda r: (r.get("intensity") or {}).get(key)
+
+    def ratio(r):
+        a, b = r.get("as1_fills_per_hit_queue"), r.get("as1_fills_per_hit_intensity")
+        return a / b if _finite(a) and _finite(b) and b > 0 else math.nan
+
+    fills_free = "fills independent of the next price move (adverse selection 0)"
+    add(fills_free, "adverse selection / effective half-spread, queue model (mean)",
+        mean_ci("adverse_over_half_spread", "+.2f"))
+    add(fills_free, "realized half-spread, bps of price, queue model (mean)", mean_ci("realized_bps", "+.2f"))
+    add(fills_free, "adverse selection / effective half-spread, IntensityFill (flow-blind, as the paper)",
+        med(intensity("adverse_over_half_spread"), "+.2f"))
+    by_distance = "fill probability depends only on the distance from the mid"
+    add(by_distance, "our fills per market order reaching the touch, queue model",
+        med(lambda r: r.get("as1_fills_per_hit_queue"), ".3f"))
+    add(by_distance, "the same, IntensityFill", med(lambda r: r.get("as1_fills_per_hit_intensity"), ".3f"))
+    add(by_distance, "queue model ÷ IntensityFill", med(ratio, ".2f"))
+    add("continuous prices", "share of time the spread is one tick",
+        med(lambda r: r.get("as1_share_1_tick"), ".2f"))
+    add("continuous prices", "large-tick stock-days (median spread one tick: the quote sits at the touch)",
+        lambda rs: (f"{sum(r['tick_type'] == 'large-tick' for r in rs)} of {len(rs)}",
+                    sum(r["tick_type"] == "large-tick" for r in rs)))
+    add("one share per fill", "quote size, shares ($20,000 at the open)",
+        med(lambda r: r.get("as1_quote_shares"), ",.0f"))
+    add("one share per fill", "mean fill as a share of the quote size (partial fills)",
+        med(lambda r: r.get("as1_fill_share_of_quote"), ".2f"))
+    add("constant sigma (a Brownian mid)", f"sigma per √s at {lo} ÷ at {hi} (volatility signature)",
+        med(lambda r: r.get("as1_sigma_short_over_long"), ".2f"))
+    add("constant sigma (a Brownian mid)", f"{hi} intervals in a day (the {hi} sigma's relative sampling error is about 1/√(2n))",
+        med(lambda r: r.get("as1_sigma_long_n"), ".0f"))
+    add("constant sigma (a Brownian mid)", "sigma, this day ÷ the previous sample day (Stage 6 pairs)",
+        med(lambda r: r.get("wf_ratio_sigma"), ".2f"))
+    return lines + [""], stats
+
+
 def _read(path: Path):
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
@@ -373,6 +480,7 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
             **queue_position_fields(qp_by.get(s["symbol"])),
             **walk_forward_fields(wf_by.get(s["symbol"]), s["open_mid"]),
             **unwind_fields(uw_by.get(s["symbol"])),
+            **paper_fields(rec),
         })
     excluded = [{"date": date, "symbol": sym,
                  "reason": exclusion_reason(
@@ -954,6 +1062,8 @@ def report(blocks: dict[str, list[tuple[dict, list[dict], list[dict]]]]) -> tupl
         lines += [""] + wf_lines if wf_lines else []
         uw_lines, uw_stats = unwind_lines(rows)
         lines += [""] + uw_lines if uw_lines else []
+        as1_lines, as1_stats = paper_lines(rows)
+        lines += [""] + as1_lines if as1_lines else []
         misses = [r for r in rows if r["conclusion_holds"] is False]
         low = float(np.median([r["n_fills"] for r in rows])) if rows else 0.0
         lines += ["", "### Stock-days where the conclusion is not confirmed", "",
@@ -974,7 +1084,7 @@ def report(blocks: dict[str, list[tuple[dict, list[dict], list[dict]]]]) -> tupl
         data[name] = {"days": [d for d, _, _ in days], "groups": stats, "rows": rows,
                       "excluded": excluded, "toxicity": tox_stats, "signal_power": sp_stats,
                       "microprice": mp_stats, "queue_position": qp_stats,
-                      "walk_forward": wf_stats, "unwind": uw_stats}
+                      "walk_forward": wf_stats, "unwind": uw_stats, "as1_real_data": as1_stats}
     return lines, data
 
 

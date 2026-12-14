@@ -294,7 +294,111 @@ def blocks() -> dict[str, list[str]]:
         or ["_Pending._"],
         "stage6_universe": _from_universe_summary("### Stage 6: walk-forward") or ["_Pending._"],
         "stage7_universe": _from_universe_summary("### Stage 7: the unwind cost") or ["_Pending._"],
+        "as1_paper": block_as1_paper(),
+        "as1_real": _from_universe_summary("### AS-1: the paper's assumptions on real data") or ["_Pending._"],
+        "as2_world": block_as2_world(),
+        "as2_basket": block_as_basket("as_exact"),
+        "as3_basket": block_as_basket("as_finite"),
     }
+
+
+AS_PAPER = ROB / "as_paper" / "summary.md"
+
+
+def _demote(lines: list[str], by: int = 1) -> list[str]:
+    """Headings ``by`` levels down, to sit under the report's own headings."""
+    return ["#" * by + x if re.match(r"^#+ ", x) else x for x in lines]
+
+
+def block_as1_paper() -> list[str]:
+    """AS-1's table against the paper's (the inventory distributions stay in the summary)."""
+    lines = section(AS_PAPER, "## AS-1: our engine in the paper's own world")
+    if not lines:
+        return ["_Pending._"]
+    cut = next((i for i, x in enumerate(lines) if x.startswith("Final inventory distribution")), len(lines))
+    return _trim(lines[:cut]) + ["", "The final-inventory distributions: `outputs/robustness/as_paper/summary.md`."]
+
+
+def block_as2_world() -> list[str]:
+    lines = section(AS_PAPER, "## AS-2 (simulated half): exact quotes with an inventory limit against our "
+                              "closed form")
+    return _demote(lines, 2) or ["_Pending._"]
+
+
+def _pair(a: dict, b: dict, key: str, spec: str) -> str:
+    return f"{_f(a.get(key), spec)} / {_f(b.get(key), spec)}"
+
+
+def _as3_hours(rows: list[dict]) -> list[str]:
+    """AS-3 pooled by hour over the non-stress stocks: fills summed, and the
+    median finite ÷ infinite inventory std (unitless, so it pools)."""
+    hours: dict[tuple, dict] = {}
+    for r in rows:
+        if r["stress"]:
+            continue
+        fin = {tuple(h["span"]): h for h in r["finite"]["hours"]}
+        for h in r["infinite"]["hours"]:
+            f = fin.get(tuple(h["span"]))
+            if f is None:
+                continue
+            d = hours.setdefault(tuple(h["span"]), {"inf": 0, "fin": 0, "std": [], "pnl": []})
+            d["inf"] += h["n_fills"]
+            d["fin"] += f["n_fills"]
+            if h.get("inventory_std") and f.get("inventory_std") is not None:
+                d["std"].append(f["inventory_std"] / h["inventory_std"])
+            if h.get("pnl_bps_of_notional") is not None and f.get("pnl_bps_of_notional") is not None:
+                d["pnl"].append(f["pnl_bps_of_notional"] - h["pnl_bps_of_notional"])
+
+    def hhmm(sec):
+        return f"{int(sec // 3600):d}:{int(sec % 3600 // 60):02d}"
+
+    def med(v, spec):
+        v = [x for x in v if x is not None and math.isfinite(x)]
+        return _f(statistics.median(v), spec) if v else "n/a"
+    out = ["By hour, pooled over the non-stress stocks (fills summed; the other two columns are medians "
+           "over stocks):", "",
+           "| hour (ET) | fills, infinite | fills, finite | inventory std, finite ÷ "
+           "infinite | Δ net PnL, finite − infinite (bps of notional) |", "|---|---|---|---|---|"]
+    for span in sorted(hours):
+        d = hours[span]
+        out.append(f"| {hhmm(span[0])}-{hhmm(span[1])} | {d['inf']:,} | {d['fin']:,} | {med(d['std'], '.2f')} | "
+                   f"{med(d['pnl'], '+.2f')} |")
+    return out
+
+
+def block_as_basket(name: str) -> list[str]:
+    """AS-2's basket half (as_exact) or AS-3 (as_finite): the pre-declared
+    reading, then one compact row per stock."""
+    saved = _json(ROB / name / "results.json")
+    lead = lead_section(ROB / name / "summary.md", "**Reading (fixed in docs/02):**")
+    if not saved or not lead:
+        return ["_Pending._"]
+    rows = saved["stocks"]
+    tick = {r["symbol"]: ("stress" if r["stress"] else r["tick_type"]) for r in rows}
+    if name == "as_exact":
+        a, b = "approx", "exact"
+        out = ["| stock | tick | posted quotes differ | fills (closed form / exact) | adverse / effective | "
+               "net PnL, bps of notional | inventory std, share of cap |", "|---|---|---|---|---|---|---|"]
+        for r in rows:
+            d = r["decisions"]
+            out.append(f"| {r['symbol']} | {tick[r['symbol']]} | {100 * d['share_differ']:.1f}% | "
+                       f"{r[a]['n_fills']:,} / {r[b]['n_fills']:,} | "
+                       f"{_pair(r[a], r[b], 'adverse_over_half_spread', '.2f')} | "
+                       f"{_pair(r[a], r[b], 'pnl_bps_of_notional', '+.2f')} | "
+                       f"{_pair(r[a], r[b], 'inventory_std_of_cap', '.3f')} |")
+    else:
+        a, b = "infinite", "finite"
+        out = ["| stock | tick | fills (infinite / finite) | adverse / effective | net PnL, bps of notional | "
+               "inventory std, share of cap | |q_T| notional ($) |", "|---|---|---|---|---|---|---|"]
+        for r in rows:
+            out.append(f"| {r['symbol']} | {tick[r['symbol']]} | {r[a]['n_fills']:,} / {r[b]['n_fills']:,} | "
+                       f"{_pair(r[a], r[b], 'adverse_over_half_spread', '.2f')} | "
+                       f"{_pair(r[a], r[b], 'pnl_bps_of_notional', '+.2f')} | "
+                       f"{_pair(r[a], r[b], 'inventory_std_of_cap', '.3f')} | "
+                       f"{_pair(r[a], r[b], 'abs_q_T_notional', ',.0f')} |")
+        out += [""] + _as3_hours(rows)
+    rel = (ROB / name / "summary.md").relative_to(REPO_ROOT).as_posix()
+    return lead + [""] + out + ["", f"Per stock, with inventory half-lives and the exact inputs: `{rel}`."]
 
 
 def lead_section(path: Path, prefix: str) -> list[str]:

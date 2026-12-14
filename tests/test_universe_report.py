@@ -316,3 +316,39 @@ def test_unwind_fields_lines_and_the_pre_declared_reading(U):
     assert stats["reading"][0].startswith("square-root law, Y = 1 (primary): matters (lowers")
     _, stats = U.unwind_lines(rows(lambda i: uw_record(d_y1=(-1) ** i * 0.5)))
     assert "does not matter" in stats["reading"][0]
+
+
+def test_paper_fields_read_what_the_paper_assumes_away(U):
+    rec = {"backtest": {"queue": {"ours": {"n_fills": 4, "volume": 100.0},
+                                  "activity": {"fills_per_market_hit_step": 0.2}},
+                        "intensity": {"activity": {"fills_per_market_hit_step": 0.8}},
+                        "sizing": {"quote_size": 50}},
+           "volatility_signature": [{"interval": 1800.0, "sigma": 0.01, "n_intervals": 12},
+                                    {"interval": 1.0, "sigma": 0.012, "n_intervals": 23399},
+                                    {"interval": 60.0, "sigma": math.nan, "n_intervals": 389}],
+           "facts": {"spread": {"share_1_tick": 0.75}}}
+    f = U.paper_fields(rec)
+    assert f["as1_fill_share_of_quote"] == pytest.approx(100.0 / 4 / 50)   # mean fill 25 of a 50-share quote
+    assert f["as1_sigma_short_over_long"] == pytest.approx(1.2)            # sorted by interval; NaN skipped
+    assert f["as1_sigma_long_n"] == 12 and f["as1_sigma_intervals"] == [1.0, 1800.0]
+    assert (f["as1_fills_per_hit_queue"], f["as1_fills_per_hit_intensity"], f["as1_share_1_tick"]) == (0.2, 0.8, 0.75)
+    empty = U.paper_fields({})
+    assert all(math.isnan(empty[k]) for k in ("as1_fill_share_of_quote", "as1_sigma_short_over_long"))
+
+
+def test_paper_lines_put_each_assumption_beside_its_measure(U):
+    rows = []
+    for i, (sym, tick) in enumerate((("A", "large-tick"), ("B", "large-tick"), ("C", "small-tick"))):
+        r = row(sym, -1.0 - i, tick=tick)
+        r.update(U.paper_fields({}), intensity={"adverse_over_half_spread": 0.0}, wf_ratio_sigma=1.0 + i,
+                 as1_fills_per_hit_queue=0.1, as1_fills_per_hit_intensity=0.5, as1_fill_share_of_quote=0.3,
+                 as1_quote_shares=100.0 * (i + 1), as1_share_1_tick=0.9 if tick == "large-tick" else 0.1)
+        rows.append(r)
+    lines, stats = U.paper_lines(rows)
+    assert lines[0] == "### AS-1: the paper's assumptions on real data"
+    main = stats["all but the stress case"]
+    assert main["queue model ÷ IntensityFill"] == pytest.approx(0.2)
+    assert main["large-tick stock-days (median spread one tick: the quote sits at the touch)"] == 2
+    assert main["quote size, shares ($20,000 at the open)"] == pytest.approx(200.0)
+    assert stats["large-tick"]["share of time the spread is one tick"] == pytest.approx(0.9)
+    assert U.paper_lines([]) == ([], {})

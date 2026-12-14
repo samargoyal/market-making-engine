@@ -328,6 +328,27 @@ The record's linear charge equals |q_T| × mid_T × 1 bp on 338 of 338 stock-day
 **Reading, fixed before it ran (all but the stress case):** an unwind model matters for net PnL only if its Δ net PnL per traded notional has an interval excluding 0. square-root law, Y = 1 (primary): matters (lowers net PnL); square-root law, Y = 0.5: matters (lowers net PnL); square-root law, Y = 2: matters (lowers net PnL); propagator: matters (lowers net PnL). The Stage 3 conclusion is unaffected by construction.
 
 
+### AS-1: the paper's assumptions on real data
+
+Pre-registered in docs/02 (AS-1, 'Then'). Each row is an assumption of the Avellaneda–Stoikov paper's simulated world, beside what the headline runs find (queue model, order mode). Rows marked 'mean' are means over stock-days with 95% cluster-bootstrap intervals over stocks; the others are medians over stock-days [10th, 90th percentile]. Nothing here is a test; it describes the gap.
+
+| paper's assumption | measured on real data | large-tick | small-tick | all but the stress case | stress case (BYND) |
+|---|---|---|---|---|---|
+| fills independent of the next price move (adverse selection 0) | adverse selection / effective half-spread, queue model (mean) | +1.70 [+1.65, +1.76] | +1.91 [+1.80, +2.03] | +1.81 [+1.74, +1.88] | +1.74 [n/a, n/a] |
+| fills independent of the next price move (adverse selection 0) | realized half-spread, bps of price, queue model (mean) | -1.49 [-2.24, -0.93] | -1.95 [-2.56, -1.42] | -1.72 [-2.18, -1.31] | -3.55 [n/a, n/a] |
+| fills independent of the next price move (adverse selection 0) | adverse selection / effective half-spread, IntensityFill (flow-blind, as the paper) | +0.00 [-0.02, +0.02] | +0.00 [-0.02, +0.02] | +0.00 [-0.02, +0.02] | -0.00 [-0.01, +0.01] |
+| fill probability depends only on the distance from the mid | our fills per market order reaching the touch, queue model | 0.231 [0.161, 0.290] | 0.080 [0.052, 0.117] | 0.140 [0.060, 0.273] | 0.097 [0.073, 0.114] |
+| fill probability depends only on the distance from the mid | the same, IntensityFill | 0.646 [0.599, 0.675] | 0.856 [0.717, 1.000] | 0.709 [0.614, 0.956] | 0.982 [0.946, 1.011] |
+| fill probability depends only on the distance from the mid | queue model ÷ IntensityFill | 0.36 [0.25, 0.45] | 0.09 [0.06, 0.15] | 0.20 [0.07, 0.42] | 0.10 [0.08, 0.12] |
+| continuous prices | share of time the spread is one tick | 0.83 [0.64, 0.92] | 0.18 [0.01, 0.44] | 0.48 [0.06, 0.91] | 0.03 [0.01, 0.06] |
+| continuous prices | large-tick stock-days (median spread one tick: the quote sits at the touch) | 164 of 164 | 0 of 169 | 164 of 333 | 0 of 5 |
+| one share per fill | quote size, shares ($20,000 at the open) | 492 [127, 1,930] | 187 [71, 432] | 298 [94, 1,002] | 174 [112, 253] |
+| one share per fill | mean fill as a share of the quote size (partial fills) | 0.22 [0.08, 0.58] | 0.34 [0.16, 0.58] | 0.27 [0.11, 0.58] | 0.33 [0.29, 0.42] |
+| constant sigma (a Brownian mid) | sigma per √s at 1 s ÷ at 30 min (volatility signature) | 1.08 [0.77, 1.57] | 1.04 [0.72, 1.60] | 1.07 [0.75, 1.59] | 0.79 [0.68, 1.13] |
+| constant sigma (a Brownian mid) | 30 min intervals in a day (the 30 min sigma's relative sampling error is about 1/√(2n)) | 12 [12, 12] | 12 [12, 12] | 12 [12, 12] | 12 [12, 12] |
+| constant sigma (a Brownian mid) | sigma, this day ÷ the previous sample day (Stage 6 pairs) | 0.92 [0.49, 1.43] | 1.01 [0.57, 1.89] | 0.94 [0.52, 1.78] | 0.60 [0.33, 0.98] |
+
+
 ### Stock-days where the conclusion is not confirmed
 
 A stock-day is **contradicted** only if its own intervals significantly disagree with the conclusion (realized half-spread interval above 0, or adverse-selection interval below 0). Otherwise it is **inconclusive**: an interval includes 0. 'Low fill count' means fewer fills than the block's median stock-day (1,942).
@@ -374,6 +395,27 @@ Days with results: 2019-03-27 (1 of 1 configured). Stock-days run: 49; excluded:
 | date | stock-days | holds | large-tick / small-tick | mean adverse / half-spread | mean net PnL (bps) | stocks with visible midpoint (½-tick) executions | hidden sub-penny prints |
 |---|---|---|---|---|---|---|---|
 | 2019-03-27 | 49 | 49 / 49 | 31 / 18 | 1.66 | -1.13 | 5 | 40,124 |
+
+### AS-1: the paper's assumptions on real data
+
+Pre-registered in docs/02 (AS-1, 'Then'). Each row is an assumption of the Avellaneda–Stoikov paper's simulated world, beside what the headline runs find (queue model, order mode). Rows marked 'mean' are means over stock-days with 95% cluster-bootstrap intervals over stocks; the others are medians over stock-days [10th, 90th percentile]. Nothing here is a test; it describes the gap.
+
+| paper's assumption | measured on real data | large-tick | small-tick | all but the stress case |
+|---|---|---|---|---|
+| fills independent of the next price move (adverse selection 0) | adverse selection / effective half-spread, queue model (mean) | +1.67 [+1.61, +1.72] | +1.65 [+1.52, +1.78] | +1.66 [+1.61, +1.72] |
+| fills independent of the next price move (adverse selection 0) | realized half-spread, bps of price, queue model (mean) | -0.86 [-1.11, -0.64] | -1.25 [-1.77, -0.84] | -1.00 [-1.25, -0.79] |
+| fills independent of the next price move (adverse selection 0) | adverse selection / effective half-spread, IntensityFill (flow-blind, as the paper) | -0.00 [-0.02, +0.01] | +0.00 [-0.01, +0.02] | +0.00 [-0.01, +0.02] |
+| fill probability depends only on the distance from the mid | our fills per market order reaching the touch, queue model | 0.218 [0.172, 0.269] | 0.079 [0.054, 0.115] | 0.200 [0.070, 0.252] |
+| fill probability depends only on the distance from the mid | the same, IntensityFill | 0.650 [0.604, 0.677] | 0.864 [0.721, 1.068] | 0.666 [0.608, 0.995] |
+| fill probability depends only on the distance from the mid | queue model ÷ IntensityFill | 0.33 [0.28, 0.42] | 0.08 [0.06, 0.15] | 0.31 [0.08, 0.39] |
+| continuous prices | share of time the spread is one tick | 0.84 [0.62, 0.93] | 0.10 [0.00, 0.42] | 0.69 [0.01, 0.91] |
+| continuous prices | large-tick stock-days (median spread one tick: the quote sits at the touch) | 31 of 31 | 0 of 18 | 31 of 49 |
+| one share per fill | quote size, shares ($20,000 at the open) | 374 [163, 927] | 122 [44, 394] | 273 [77, 798] |
+| one share per fill | mean fill as a share of the quote size (partial fills) | 0.28 [0.14, 0.46] | 0.44 [0.25, 0.59] | 0.34 [0.17, 0.57] |
+| constant sigma (a Brownian mid) | sigma per √s at 1 s ÷ at 30 min (volatility signature) | 0.96 [0.68, 1.32] | 0.95 [0.78, 1.16] | 0.96 [0.71, 1.34] |
+| constant sigma (a Brownian mid) | 30 min intervals in a day (the 30 min sigma's relative sampling error is about 1/√(2n)) | 12 [12, 12] | 12 [12, 12] | 12 [12, 12] |
+| constant sigma (a Brownian mid) | sigma, this day ÷ the previous sample day (Stage 6 pairs) | n/a | n/a | n/a |
+
 
 ### Stock-days where the conclusion is not confirmed
 

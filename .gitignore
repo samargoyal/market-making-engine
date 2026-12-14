@@ -22,6 +22,7 @@ outputs/robustness/**
 !outputs/robustness/*.md
 !outputs/robustness/*/summary.md
 !outputs/robustness/*/results.json
+!outputs/robustness/as_paper/results_as[12].json
 outputs/robustness/fixes/
 outputs/robustness/phase1_evidence/
 # review notes for the author (they discuss the private-notes cleanup): local only

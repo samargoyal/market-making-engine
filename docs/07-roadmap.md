@@ -427,6 +427,15 @@ intervals".
    - AS-2, exact inventory-limited quotes (Guéant–Lehalle–Fernandez-Tapia)
      against our closed form, simulated and on the 13-stock basket;
    - AS-3, finite horizon against our infinite mode on the basket.
+   - ✅ **Done 2026-12-15.**
+     - AS-1 matches all six rows of the paper's Tables 1–3.
+     - AS-2: the exact quotes do not change the basket result. Δ net PnL
+       is −0.253 bps [−0.710, +0.134], with large-tick fills falling
+       because the exact quotes sit just beyond half a tick.
+     - AS-3: finite mode leaves net PnL unchanged but ends the day with
+       more inventory: +$83,673 [+53,590, +111,189].
+     - Report: `outputs/robustness/report.md`, "The Avellaneda–Stoikov
+       paper checks".
 4c. **Informedness map** (descriptive, no strategy; after the A–S checks):
    markouts of every 2019–20 market order at 1/5/60 s, by size, sweep,
    time of day, VPIN bucket and prior SPY/QQQ move, per tick group. Also
