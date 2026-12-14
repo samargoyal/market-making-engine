@@ -409,6 +409,12 @@ intervals".
    - AS-2, exact inventory-limited quotes (Guéant–Lehalle–Fernandez-Tapia)
      against our closed form, simulated and on the 13-stock basket;
    - AS-3, finite horizon against our infinite mode on the basket.
+4c. **Informedness map** (descriptive, no strategy; after the A–S checks):
+   markouts of every 2019–20 market order at 1/5/60 s, by size, sweep,
+   time of day, VPIN bucket and prior SPY/QQQ move, per tick group. Also
+   Kyle's lambda and PIN per stock-day, and their correlation with our
+   maker's adverse selection. No strategy may use it until a rule is
+   pre-registered and tested on held-out December data.
 5. **Stage 8: profitability attempt, pure market making, no rebates or fee
    income.** Three components, all fixed in docs/02 and designed on
    2019–20 only:

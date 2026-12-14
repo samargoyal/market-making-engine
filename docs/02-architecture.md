@@ -1284,6 +1284,122 @@ each.
 - the finite calibration giving the headline's quotes at `T/2` exactly;
 - every option OFF reproduces the headline.
 
+#### Informedness map: descriptive, no strategy (pre-registered 2026-12-15, before any run)
+
+**What:** which market orders carry information in the 2019–20
+universe. This is a description only: nothing is a strategy and nothing
+is tuned. **No quoting rule may use any result here until that rule is
+pre-registered and tested on held-out December 2025 data.**
+
+**Data:**
+- Every stock-day of the 2019–20 top-50 universe whose universe record is
+  `ok`: the 7 days, plus 2020-01-30 once its pipeline has run. The
+  stress stocks are reported separately.
+- The converted LOBSTER files (`D:/mmdata/<date>`), 9:30–16:00: the frame
+  from `lob.load_lobster` (`bin_events = 1`), and the message file for
+  execution types and sizes.
+
+**Market orders** use the Stage 7 definition (`impact.trades_from_frame`):
+consecutive executions with the same timestamp and sign are merged into
+one market order.
+- Visible executions are signed by the side of the order they hit
+  (exact). Hidden ones are signed by the quote rule, as the engine signs
+  them; unsigned hidden executions (at the mid) are dropped.
+- Also reported: the share of market-order volume from hidden executions.
+
+**Markouts:**
+- For an order at `t` with sign `s` (+1 buy), let `m0` be the pre-trade
+  mid (the frame's pre-state at its first execution), and `m_h` the mid
+  after every event up to `t + h` (the engine's markout convention).
+- `markout_h = s (m_h - m0) / m0`, in bps, for `h` in {1, 5, 60} s. 60 s
+  is the primary horizon (the engine's markout).
+- An order whose `t + h` passes 16:00 is dropped at that horizon.
+
+**Cuts** (each a separate table, by tick group: large-tick and small-tick,
+with the stress stocks apart):
+1. **Size:** notional at `m0`, in four buckets: < $2,000,
+   $2,000–10,000, $10,000–50,000, and ≥ $50,000. A secondary line
+   compares odd lots (< 100 shares) with the rest.
+2. **Sweep:** whether the order's visible executed size is ≥ the
+   pre-trade displayed depth at the touch on its side (it took the whole
+   level, or more), or less.
+3. **Time of day:** open (9:30–10:00), midday (10:00–15:30) and close
+   (15:30–16:00).
+4. **VPIN:** the Stage 4 tracker (`ToxicityEstimator`, window 50, warm-up
+   1,000 values). Its percentile after every execution before the order,
+   bucketed as < 50%, 50–90%, and ≥ 90% (Stage 4's trigger). Orders in
+   the warm-up are reported, not compared.
+5. **Index move:** the 5-s log mid change of the index input, ending
+   strictly before `t`, signed by the order.
+   - The input is Stage 8's: the mean of SPY and QQQ. SPY uses QQQ alone,
+     QQQ uses SPY alone, and IWM uses the mean of both.
+   - Buckets: with the order (`s × move > 0`), against it (< 0), none
+     (= 0).
+
+**Aggregation:**
+- Per stock-day: the mean markout of the orders in each bucket, each
+  order counting equally. A bucket needs at least 10 orders, or that
+  stock-day's bucket is left out.
+- Pooled per tick group: the mean over stock-days, each stock-day counting
+  equally, so the most traded stocks do not dominate.
+- Intervals: 95% cluster bootstrap resampling stocks with all their days
+  (2000 reps, seed 0; `universe_report.cluster_bootstrap`).
+- Volume-weighted means are reported beside, not read.
+
+**Reading, fixed now:**
+- In each cut and tick group, each bucket is compared with the cut's
+  reference bucket: the smallest size, not swept, midday, VPIN < 50%, or
+  no index move. The per-stock-day difference is pooled and
+  cluster-bootstrapped.
+- A bucket is **more informed** if the 60 s difference's interval lies
+  above 0, and **less informed** if it lies below. The 1 s and 5 s
+  differences are reported, not read.
+- That is 10 comparisons per tick group, 20 in all, at the 95% level, so
+  about one false positive is expected. The report says so and reads the
+  pattern, not single cells.
+- The summary ranks the trade types by their 60 s markout per group.
+
+**Per stock-day measures:**
+- **Kyle's lambda:**
+  - The OLS slope, with an intercept, of the 5-s log mid change (bps) on
+    the 5-s signed market-order dollar volume (in $100,000).
+  - Over non-overlapping 5-s intervals from 9:30, in bps per $100,000.
+- **PIN** (Easley, Kiefer, O'Hara & Paperman 1996):
+  - MLE with the stock-day's 26 fifteen-minute intervals as the periods.
+    `B` and `S` are the counts of buyer- and seller-initiated market
+    orders.
+  - The Lin & Ke (2011) likelihood, maximized with L-BFGS-B from a fixed
+    grid of starting values (deterministic). Bounds: `alpha` and `delta`
+    in [0, 1]; `mu` and the two `eps` ≥ 0.
+  - `PIN = alpha mu / (alpha mu + eps_b + eps_s)`.
+  - Boundary solutions (`alpha` at 0 or 1) are counted and reported.
+  - Caveat, stated with the result: intraday PIN with large counts is
+    weakly identified, so it is descriptive only.
+- **Correlation with our maker:**
+  - The Spearman rank correlation across non-stress stock-days between
+    lambda (and separately PIN) and the headline maker's adverse
+    selection. That is the universe record's
+    `backtest.queue.ours.adverse_selection` at 60 s, taken in bps of the
+    open mid and, separately, as adverse / effective.
+  - Pooled and per tick group, with cluster-bootstrap intervals over
+    stocks.
+
+**Command and outputs:**
+- `scripts/informedness.py` writes `outputs/informedness/` (results.json,
+  summary.md).
+- It runs one stock-day at a time under the lock. It only reads data and
+  records; no backtest is run.
+- It runs after the A–S checks and before the December processing, or in
+  gaps between heavy jobs.
+
+**Tests:**
+- The markout's sign and horizon on a hand-made frame.
+- The sweep flag.
+- Index alignment: only index events strictly before `t` (no look-ahead).
+- The VPIN percentile equals the Stage 4 tracker's.
+- Kyle's lambda recovers a planted slope.
+- The PIN MLE recovers planted parameters on simulated counts.
+
 #### Stage 8 PRIMARY SPEC: profitability attempt, pure market making (pre-registered 2026-12-14; designed on 2019–20 only; evaluated ONLY on the December 2025 block)
 
 **Why:** Stages 3–5 show a plain maker loses to adverse selection. Stage 8
