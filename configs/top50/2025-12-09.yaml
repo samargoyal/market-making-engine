@@ -36,6 +36,7 @@ quoter:                    # gamma, kappa, sigma are overwritten when calibratio
   # Under calibration only gamma depends on it (gamma*sigma^2*tau is pinned).
   horizon: 9.0             # tau, in time units
   mode: infinite           # infinite (all-day maker) | finite (horizon = session length)
+  model: as_approx         # AS-2 (docs/02): as_approx (our closed form) | glft_exact (needs quoter.glft)
   signal_coef: 1.0         # Stage 5 primary spec (docs/02): the reservation price is centred on
                            # the microprice; used only when sim.use_signal is on
   min_half_spread: 0.002
@@ -43,6 +44,7 @@ quoter:                    # gamma, kappa, sigma are overwritten when calibratio
 calibration:               # Stage 2: fit quoter + intensity fill to the loaded data (in-sample)
   enabled: true
   skew_spreads_at_half_cap: 1.0  # at |q| = max_inventory/2 the reservation price moves this many spreads
+  finite_reference: none   # AS-3 (docs/02): none | half_session (finite mode equal to the headline at mid-session)
 
 fill:
   fill_model: queue        # queue (QueueCarryFill, Stage 3) | intensity (IntensityFill, the flow-blind baseline)
@@ -50,6 +52,7 @@ fill:
   seed: 1                  # seed for the fill model's RNG
   intensity_A: 2.8         # fill intensity per step at zero distance (calibrated when enabled)
   intensity_kappa: 250.0   # intensity decay per price unit (calibrated: = quoter.kappa)
+  intensity_probability: poisson  # AS-1 (docs/02): poisson 1-exp(-lambda dt) | linear min(1, lambda dt), the paper's
   dt: 1.0                  # one step
   # Realism options for the queue model's order mode, all off by default: best case for
   # the maker on latency and post-only, hidden fills off (conservative). Measured on
@@ -79,6 +82,7 @@ sim:
   toxicity_scale: 1.0      # half-spread x (1 + scale * toxicity) while triggered
   toxicity_side: both      # both | hit (the pre-declared one-sided variant)
   terminal_impact_bps: 1.0 # flat exit cost on the notional of |final inventory|
+  unwind_cost: linear       # Stage 7 (docs/02): linear (the flat charge above) | sqrt | propagator; accounting only
 
 fees:                      # ASSUMED exchange fees, per share; 0 = off. Not in the reconciliation identity
   maker_rebate_per_share: 0.0  # earned on every share we fill (all our fills add liquidity), e.g. 0.0015-0.0030
@@ -145,6 +149,12 @@ robustness:                # scripts/robustness/*.py (Phase 2); outputs under ou
   post_only_shares: [0.5, 0.0]           # the headline is 1.0 (no crossing add trades with us)
   maker_rebates: [0.0015, 0.0020, 0.0030]  # ASSUMED $/share earned on every fill
   taker_fee: 0.0030                        # ASSUMED $/share paid on the exit of the final inventory
+  unwind:                  # Stage 7 (docs/02): unwind cost models, accounting only
+    Y: [0.5, 1.0, 2.0]     # square-root-law coefficients; 1.0 is the primary
+    participation: 0.1     # propagator unwind: one child order every 10 market trades
+    max_lag: 1000          # propagator lags in trades: min(max_lag, trades // trades_per_lag)
+    trades_per_lag: 20
+    min_lag: 10            # fewer lags: the propagator is not fitted that stock-day
   placebo_seeds: [0, 1, 2]               # random-side placebo; it redraws its side every tau
   windows:                               # time of day, seconds after midnight
     morning: [34200, 41400]              # 9:30-11:30

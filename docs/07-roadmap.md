@@ -381,6 +381,15 @@ intervals".
   stability across different markets.
 - **Done when:** per-day out-of-sample table with train−test gap and parameter
   stability, measured and reported (no sign required of test-day PnL).
+- ✅ **Done 2026-12-15** on 6 test days (2019-03-27 … 2019-12-30, each
+  trained on the previous sample day): 288 out-of-sample stock-days, and all
+  291 in-sample runs reproduce their records.
+  - Pre-declared reading: the result does not depend on calibrating on the
+    day itself. All but the stress case: Δ realized −0.024 bps
+    [−0.110, +0.059]; Δ adverse/effective +0.025 [−0.001, +0.052].
+  - Small-tick alone: Δ adverse/effective +0.050 [+0.019, +0.081].
+  - Report: `outputs/robustness/report.md`, Stage 6.
+  - 2020-01-30 is added (trained on 2019-12-30) once its pipeline has run.
 
 ## Stage 7 — Square-root-law + propagator inventory unwind
 - Replace the linear terminal impact (`terminal_impact_bps`) with a

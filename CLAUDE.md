@@ -200,7 +200,18 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
    ~0.15 of the 0.70 bps rise. Most of the worsening is in front-of-queue
    fills and is unexplained. Stage 5b (imbalance-timed cancels) was dropped;
    2020-01-30 is an ordinary day.
-6. **Walk-forward validation** (`docs/04`) — makes the result defensible.
+6. **Walk-forward validation** (spec pre-registered in docs/02; supersedes
+   `docs/04`'s grid). ✅ Built, tested, measured on 6 test days (each trained
+   on the previous sample day, 12 to 125 days earlier): 288 out-of-sample
+   stock-days, every in-sample run reproducing its record. Reading
+   (pre-declared): the result does not depend on calibrating on the day
+   itself. On the 284 non-stress stock-days, out-of-sample − in-sample is
+   realized −0.024 bps [−0.110, +0.059] and adverse/effective +0.025
+   [−0.001, +0.052]; the conclusion holds in 272 / 284 (278 in sample).
+   Small-tick stocks alone: adverse/effective +0.050 [+0.019, +0.081], with
+   more fills. h is the stable parameter (median ratio 1.000); tau, gamma
+   and sigma drift. VXX (VXXB earlier), LK and BYND were skipped on 07-30
+   (no earlier day); 2020-01-30 is still to come (trained on 12-30).
 7. Stretch: RL maker, or square-root/propagator inventory unwind.
 
 A stage is DONE only when its tests pass AND its result is reproducible from a

@@ -679,8 +679,126 @@ this tests whether parameters fitted in one month's market carry over to a
 different month's, not day-to-day persistence.
 
 <!-- AUTO:stage6_universe -->
-_Pending._
+Pre-registered in docs/02 before any Stage 6 run (`scripts/robustness/walk_forward.py`). Each test stock-day runs with the calibrated parameters of the previous sample day (sigma, gamma, kappa, A, tau; read from that day's universe record), unchanged; without one, the median of its earlier days (listed). Sizing comes from the test day's opening mid. Nothing is chosen by PnL. **The sample days are one to two months apart**, so this tests whether parameters fitted in one month's market carry over to another's. Means over stock-days with 95% cluster-bootstrap intervals over stocks; per stock-day, 'lower / higher' counts its paired block-bootstrap interval excluding 0 that way.
+
+**Reading, fixed before it ran (all but the stress case):** the result **does not depend** on calibrating on the day itself: out-of-sample − in-sample includes 0 for adverse selection / effective half-spread and for the realized half-spread. Measured, not gated.
+
+**Per test day**
+
+| test day | train day | gap (days) | stock-days run (median fallback) | skipped | conclusion holds: in-sample → out-of-sample | realized (bps): in → out | adverse / effective: in → out | net PnL (bps): in → out | fills in → out |
+|---|---|---|---|---|---|---|---|---|---|
+| 2019-03-27 | 2019-01-30 | 56 | 47 (0) | 0 | 45 / 47 → 46 / 47 | -1.32 → -1.41 | 1.69 → 1.72 | -1.49 → -1.57 | 128,126 → 132,112 |
+| 2019-07-30 | 2019-03-27 | 125 | 47 (0) | 3 | 47 / 47 → 44 / 47 | -1.96 → -1.92 | 1.98 → 1.94 | -2.07 → -2.24 | 151,039 → 125,260 |
+| 2019-08-30 | 2019-07-30 | 31 | 48 (0) | 0 | 48 / 48 → 46 / 48 | -1.63 → -1.92 | 1.72 → 1.85 | -1.54 → -1.93 | 111,603 → 131,613 |
+| 2019-10-18 | 2019-08-30 | 49 | 47 (0) | 0 | 46 / 47 → 46 / 47 | -1.84 → -1.71 | 1.74 → 1.74 | -1.80 → -1.68 | 109,566 → 110,178 |
+| 2019-10-30 | 2019-10-18 | 12 | 48 (1) | 0 | 45 / 48 → 45 / 48 | -1.95 → -1.79 | 1.85 → 1.89 | -1.77 → -1.88 | 116,742 → 127,170 |
+| 2019-12-30 | 2019-10-30 | 61 | 47 (0) | 0 | 47 / 47 → 45 / 47 | -1.66 → -1.75 | 1.89 → 1.87 | -1.29 → -1.10 | 82,420 → 86,854 |
+
+(Per-day means are plain means over the day's stock-days, stress case apart.)
+
+**Out-of-sample − in-sample on the same test day** (the primary comparison)
+
+| group | run | stock-days (stocks) | fills in → out | Δ realized half-spread (bps of price) | Δ adverse selection / effective half-spread | Δ net PnL (bps of traded notional) | adverse sel. lower / higher | realized lower / higher | net PnL lower / higher | conclusion holds in → out |
+|---|---|---|---|---|---|---|---|---|---|---|
+| large-tick | out-of-sample (previous day) | 141 (31) | 520,697 → 485,587 | -0.077 [-0.214, +0.030] | -0.001 [-0.036, +0.037] | -0.148 [-0.366, +0.040] | 0 / 7 | 2 / 0 | 1 / 12 | 141 / 141 → 135 / 141 |
+| large-tick | out-of-sample (median of earlier days) | 141 (31) | 520,697 → 396,342 | -0.077 [-0.236, +0.072] | +0.008 [-0.024, +0.042] | -0.879 [-2.947, +0.109] | 2 / 13 | 6 / 2 | 2 / 59 | 141 / 141 → 137 / 141 |
+| small-tick | out-of-sample (previous day) | 143 (32) | 178,799 → 227,600 | +0.029 [-0.095, +0.176] | +0.050 [+0.019, +0.081] | +0.003 [-0.177, +0.173] | 37 / 13 | 4 / 4 | 42 / 27 | 137 / 143 → 137 / 143 |
+| small-tick | out-of-sample (median of earlier days) | 143 (32) | 178,799 → 224,483 | +0.034 [-0.045, +0.117] | +0.062 [+0.020, +0.104] | -0.031 [-0.177, +0.112] | 29 / 9 | 5 / 6 | 45 / 27 | 137 / 143 → 138 / 143 |
+| all but the stress case | out-of-sample (previous day) | 284 (49) | 699,496 → 713,187 | -0.024 [-0.110, +0.059] | +0.025 [-0.001, +0.052] | -0.072 [-0.207, +0.051] | 37 / 20 | 6 / 4 | 43 / 39 | 278 / 284 → 272 / 284 |
+| all but the stress case | out-of-sample (median of earlier days) | 284 (49) | 699,496 → 620,825 | -0.021 [-0.106, +0.063] | +0.035 [+0.007, +0.063] | -0.452 [-1.382, +0.053] | 31 / 22 | 11 / 8 | 47 / 86 | 278 / 284 → 275 / 284 |
+| stress case (BYND) | out-of-sample (previous day) | 4 (1) | 6,556 → 2,500 | -0.206 [n/a, n/a] | -0.103 [n/a, n/a] | -0.878 [n/a, n/a] | 0 / 2 | 0 / 0 | 0 / 4 | 4 / 4 → 4 / 4 |
+| stress case (BYND) | out-of-sample (median of earlier days) | 4 (1) | 6,556 → 1,713 | +0.797 [n/a, n/a] | -0.323 [n/a, n/a] | +1.618 [n/a, n/a] | 0 / 2 | 0 / 0 | 0 / 4 | 4 / 4 → 4 / 4 |
+
+**Train − test gap** (reported only: the train day's in-sample headline minus the test day's out-of-sample run; it mixes the parameters' staleness with the change in market between the two days; previous-day stock-days only)
+
+| group | realized half-spread (bps of price) | adverse selection / effective half-spread | net PnL (bps of traded notional) |
+|---|---|---|---|
+| large-tick | +0.022 [-0.139, +0.166] | +0.006 [-0.052, +0.056] | +0.083 [-0.158, +0.352] |
+| small-tick | +0.061 [-0.216, +0.304] | -0.078 [-0.151, -0.009] | -0.025 [-0.364, +0.286] |
+| all but the stress case | +0.041 [-0.094, +0.163] | -0.036 [-0.072, -0.001] | +0.029 [-0.187, +0.257] |
+| stress case (BYND) | -0.561 [n/a, n/a] | +0.137 [n/a, n/a] | +0.338 [n/a, n/a] |
+
+**Parameter stability** (the test day's own calibration / the previous day's, per stock; 'outside' = a move of more than 2× either way. gamma moves with the price level through the cap in shares.)
+
+| group | parameter | pairs | median ratio | outside [0.5, 2] |
+|---|---|---|---|---|
+| large-tick | target half-spread h | 141 | 1.000 | 3 |
+| large-tick | sigma | 141 | 0.919 | 22 |
+| large-tick | tau | 141 | 1.102 | 39 |
+| large-tick | gamma | 141 | 1.088 | 24 |
+| large-tick | kappa | 141 | 1.000 | 7 |
+| small-tick | target half-spread h | 142 | 1.000 | 3 |
+| small-tick | sigma | 142 | 1.011 | 24 |
+| small-tick | tau | 142 | 1.198 | 51 |
+| small-tick | gamma | 142 | 0.924 | 28 |
+| small-tick | kappa | 142 | 1.000 | 7 |
+| all but the stress case | target half-spread h | 283 | 1.000 | 6 |
+| all but the stress case | sigma | 283 | 0.939 | 46 |
+| all but the stress case | tau | 283 | 1.152 | 90 |
+| all but the stress case | gamma | 283 | 0.994 | 52 |
+| all but the stress case | kappa | 283 | 1.000 | 14 |
+| stress case (BYND) | target half-spread h | 4 | 0.632 | 0 |
+| stress case (BYND) | sigma | 4 | 0.600 | 2 |
+| stress case (BYND) | tau | 4 | 2.498 | 3 |
+| stress case (BYND) | gamma | 4 | 1.158 | 0 |
+| stress case (BYND) | kappa | 4 | 1.581 | 0 |
+
+**Listed stock-days** (no saved calibration on the previous sample day)
+
+| test day | stock | what | reason |
+|---|---|---|---|
+| 2019-07-30 | VXX | skipped | no saved calibration on any earlier day (previous day 2019-03-27: skipped: conversion wrote no files (is the symbol in this ITCH file?)) |
+| 2019-07-30 | LK | skipped | no saved calibration on any earlier day (previous day 2019-03-27: skipped: conversion wrote no files (is the symbol in this ITCH file?)) |
+| 2019-07-30 | BYND | skipped | no saved calibration on any earlier day (previous day 2019-03-27: skipped: conversion wrote no files (is the symbol in this ITCH file?)) |
+| 2019-10-30 | BERY | median of 2019-01-30, 2019-03-27, 2019-07-30, 2019-08-30 | previous day 2019-10-18: worker error: ValueError: only 4 intervals of 5264.08 in the data; need 10 |
 <!-- /AUTO:stage6_universe -->
+
+**What it says.** By the reading fixed before the run, the Stage 3 result
+**does not depend on calibrating on the day itself**. On the 284 non-stress
+stock-days (6 test days, 49 stocks), out-of-sample − in-sample includes 0 for
+both measures:
+
+- the realized half-spread: −0.024 bps [−0.110, +0.059];
+- adverse selection / effective half-spread: +0.025 [−0.001, +0.052].
+
+The conclusion holds on 272 of 284 stock-days out of sample, against 278 of
+284 in sample. Net PnL per traded notional does not move either: −0.072 bps
+[−0.207, +0.051].
+
+Three things qualify this, and none was chosen after the fact:
+
+- **The adverse-selection interval only just includes 0.** Its lower end is
+  −0.001.
+- **The two tick groups differ.**
+  - On large-tick stocks nothing moves: adverse / effective −0.001
+    [−0.036, +0.037], with slightly fewer fills (521k → 486k).
+  - On small-tick stocks, the previous day's parameters raise adverse /
+    effective by +0.050 [+0.019, +0.081], about 3% of its level, with more
+    fills (179k → 228k). Their net PnL per notional is unchanged: +0.003
+    [−0.177, +0.173].
+  - A plausible reading, not tested here: a large-tick stock's median spread
+    is one tick on both days, so the quotes sit at the touch either way. A
+    small-tick stock's quote width follows the train day's median spread.
+- **The expanding variant** (the median of all earlier days, reported only)
+  raises adverse / effective by +0.035 [+0.007, +0.063].
+  - On large-tick stocks it takes far fewer fills (521k → 396k).
+  - So their dollar net PnL is higher in 59 of 141 stock-days: fewer
+    losing fills.
+  - Their PnL per traded notional is lower: −0.88 bps [−2.95, +0.11].
+
+**Parameter stability.** The quoted half-spread `h` is the stable
+parameter: its median ratio between the two days is 1.000, and 6 of 283
+pairs move by more than 2×. The holding time `tau` moves the most (90 of
+283 pairs by more than 2×), then gamma (52) and sigma (46). Under
+calibration, sigma and tau cancel out of the posted quotes, which is why
+their drift matters little here.
+
+**What was not run.** Three stock-days on 2019-07-30 had no earlier day:
+- BYND and LK listed in May 2019;
+- VXX traded as VXXB on the earlier days, and no ticker map is applied.
+
+BERY on 2019-10-30 took the median of its earlier days, because its
+2019-10-18 run failed calibration (too few intervals at its holding time).
 
 ## Stage 7: the unwind cost (an accounting option; the headline stays linear)
 
