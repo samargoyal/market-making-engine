@@ -368,8 +368,33 @@ intervals".
   square-root-law + propagator unwind cost, as an option, compared against the
   linear version. An RL market maker is future work.
 
-## Final title (decided after Stage 5, from what landed)
-- Default: *Inventory- and Adverse-Selection-Aware Equity Market Making via
-  Avellaneda–Stoikov Control with Microstructure Signals.*
-- If run on Nasdaq data: append *"on Nasdaq Limit Order Book Data"* — only once
-  it's actually been run on LOBSTER/Databento.
+## Final title (decided 2026-12-14, after Stage 5, from what landed)
+*Avellaneda–Stoikov Market Making on Nasdaq Order-Book Data: Queue-Position
+Fills, Adverse Selection, and the Limits of Toxicity and Microprice Signals.*
+The earlier default ("Inventory- and Adverse-Selection-Aware ... with
+Microstructure Signals") was dropped. It would have claimed that the signals
+made the maker adverse-selection aware, and Stages 4–5 found no evidence
+that they do.
+
+## Future work (not built)
+Ideas that Stages 4–5 point to. None is built or scheduled here. Each would
+need its own pre-registered spec in docs/02, and an evaluation on data not
+used to design it.
+- **Imbalance-timed cancels.** Use the order-book imbalance to decide when to
+  CANCEL a resting order (its level is about to break), instead of which side
+  to quote. Stage 5's skew moved the quote away from the thin side and kept
+  the fills it should have avoided. A cancel acts on the order already in the
+  queue, at the moment the signal says the level is going.
+- **Queue-priority-aware quoting.** Keep resting orders instead of
+  re-posting them, and join newly formed price levels early. On a large-tick
+  book, the value of a quote is mostly its place in the queue.
+- **Taking on extreme imbalance.** Cross the spread only when the imbalance
+  is extreme: a taker strategy, different from market making, and kept
+  separate from it. Step 1's predictive power is the input it would use.
+- **Maker rebates.** Treat exchange rebates as a core part of large-tick
+  economics, not an afterthought. On a one-tick stock the half-spread is
+  half a cent per share, the same order as a maker rebate, so the rebate is
+  a large part of what a fill can earn. The headline runs with no fees
+  (`docs/03`); a rebate scenario would need its own assumptions about the fee
+  tier.
+- **An RL market maker** (from Stage 7's scope).

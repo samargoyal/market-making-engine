@@ -1,7 +1,7 @@
 # Equity Market-Making Engine
 
-**Inventory-Aware Equity Market Making via Avellaneda–Stoikov Control, with
-True Queue-Position Fills on Nasdaq Order-Book Data.**
+**Avellaneda–Stoikov Market Making on Nasdaq Order-Book Data: Queue-Position
+Fills, Adverse Selection, and the Limits of Toxicity and Microprice Signals.**
 
 An equity market-making engine that quotes a two-sided market on real Nasdaq
 limit-order-book data with Avellaneda–Stoikov inventory control, fills its

@@ -354,6 +354,70 @@ selection / effective half-spread with a universe interval ("all but the
 stress case") that excludes 0. Otherwise it says there is no evidence.
 Every direction is reported either way.
 
+#### Stage 5 diagnostic: the queue position of our fills (added 2026-12-14, AFTER the Stage 5 results; descriptive)
+
+**Why.** The Stage 5 report offers an untested explanation for its result.
+On a one-tick book the skew backs off the thin side and keeps the quote on
+the thick side. A quote at the back of the thick queue fills mostly when the
+level is eaten through, so the fills it keeps are the ones the next move
+goes against. This analysis measures where in the queue our fills come
+from. It is descriptive only: no new strategy and nothing tuned. The engine
+is unchanged. A recording subclass of `QueueCarryFill` in
+`scripts/robustness/queue_position.py` reads the queue state that order mode
+already keeps, and its fills are tested identical to the engine's.
+
+**Data.** The OFF (Stage 3) and signal (Stage 5 primary) runs on the 7
+top-50 days of the Stage 5 results, 2019-01-30 to 2019-12-30: 333
+stock-days, with BYND apart. It does not use 2020-01-30. That day is held
+out for anything designed from this analysis (Stage 5b). Each run is
+checked to reproduce the saved Stage 5 run of its stock-day: the same fill
+count and net PnL.
+
+**Per fill** (each step and side with a fill), two queue positions, each the
+shares ahead of us as a fraction of the displayed size at our price:
+- **at placement**, when our order joined its level. It joins at the back,
+  so this is 1 (back) on an existing level and 0 (front) on an empty or new
+  one. There is no middle.
+- **at fill**, at the last step the maker could act before the fill: the
+  start of the matching event that filled us (inside one timestamp the
+  quotes are frozen). At the fill itself the shares ahead are 0 by FIFO, so
+  this is the position the maker last saw. "Back" here means the matching
+  event ate through most of the level ahead of us at once.
+- Also recorded, reported only: the book's imbalance at that decision step,
+  signed against our side.
+
+**Buckets:** front < 1/3 ≤ middle < 2/3 ≤ back.
+
+**Measured, per run, bucket and stock-day:**
+- fill count and volume;
+- volume-weighted effective half-spread, realized half-spread and adverse
+  selection, in bps of the fill's mid, at the 60 s markout (fills with a
+  full markout before the close), with block-bootstrap intervals as
+  elsewhere (300 s blocks, 2000 replicates, seed 0);
+- back − front, with a paired block bootstrap on the same clock blocks.
+
+Across stock-days, by tick group, the measures are means over the
+stock-days with fills in the bucket, with cluster-bootstrap intervals over
+stocks. Fills are given as totals and the bucket shares as means.
+
+**Also reported, not part of the reading:**
+- adverse selection by bucket and by whether the imbalance was against us;
+- "mix only": the OFF run's per-bucket adverse selection weighted by the
+  signal run's bucket shares. It shows how much of signal − OFF comes from
+  where the fills sit in the queue.
+
+**Reading, fixed before it runs.** The explanation is stated for one-tick
+books, so the reading uses the large-tick stocks. It moves from "hypothesis"
+to "supported" only if both hold:
+- (a) in the signal runs, back − front adverse selection (at fill) is above
+  0, with an interval that excludes 0;
+- (b) the signal runs have a higher share of back fills (at fill, by count)
+  than the OFF runs, with an interval on signal − OFF that excludes 0.
+
+If one holds it is "partly supported". If neither holds it is "not
+supported". Small-tick and all-but-the-stress-case are reported beside it,
+and every direction is reported either way.
+
 ### `adverse_selection`
 ```
 order_flow_imbalance(mo_buy, mo_sell) -> float                  # Stage 4; in [-1,1]

@@ -7,9 +7,9 @@
 
 ## Project
 
-**Working title:** *Inventory- and Adverse-Selection-Aware Equity Market Making
-via Avellaneda–Stoikov Control with Microstructure Signals*
-(final title TBD — see `docs/07-roadmap.md`.)
+**Title (final, 2026-12-14):** *Avellaneda–Stoikov Market Making on Nasdaq
+Order-Book Data: Queue-Position Fills, Adverse Selection, and the Limits of
+Toxicity and Microprice Signals* (decided after Stage 5; `docs/07-roadmap.md`).
 
 **One-liner:** An equity market-making engine that quotes a two-sided market on
 real Nasdaq limit-order-book data with Avellaneda–Stoikov inventory control,
