@@ -436,8 +436,8 @@ adverse-selection interval to include 0. The thresholded variant and the
 coefficient grid point the same way. Adding the Stage 4 toxicity rule leaves
 the signal's effect as it is.
 
-A possible reason (tested in the last section of this stage, where only its
-first half holds): on a one-tick book the skew backs off the
+A hypothesis (tested in the last section of this stage, where it is only
+partly supported): on a one-tick book the skew backs off the
 thin side, where the next move is headed, and keeps the quote on the thick
 side. A quote at the back of the thick side fills mostly when that queue is
 eaten through. That happens when the signal was wrong, so the fills the
@@ -528,8 +528,9 @@ Per stock: `outputs/robustness/microprice/summary.md`.
 ### Testing the explanation: the queue position of our fills
 
 Added after the Stage 5 results; descriptive. The definition and the reading
-were committed to docs/02 before it ran. It uses the 7 days above and not
-2020-01-30, which is held out.
+were committed to docs/02 before it ran. It uses the 7 days from 2019-01-30
+to 2019-12-30. 2020-01-30 was held out from it for a possible Stage 5b,
+which was dropped after this result; that day is now an ordinary day.
 
 **How to read it.** The explanation has two steps: the skew puts the maker's
 fills further back in the queue, and fills at the back are worse. The reading
@@ -539,35 +540,39 @@ signal runs have a higher share of back fills than OFF. Both → supported; one
 → partly supported; neither → not supported. The tables at placement and by
 the book's imbalance are reported only.
 
-**Result.** The explanation is only partly supported, and its key step fails,
-so it stays a hypothesis. On large-tick stocks the signal does move fills to
-the back of the queue: 3.6% of OFF's fills are at the back, against 18.7% of
-the signal's (+15 points [+13, +18]). But back fills are not more adversely
-selected than front fills in either run. Back − front is −0.46 bps
-[−3.17, +1.08] under the signal and +0.48 bps [−0.77, +1.47] in OFF.
+**Result: the explanation stays a hypothesis, partly supported.** On
+large-tick stocks the signal does move fills to the back of the queue: 3.6%
+of OFF's fills are at the back, against 18.7% of the signal's (+15 points
+[+13, +18]). But back fills are not measurably worse than front fills in
+either run. Back − front adverse selection is −0.46 bps [−3.17, +1.08] under
+the signal and +0.48 bps [−0.77, +1.47] in OFF.
 
 Where the fills sit explains little of the signal's worse adverse selection.
 On large-tick stocks it rises from +3.67 bps (OFF) to +4.38 bps (signal).
 OFF's own per-bucket adverse selection, weighted by the signal's mix of
 front, middle and back fills, gives +3.83 bps. So the shift to the back
-accounts for about 0.15 of the 0.70 bps rise. The rest is within the
-buckets. The point estimates put it at the front: +5.00 bps under the signal
-against +3.61 bps in OFF, with wide intervals. No interval is computed for
-this split.
+accounts for about 0.15 of the 0.70 bps rise. No interval is computed for
+this split. In the point estimates, most of the worsening is in
+front-of-queue fills: +5.00 bps under the signal against +3.61 bps in OFF,
+with wide intervals. This analysis does not explain it.
 
-Two patterns, outside the reading:
-- An order that started alone on an empty or new level fills worse than one
-  that joined a queue. Back − front at placement is −1.03 bps
-  [−1.73, −0.29] in OFF across all but the stress case, and −1.57 bps
-  [−2.10, −1.09] on small-tick stocks. On large-tick stocks the interval
-  includes 0. The signal places on a new level more often: 6% → 30% of
-  large-tick fills.
-- On large-tick stocks a front fill is not more adversely selected when the
-  book leaned against our side at the last decision. OFF: +3.55 bps against,
-  +3.78 bps not. Signal: +4.47 bps against, +4.74 bps not.
+**EXPLORATORY (not pre-declared).** These patterns were noticed in the
+tables after the results. They were not part of the reading, and there is
+no correction for looking:
+- **New price levels.** An order that started alone on an empty or new
+  level fills worse than one that joined an existing queue. Back − front at
+  placement is −1.03 bps [−1.73, −0.29] in OFF across all but the stress
+  case (signal: −0.87 bps [−2.04, −0.00]). It is −1.57 bps [−2.10, −1.09] on
+  small-tick stocks. On large-tick stocks alone it is not significant:
+  −0.47 bps [−1.69, +0.90]. The signal places on a new level more often:
+  6% → 30% of large-tick fills.
+- **Imbalance at the front.** On large-tick stocks a front fill is not more
+  adversely selected when the book leaned against our side at the last
+  decision. OFF: +3.55 bps against, +3.78 bps not. Signal: +4.47 bps
+  against, +4.74 bps not.
 
 <!-- AUTO:stage5_queue -->
-Descriptive, added after the Stage 5 results; definition and reading in docs/02, committed before it ran (`scripts/robustness/queue_position.py`). For every fill of the OFF and signal runs: the shares ahead of us as a fraction of the displayed size at our price, **at fill** (the last moment the maker could act before the fill: the start of the matching event that filled us) and **at placement** (1 if our order joined an existing queue, 0 on an empty or new level). Buckets: front < 1/3 ≤ middle < 2/3 ≤ back. Effective, realized and adverse selection in bps of the fill's mid, volume-weighted per stock-day; means over the stock-days with fills in the bucket, 95% cluster-bootstrap intervals over stocks. Fills are totals (fills with a full markout). 2020-01-30 is not used: it is held out.
+Descriptive, added after the Stage 5 results; definition and reading in docs/02, committed before it ran (`scripts/robustness/queue_position.py`). For every fill of the OFF and signal runs: the shares ahead of us as a fraction of the displayed size at our price, **at fill** (the last moment the maker could act before the fill: the start of the matching event that filled us) and **at placement** (1 if our order joined an existing queue, 0 on an empty or new level). Buckets: front < 1/3 ≤ middle < 2/3 ≤ back. Effective, realized and adverse selection in bps of the fill's mid, volume-weighted per stock-day; means over the stock-days with fills in the bucket, 95% cluster-bootstrap intervals over stocks. Fills are totals (fills with a full markout). It uses the 7 days declared in docs/02, 2019-01-30 to 2019-12-30, and not 2020-01-30.
 
 Each run reproduces the saved Stage 5 run of its stock-day (fill count and net PnL) on 676 of 676 runs checked; fills whose level size was unknown: 0.
 

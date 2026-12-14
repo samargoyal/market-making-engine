@@ -20,7 +20,8 @@ selection in bps of the fill's mid at the markout, with block-bootstrap
 intervals; back − front paired on the same clock blocks. Each run is checked
 against the saved Stage 5 run of its stock-day (fill count and net PnL).
 
-Not in ``run_all --cheap``: 2020-01-30 is held out (docs/02).
+Not in ``run_all --cheap``: it is a one-off diagnostic on the 7 days declared
+in docs/02 (2019-01-30 to 2019-12-30).
 
     .venv/Scripts/python scripts/robustness/queue_position.py [--config ...] [--symbols AAPL,MSFT]
 """

@@ -368,8 +368,10 @@ already keeps, and its fills are tested identical to the engine's.
 
 **Data.** The OFF (Stage 3) and signal (Stage 5 primary) runs on the 7
 top-50 days of the Stage 5 results, 2019-01-30 to 2019-12-30: 333
-stock-days, with BYND apart. It does not use 2020-01-30. That day is held
-out for anything designed from this analysis (Stage 5b). Each run is
+stock-days, with BYND apart. It does not use 2020-01-30. That day was held
+out for anything designed from this analysis (a Stage 5b). After the
+results, Stage 5b was dropped (2026-12-14), and 2020-01-30 was released as
+an ordinary day; this diagnostic stays on the 7 days declared here. Each run is
 checked to reproduce the saved Stage 5 run of its stock-day: the same fill
 count and net PnL.
 
@@ -736,7 +738,7 @@ day-to-day persistence, and it says nothing about recalibrating every day.
 | 2019-10-18 | 2019-08-30 | 49 days |
 | 2019-10-30 | 2019-10-18 | 12 days |
 | 2019-12-30 | 2019-10-30 | 61 days |
-| 2020-01-30 | 2019-12-30 | 31 days (added once its universe run passes, and only after the Stage 5b spec, if any, is committed: that day is Stage 5b's held-out data) |
+| 2020-01-30 | 2019-12-30 | 31 days (released 2026-12-14, before any of its results: Stage 5b was dropped, so the day is no longer held out. A test day under the same rules as the others, once its universe run passes) |
 
 2019-01-30 has no earlier day, so it is never a test day.
 

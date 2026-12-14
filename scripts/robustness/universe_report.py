@@ -602,7 +602,7 @@ def queue_position_lines(rows: list[dict]) -> tuple[list[str], dict]:
         "Buckets: front < 1/3 ≤ middle < 2/3 ≤ back. Effective, realized and adverse selection in bps "
         "of the fill's mid, volume-weighted per stock-day; means over the stock-days with fills in the "
         "bucket, 95% cluster-bootstrap intervals over stocks. Fills are totals (fills with a full "
-        "markout). 2020-01-30 is not used: it is held out.", "",
+        "markout). It uses the 7 days declared in docs/02, 2019-01-30 to 2019-12-30, and not 2020-01-30.", "",
         f"Each run reproduces the saved Stage 5 run of its stock-day (fill count and net PnL) on "
         f"{sum(known)} of {len(known)} runs checked; fills whose level size was unknown: {unknown}.", "",
         "**Reading, fixed before it ran (large-tick stocks):** (a) in the signal runs, back − front "

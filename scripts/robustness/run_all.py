@@ -5,7 +5,7 @@
 Tests (``--tests``, default all): bootstrap, sensitivity, baselines,
 realism, time_of_day, queue_mode, out_of_sample, the Stage 4 ablation
 toxicity, the Stage 5 signal_power and microprice, and the Stage 5
-diagnostic queue_position (not in --cheap: 2020-01-30 is held out from it),
+diagnostic queue_position (not in --cheap: a one-off on the 7 days in docs/02),
 and the Stage 6 walk_forward (run by scripts/walk_forward.py). ``--cheap`` runs the
 inexpensive subset used per stock-day in Phase 3 (bootstrap, baselines,
 time_of_day, queue_mode, from Stage 4 the toxicity ablation, and from

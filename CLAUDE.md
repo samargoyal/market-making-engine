@@ -196,7 +196,10 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
    results, reading pre-declared): on large-tick stocks the skew moves fills
    to the back of the queue (+15 points), but back fills are not worse
    (back − front −0.46 bps [−3.17, +1.08]), so the "back of the queue"
-   explanation is only partly supported and stays a hypothesis.
+   explanation stays a hypothesis, partly supported. The shift explains
+   ~0.15 of the 0.70 bps rise. Most of the worsening is in front-of-queue
+   fills and is unexplained. Stage 5b (imbalance-timed cancels) was dropped;
+   2020-01-30 is an ordinary day.
 6. **Walk-forward validation** (`docs/04`) — makes the result defensible.
 7. Stretch: RL maker, or square-root/propagator inventory unwind.
 

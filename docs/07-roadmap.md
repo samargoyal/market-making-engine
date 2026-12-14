@@ -360,9 +360,18 @@ intervals".
   the 7 days. On large-tick stocks the skew moves fills to the back of the
   queue (+15 points [+13, +18]), but back fills are not more adversely
   selected than front fills (back − front −0.46 bps [−3.17, +1.08] under the
-  signal). The explanation is only partly supported and stays a hypothesis.
-  The shift to the back accounts for about 0.15 of the signal's 0.70 bps
-  rise in adverse selection.
+  signal). The explanation stays a hypothesis, partly supported. The shift
+  to the back accounts for about 0.15 of the signal's 0.70 bps rise in
+  adverse selection. In the point estimates most of the worsening is in
+  front-of-queue fills (+5.00 vs +3.61 bps), and it is unexplained.
+  EXPLORATORY (not pre-declared): an order that started alone on an empty
+  or new price level fills worse than one that joined a queue, −1.03 bps
+  [−1.73, −0.29] across all but the stress case. This is not significant on
+  large-tick stocks alone.
+- **Stage 5b dropped (2026-12-14).** It was to be proposed only if the
+  diagnostic supported the explanation, and it did not. 2020-01-30, held out
+  for it, was released as an ordinary day: it runs in the universe pipeline
+  and is a Stage 6 test day trained on 2019-12-30.
 
 ## Stage 6 — Walk-forward validation
 - `validation.py` + `scripts/walk_forward.py` per the Stage 6 primary spec
@@ -394,15 +403,24 @@ used to design it.
   CANCEL a resting order (its level is about to break), instead of which side
   to quote. Stage 5's skew moved the quote away from the thin side and kept
   the fills it should have avoided. A cancel acts on the order already in the
-  queue, at the moment the signal says the level is going. The Stage 5
-  diagnostic does not back the premise on large-tick stocks: there, a front
-  fill was not more adversely selected when the book leaned against our side.
+  queue, at the moment the signal says the level is going. **Cancelling at
+  the front when the book leans against us is NOT supported by our
+  exploratory data** (Stage 5 diagnostic, not pre-declared). On large-tick
+  stocks, front fills taken when the book leaned against our side were no
+  more adversely selected than the other front fills: +3.55 vs +3.78 bps in
+  OFF, +4.47 vs +4.74 bps under the signal. A cancel keyed on that state
+  would drop fills no worse than the ones it keeps. Another trigger would
+  need its own evidence first.
 - **Queue-priority-aware quoting.** Keep resting orders instead of
-  re-posting them, and join newly formed price levels early. On a large-tick
-  book, the value of a quote is mostly its place in the queue. The Stage 5
-  diagnostic adds a caution: an order that started alone on a new level
-  filled worse than one that joined a queue (significant across all but the
-  stress case, not on large-tick stocks alone).
+  re-posting them. On a large-tick book, the value of a quote is mostly its
+  place in the queue. **Joining newly formed price levels early is NOT
+  supported by our exploratory data** (Stage 5 diagnostic, not
+  pre-declared). An order that started alone on an empty or new level was
+  more adversely selected than one that joined an existing queue: −1.03 bps
+  [−1.73, −0.29] across all but the stress case, and −1.57 bps on
+  small-tick stocks. Being first at a new level buys priority on fills that
+  are worse, not better. On large-tick stocks alone the difference is not
+  significant, so the data there do not favour joining early either.
 - **Taking on extreme imbalance.** Cross the spread only when the imbalance
   is extreme: a taker strategy, different from market making, and kept
   separate from it. Step 1's predictive power is the input it would use.
