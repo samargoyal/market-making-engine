@@ -758,15 +758,22 @@ The train day's parameters are read from its universe record
 (`outputs/top50/<train>/<SYMBOL>.json`, `backtest.calibration` and
 `backtest.tau`), written when that day ran. Nothing of the test day enters
 them. Stocks are matched across days by their fixed-list name (renames
-mapped as in the universe report). A stock with no ok result on an earlier
-day has no out-of-sample run on that test day, and is listed.
+mapped as in the universe report).
+
+**A stock with no saved calibration on the previous sample day** (excluded,
+or failed a check that day). This rule was added 2026-12-14 at spec
+approval, before any Stage 6 run:
+- if it has ok results on earlier sample days, its out-of-sample parameters
+  are the median of each parameter over those days. That stock-day is
+  flagged "fallback: median of earlier days" and listed;
+- if it has none, the stock-day is excluded from the out-of-sample
+  comparison and listed with the reason. Its in-sample run is unaffected.
 
 **Runs, per test stock-day** (headline settings: queue fills on order ids,
 no signal, no toxicity):
 1. **in-sample**: the headline, calibrated on the test day itself (Stage 3).
-2. **out-of-sample (primary)**: the parameters of the most recent earlier
-   sample day with an ok result for the stock (normally the train day in
-   the table), unchanged.
+2. **out-of-sample (primary)**: the parameters of the previous sample day
+   (the train day in the table), unchanged; or the fallback above.
 3. **out-of-sample, expanding (pre-declared sensitivity)**: each parameter
    is the median over all earlier sample days with an ok result for the
    stock. On 2019-03-27 this equals run 2.
