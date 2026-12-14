@@ -394,6 +394,20 @@ def market_state_from_lobster(
     return df
 
 
+def kept_step_messages(
+    messages: pd.DataFrame, book_l1: pd.DataFrame, bin_events: int = 1
+) -> tuple[np.ndarray, np.ndarray]:
+    """First and last message index of every step ``market_state_from_lobster``
+    keeps, row for row with its frame (the informedness map reads each row's
+    message type through it). Same steps, same drops; no frame is built."""
+    first, last = step_boundaries(messages, book_l1, bin_events)
+    outside = _steps_touching(outside_continuous_trading(messages), first, last)
+    bid_px = book_l1["bid_px"].to_numpy()[first - 1]
+    ask_px = book_l1["ask_px"].to_numpy()[first - 1]
+    kept = _touch_is_valid(bid_px, ask_px) & ~outside
+    return first[kept], last[kept]
+
+
 def load_lobster(
     message_path: str | Path,
     orderbook_path: str | Path,

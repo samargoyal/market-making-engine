@@ -1415,6 +1415,9 @@ with the stress stocks apart):
   summary.md).
 - It runs one stock-day at a time under the lock. It only reads data and
   records; no backtest is run.
+- The pure functions are in `mm_engine/informedness.py`.
+  `lob.kept_step_messages` maps each frame row to its message, which gives
+  the visible/hidden type; it uses the same steps and drops as the frame.
 - It runs after the A–S checks and before the December processing, or in
   gaps between heavy jobs.
 

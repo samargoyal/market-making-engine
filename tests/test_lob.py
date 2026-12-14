@@ -386,3 +386,24 @@ def test_config_loader_resolves_relative_paths_and_reports_missing_files(tmp_pat
     cfg["lobster"]["message_path"] = "nope_message_2.csv"
     with pytest.raises(FileNotFoundError, match="data/raw/lobster"):
         load_market_data(cfg, base_dir=tmp_path)
+
+
+@pytest.mark.parametrize("seed", [0, 1])
+def test_kept_step_messages_line_up_with_the_frame(seed):
+    """The informedness map reads each frame row's message type through these indices."""
+    msg, book = parsed(*random_day(seed))
+    df = lob.market_state_from_lobster(msg, book)
+    first, last = lob.kept_step_messages(msg, book)
+    assert len(first) == len(df)
+    assert np.array_equal(msg["time"].to_numpy()[last], df["time"].to_numpy())
+    flows = lob.classify_flows(msg, book)
+    assert np.array_equal(flows[first][:, list(lob.FLOW_FIELDS).index("mo_buy_vol")], df["mo_buy_vol"].to_numpy())
+
+
+def test_kept_step_messages_drop_the_same_steps_as_the_frame():
+    book = build_orderbook(OPEN_DAY, SCENARIO_BIDS, SCENARIO_ASKS, 2)
+    msg, l1 = parsed(OPEN_DAY, book)
+    with pytest.warns(UserWarning):
+        df = lob.market_state_from_lobster(msg, l1)
+    first, last = lob.kept_step_messages(msg, l1)
+    assert len(first) == len(df) and msg["time"].to_numpy()[last].tolist() == df["time"].tolist()
