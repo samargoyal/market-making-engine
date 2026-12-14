@@ -83,6 +83,7 @@ sim:
   toxicity_scale: 1.0      # half-spread x (1 + scale * toxicity) while triggered
   toxicity_side: both      # both | hit (the pre-declared one-sided variant)
   terminal_impact_bps: 1.0 # flat exit cost on the notional of |final inventory|
+  unwind_cost: linear       # Stage 7 (docs/02): linear (the flat charge above) | sqrt | propagator; accounting only
 
 fees:                      # ASSUMED exchange fees, per share; 0 = off. Not in the reconciliation identity
   maker_rebate_per_share: 0.0  # earned on every share we fill (all our fills add liquidity), e.g. 0.0015-0.0030
@@ -139,6 +140,12 @@ robustness:                # scripts/robustness/*.py (Phase 2); outputs under ou
   post_only_shares: [0.5, 0.0]           # the headline is 1.0 (no crossing add trades with us)
   maker_rebates: [0.0015, 0.0020, 0.0030]  # ASSUMED $/share earned on every fill
   taker_fee: 0.0030                        # ASSUMED $/share paid on the exit of the final inventory
+  unwind:                  # Stage 7 (docs/02): unwind cost models, accounting only
+    Y: [0.5, 1.0, 2.0]     # square-root-law coefficients; 1.0 is the primary
+    participation: 0.1     # propagator unwind: one child order every 10 market trades
+    max_lag: 1000          # propagator lags in trades: min(max_lag, trades // trades_per_lag)
+    trades_per_lag: 20
+    min_lag: 10            # fewer lags: the propagator is not fitted that stock-day
   placebo_seeds: [0, 1, 2]               # random-side placebo; it redraws its side every tau
   windows:                               # time of day, seconds after midnight
     morning: [34200, 41400]              # 9:30-11:30

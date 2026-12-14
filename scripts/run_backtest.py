@@ -18,7 +18,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from mm_engine import simulator  # noqa: E402
+from mm_engine import impact, simulator  # noqa: E402
 from mm_engine.adverse_selection import (  # noqa: E402
     market_spread_decomposition,
     describe_realized_curve,
@@ -32,7 +32,7 @@ from mm_engine.attribution import (  # noqa: E402
     metrics,
     reconciles,
 )
-from mm_engine.calibration import apply_calibration, calibrate, sigma_at_horizon  # noqa: E402
+from mm_engine.calibration import apply_calibration, calibrate, sigma_at_horizon, touch_half_spread  # noqa: E402
 from mm_engine.config import (  # noqa: E402
     attribution_kwargs,
     describe_data,
@@ -196,6 +196,15 @@ def main(argv: list[str] | None = None) -> int:
     results = simulator.run(df, make_quoter(cfg["quoter"]), fill_model, sim_cfg)
     costs = attribution_kwargs(cfg)
     attr = attribute(results, **costs)
+    kind = cfg["sim"].get("unwind_cost", "linear")
+    if kind != "linear":  # Stage 7 (docs/02): accounting only, OFF (linear) by default
+        cost = impact.unwind_cost(kind, float(results["q"].iloc[-1]), df, touch_half_spread(df),
+                                  sigma_at_horizon(df, tau), cfg["robustness"]["unwind"])
+        if cost is None:
+            print(f"unwind : {kind} cost unavailable (too few trades); the linear charge stays")
+        else:
+            attr = attribute(results, **costs, terminal_liq_cost=cost)
+            print(f"unwind : {kind} cost {cost:.2f} replaces the linear charge")
     risk = metrics(results)
     horizon = cfg["eval"]["markout_horizon"]
     horizons = cfg["eval"]["markout_curve"]

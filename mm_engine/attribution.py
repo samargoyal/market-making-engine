@@ -63,12 +63,14 @@ def attribute(
     terminal_impact_bps: float = 0.0,
     maker_rebate_per_share: float = 0.0,
     taker_fee_per_share: float = 0.0,
+    terminal_liq_cost: float | None = None,
 ) -> dict:
     """Decompose total PnL; see the module docstring for the identity.
 
     ``terminal_liq_cost`` charges a flat ``terminal_impact_bps`` of notional to
     unwind the final inventory: ``|q_T| * mid_T * bps * 1e-4`` (linear in
-    ``|q_T|``).
+    ``|q_T|``). Passing ``terminal_liq_cost`` (Stage 7, ``mm_engine.impact``)
+    replaces that linear charge with the given cost.
 
     ``fees`` (ASSUMED exchange fees; 0 by default, so off): every share we
     fill earns ``maker_rebate_per_share`` (all our fills add liquidity), and
@@ -87,8 +89,11 @@ def attribute(
     total_gross = float(results["cash"].iloc[-1]) + q_end * mid_end
     spread_capture = float(spread_capture_per_step(results).sum())
     inventory_holding = float(inventory_pnl_per_step(results).sum())
-    terminal_liq_cost = abs(q_end) * mid_end * terminal_impact_bps * BPS
-    filled = float(results["fill_buy"].sum() + results["fill_sell"].sum())
+    if terminal_liq_cost is None:
+        terminal_liq_cost = abs(q_end) * mid_end * terminal_impact_bps * BPS
+    elif not (math.isfinite(terminal_liq_cost) and terminal_liq_cost >= 0):
+        raise ValueError("terminal_liq_cost must be finite and >= 0")
+    filled =float(results["fill_buy"].sum() + results["fill_sell"].sum())
     fees = maker_rebate_per_share * filled - taker_fee_per_share * abs(q_end)
     return {
         "total_pnl_gross": total_gross,

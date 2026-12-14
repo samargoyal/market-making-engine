@@ -332,3 +332,30 @@ def test_miss_reason_names_the_failed_half_of_the_rule(C):
     assert C.miss_reason({**ok, "realized": 0.002, "realized_ci": [0.001, 0.003]}) == \
         "realized > 0 (significant)"
     assert C.miss_reason({**ok, "adverse_ci": [-0.001, 0.003]}) == "adverse-selection interval reaches 0"
+
+
+def test_unwind_costs_come_from_the_record_and_the_frame(C, fixture_universe):
+    """Stage 7: accounting only, from the saved record and the day's frame."""
+    from mm_engine import impact as I
+
+    cfg, tmp = fixture_universe
+    uw = load("unwind")
+    rows = uw.run(cfg)
+    assert len(rows) == 1 and rows[0]["symbol"] == "TEST"
+    r = rows[0]
+    assert r["linear_matches_record"]
+    rec = json.loads((tmp / "out" / "TEST.json").read_text(encoding="utf-8"))
+    inp = uw.record_inputs(rec)
+    df, _ = C.load_frame(cfg, "TEST")
+    want = I.sqrt_unwind_cost(inp["q_abs"], float(df["mid"].iloc[-1]), inp["half_spread"], inp["sigma"],
+                              I.day_volume(df), Y=1.0)
+    m = r["models"]["sqrt_Y1"]
+    assert m["cost"] == pytest.approx(want, rel=1e-12)
+    assert m["pnl_net"] == pytest.approx(inp["pnl_net"] + inp["linear"] - want, rel=1e-12)
+    if inp["q_abs"] > 0:
+        assert m["d_net_bps"] == pytest.approx(-1e4 * (want - inp["linear"]) / inp["notional"], rel=1e-12)
+    assert set(r["models"]) == {"sqrt_Y0.5", "sqrt_Y1", "sqrt_Y2", "propagator"}
+    path = tmp / "robustness" / "unwind" / "summary.md"
+    fresh = path.read_bytes()
+    path.unlink()
+    assert C.write_summary(uw, cfg) == path and path.read_bytes() == fresh

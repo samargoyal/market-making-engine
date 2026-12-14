@@ -682,6 +682,19 @@ different month's, not day-to-day persistence.
 _Pending._
 <!-- /AUTO:stage6_universe -->
 
+## Stage 7: the unwind cost (an accounting option; the headline stays linear)
+
+The headline charges a flat 1 bp to unwind the inventory left at the close.
+Stage 7 charges that inventory under two standard impact models instead: a
+square-root law and a propagator fitted on the day's own trades. Both also
+pay the half-spread for crossing. It changes no quote and no fill, so the
+Stage 3 conclusion cannot change; only net PnL can. The spec and the reading
+were written into docs/02 and committed before any Stage 7 run.
+
+<!-- AUTO:stage7_universe -->
+_Pending._
+<!-- /AUTO:stage7_universe -->
+
 ## Selection check: a day run with its own top 50
 
 The fixed list was chosen on 2019-07-30. Days before that date therefore carry

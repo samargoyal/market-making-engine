@@ -403,6 +403,12 @@ intervals".
    designed and checked on 2019 data only, and evaluated ONLY on the
    December 2025 block, with a "same rule, no priority" placebo and the
    pass rule fixed in docs/02.
+4b. **Avellaneda–Stoikov paper checks** (after Stage 7, before the December
+   processing; they need no December data):
+   - AS-1, the paper's own simulation, replicated with our engine;
+   - AS-2, exact inventory-limited quotes (Guéant–Lehalle–Fernandez-Tapia)
+     against our closed form, simulated and on the 13-stock basket;
+   - AS-3, finite horizon against our infinite mode on the basket.
 5. **Stage 8: profitability attempt, pure market making, no rebates or fee
    income.** Three components, all fixed in docs/02 and designed on
    2019–20 only:

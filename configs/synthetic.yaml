@@ -83,6 +83,7 @@ sim:
   toxicity_scale: 1.0      # half-spread x (1 + scale * toxicity) while triggered
   toxicity_side: both      # both | hit (the pre-declared one-sided variant)
   terminal_impact_bps: 1.0 # flat exit cost on the notional of |final inventory|
+  unwind_cost: linear       # Stage 7 (docs/02): linear (the flat charge above) | sqrt | propagator; accounting only
 
 fees:                      # ASSUMED exchange fees, per share; 0 = off. Not in the reconciliation identity
   maker_rebate_per_share: 0.0  # earned on every share we fill (all our fills add liquidity), e.g. 0.0015-0.0030

@@ -921,6 +921,26 @@ too, once processed.
   the linear charge.
 - `scripts/robustness/unwind.py` runs it per stock-day.
 
+**Clarifications (2026-12-14, written down while building, before any
+Stage 7 run):**
+- **Trades.** A trade is one aggressor's market order: consecutive
+  executions in the frame with the same timestamp and sign merge into one
+  trade (a sweep). These are the frame's market-order rows: visible
+  executions, plus hidden prints the loader signs by the quote rule.
+  - `eps`: the trade's sign.
+  - `m`: the mid at the start of its first execution.
+  - The child size is the median trade size.
+- **Volume.** `V_D` is the frame's market-order volume: the same rows.
+  Hidden prints at the mid are unsigned, so they are not counted.
+- **Too few trades.** The propagator is fitted only if `L ≥ 10` (at least
+  200 trades). Otherwise that stock-day is listed as not fitted.
+- **Inventory.** `|q_T|` is the universe record's open quantity at the
+  end. The module checks that the record's linear charge equals
+  `|q_T| * mid_T * terminal_impact_bps * 1e-4`.
+- **Config.** `sim.unwind_cost` (default `linear`) and the settings
+  `robustness.unwind` (`Y`, `participation`, `max_lag`, `trades_per_lag`,
+  `min_lag`) are added. `scripts/run_backtest.py` honours `sim.unwind_cost`.
+
 #### Fee scenario: DROPPED (2026-12-14, before any run)
 
 The fee scenario was proposed as a reported main scenario and dropped by
@@ -1050,6 +1070,134 @@ future work.
 - The placebo posts the same prices with `ahead` reset to the level's
   size.
 - PnL reconciles, and the cap holds.
+
+#### Avellaneda–Stoikov paper additions (pre-registered 2026-12-14; after Stage 7, before the December processing)
+
+Three checks taken from the paper itself. None needs the December data.
+Each is an option, OFF by default, and the regression check runs after
+each.
+
+**AS-1. Paper replication: our engine in the paper's own world.**
+- **World:** `dS = sigma dW` as the paper simulates it: a binomial step of
+  `±sigma sqrt(dt)`, with `sigma = 2`, `S0 = 100`, `T = 1`, `dt = 0.005`
+  (200 steps).
+  - Each side fills one share with probability `lambda(delta) dt`, where
+    `lambda(delta) = A exp(-k delta)`, `A = 140`, `k = 1.5`, and `delta` is
+    the quote's distance from `S`.
+  - No tick grid, no inventory cap, no terminal penalty. PnL is
+    `cash + q_T S_T`.
+- **Runs:** 1000 seeded paths (seeds 0–999), with the same paths for every
+  strategy. `gamma = 0.1` is the primary; `gamma` = 0.01 and 0.5 are also
+  run, as in the paper's other tables.
+  - The paper's "inventory" strategy is our `ASQuoter` in `finite` mode
+    with `horizon = T`.
+  - The paper's "symmetric" strategy uses the same spread, centred on `S`.
+- **Engine options this needs** (OFF by default):
+  - `fill.intensity_probability: poisson` (now: `1 - exp(-lambda dt)`) |
+    `linear` (the paper's `min(1, lambda dt)`);
+  - a generator of the paper's paths, `synth.as_paper_paths`.
+- **Reported:** mean spread, mean and std of PnL, mean and std of the
+  final inventory, and the inventory distribution, for each strategy and
+  `gamma`, beside the paper's published table. Those numbers are quoted
+  from the paper itself, checked against it, not from memory.
+- **Match rule, fixed now:**
+  - Mean PnL and mean final inventory match the paper if they lie within
+    `3 * sqrt(2) * std / sqrt(1000)` of the paper's value: two independent
+    1000-path estimates.
+  - The standard deviations of PnL and inventory match if they are within
+    10%.
+  - A miss is reported, with what differs.
+- **Then:** the report states explicitly which of the paper's assumptions
+  fail on real data, each beside our Stage 3 universe numbers:
+  - fills independent of the next price move, against our adverse
+    selection and realized half-spread;
+  - fill probability depending only on the distance from the mid, against
+    true queue position (the queue model's fill rate against
+    IntensityFill's);
+  - continuous prices, against the tick grid (large-tick stocks pinned at
+    half a tick);
+  - one share per fill, against $20,000 quotes and partial fills;
+  - a constant `sigma`, against the volatility signature.
+
+**AS-2. Exact quotes with an inventory limit (Guéant–Lehalle–Fernandez-Tapia 2013).**
+- **Solution:** the exact solution of the CARA problem with exponential
+  intensity and inventory bounds `|q| <= Q` (in lots of `Delta` shares).
+  - `v(t) = exp(-M (T - t)) v(T)`, with `v(T) = 1` (no terminal penalty).
+  - `M` is tridiagonal: `M[q,q] = alpha q^2` and `M[q,q±1] = -eta`, where
+    `alpha = (k/2) gamma sigma^2 Delta^2` and
+    `eta = A (1 + gamma Delta / k)^-(1 + k / (gamma Delta))`.
+  - Bid distance:
+    `delta_b(t,q) = (1/k) ln(v_q / v_{q+1}) + (1/(gamma Delta)) ln(1 + gamma Delta / k)`;
+    the ask is symmetric with `v_{q-1}`.
+  - There is no bid at `q = Q` and no ask at `q = -Q`.
+  - The `T -> inf` (ergodic) quotes use the ground-state eigenvector of `M`
+    in place of `v`.
+- **Option:** `quoter.model: as_approx` (the default, our closed form) |
+  `glft_exact`.
+- **Comparison against our closed form** (the same `gamma`, `k`,
+  `sigma`, `A`, `Delta` and limit), with inventory behaviour and PnL
+  reported in separate tables:
+  1. **The simulated world:** the AS-1 world with an inventory limit of
+     `Q = 5` shares, `Delta = 1`, `gamma = 0.1`, finite horizon `T = 1`.
+     - `Q = 5` is about twice the paper's inventory std at `gamma = 0.1`,
+       so the limit binds sometimes.
+     - Our closed form is `finite` mode with the same limit: a side is
+       pulled at the limit.
+     - 1000 paths.
+     - Reported: the quote tables `delta_b(t, q)` and `delta_a(t, q)` at
+       `t = 0` and `t = T/2`; mean and std of PnL; the inventory
+       distribution and the share of steps at the limit.
+  2. **The 13-stock basket (2019-07-30):** each stock's in-sample
+     calibration (`gamma`, `kappa`, `sigma`, `A`).
+     - `Delta = quote_size` and `Q = cap / quote_size = 10`.
+     - The ergodic exact quotes against the headline (infinite mode).
+     - Both are rounded passively onto the tick grid by the simulator,
+       with queue fills in order mode.
+     - Reported per stock:
+       - the share of decisions where the posted (rounded) quotes differ;
+       - fills, realized half-spread, adverse selection / effective, and
+         net PnL per traded notional;
+       - inventory std, half-life, share of steps at the cap, and `|q_T|`.
+- **Reading, fixed now:** the exact quotes change the result on the
+  basket if exact − approximation has a cluster-bootstrap interval over
+  the 12 non-stress stocks that excludes 0. This is checked for net PnL
+  per traded notional, and separately for inventory std. Otherwise our
+  closed-form approximation is adequate for the purpose.
+
+**AS-3. Finite horizon against our infinite mode (13-stock basket, 2019-07-30).**
+- **Finite mode:** `T` is the session (23,400 s), and the remaining
+  horizon is `T - t`.
+  - `gamma_f` and `kappa_f` are calibrated so that at mid-session
+    (`T - t = T/2`) the skew and half-spread equal the headline's:
+    `gamma_f = gamma * tau / (T/2)`, and `kappa_f` is backed out from `h`
+    at `T/2`.
+  - So at mid-session finite equals infinite by construction. Earlier in
+    the day the inventory skew is up to twice as strong; toward the close
+    it fades to 0, and the half-spread narrows to
+    `(1/gamma_f) ln(1 + gamma_f / kappa_f)`.
+  - This uses the existing `quoter.mode: finite`, with
+    `calibration.finite_reference: half_session` (OFF by default).
+- **Runs:** infinite (the headline) and finite, with the same fills (queue
+  order mode) and tick grid.
+- **Reported per stock, by hour of the day:**
+  - fills, realized half-spread, adverse selection / effective, net PnL
+    per traded notional;
+  - inventory std, `|q_T|` and its notional, the share of steps at the
+    cap.
+- **Reading, fixed now:** finite changes the result if finite − infinite
+  has a cluster-bootstrap interval over the 12 non-stress stocks that
+  excludes 0. This is checked for net PnL per traded notional, and
+  separately for `|q_T|` notional. Otherwise our infinite mode loses
+  nothing material.
+
+**Tests (AS-1 to AS-3):**
+- `linear` intensity on hand values;
+- the paper paths' step distribution;
+- the GLFT solver against a brute-force ODE integration;
+- its quotes symmetric in `q`, and no bid at `q = Q`;
+- the ergodic quotes equal the `T -> inf` limit of the finite ones;
+- the finite calibration giving the headline's quotes at `T/2` exactly;
+- every option OFF reproduces the headline.
 
 #### Stage 8 PRIMARY SPEC: profitability attempt, pure market making (pre-registered 2026-12-14; designed on 2019–20 only; evaluated ONLY on the December 2025 block)
 

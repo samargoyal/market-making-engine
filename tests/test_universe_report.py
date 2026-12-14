@@ -284,3 +284,35 @@ def test_walk_forward_fields_lines_and_the_pre_declared_reading(U):
     listed = lines[lines.index("**Listed stock-days** (no saved calibration on the previous sample day)"):]
     assert any("| A | median of 2019-01-30 |" in x for x in listed)
     assert any("| B | skipped |" in x for x in listed)
+
+
+def uw_record(d_y1=-0.5, flip=False, fitted=True):
+    models = {k: {"cost": 10.0, "pnl_net": -100.0, "d_net_bps": d_y1 * f, "sign_flip": flip and k == "sqrt_Y1"}
+              for k, f in (("sqrt_Y0.5", 0.5), ("sqrt_Y1", 1.0), ("sqrt_Y2", 2.0), ("propagator", 0.1))}
+    if not fitted:
+        models["propagator"] = {"cost": None, "pnl_net": None, "d_net_bps": None, "sign_flip": None}
+    return {"q_share_of_volume": 1e-4, "q_notional": 20000.0, "linear": 2.0, "propagator_fitted": fitted,
+            "linear_matches_record": True, "models": models}
+
+
+def test_unwind_fields_lines_and_the_pre_declared_reading(U):
+    f = U.unwind_fields(uw_record())
+    assert f["has_unwind"] and f["uw_sqrt_Y1_d_bps"] == -0.5 and f["uw_propagator_d_bps"] == pytest.approx(-0.05)
+    assert not U.unwind_fields(None)["has_unwind"]
+
+    def rows(rec_of):
+        out = []
+        for i, sym in enumerate(("A", "B", "C", "D")):
+            r = row(sym, -1.0)
+            r.update(U.unwind_fields(rec_of(i)))
+            out.append(r)
+        return out
+
+    lines, stats = U.unwind_lines(rows(lambda i: uw_record(d_y1=-0.5 - 0.01 * i, flip=i == 0, fitted=i != 3)))
+    assert lines[0] == "### Stage 7: the unwind cost"
+    s = stats["all but the stress case"]
+    assert s["d_bps"]["sqrt_Y1"]["mean"] == pytest.approx(-0.515)
+    assert s["flips"]["sqrt_Y1"] == 1 and s["d_bps"]["propagator"]["n"] == 3
+    assert stats["reading"][0].startswith("square-root law, Y = 1 (primary): matters (lowers")
+    _, stats = U.unwind_lines(rows(lambda i: uw_record(d_y1=(-1) ** i * 0.5)))
+    assert "does not matter" in stats["reading"][0]

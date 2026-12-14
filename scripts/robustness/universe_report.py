@@ -238,6 +238,76 @@ def walk_forward_fields(w: dict | None, open_mid: float) -> dict:
     return out
 
 
+UW_MODELS = (("sqrt_Y1", "square-root law, Y = 1 (primary)"), ("sqrt_Y0.5", "square-root law, Y = 0.5"),
+             ("sqrt_Y2", "square-root law, Y = 2"), ("propagator", "propagator"))
+
+
+def unwind_fields(u: dict | None) -> dict:
+    """One stock-day's Stage 7 unwind costs (scripts/robustness/unwind.py), flattened."""
+    out = {"has_unwind": bool(u)}
+    if not u:
+        return out
+    out.update(uw_q_share=u["q_share_of_volume"], uw_q_notional=u["q_notional"], uw_linear=u["linear"],
+               uw_fitted=bool(u["propagator_fitted"]), uw_linear_ok=bool(u["linear_matches_record"]))
+    for k, _ in UW_MODELS:
+        m = u["models"].get(k) or {}
+        out[f"uw_{k}_d_bps"] = m.get("d_net_bps", math.nan)
+        out[f"uw_{k}_cost"] = m.get("cost", math.nan)
+        out[f"uw_{k}_flip"] = m.get("sign_flip")
+    return out
+
+
+def _med_finite(vals) -> float:
+    vals = [v for v in vals if v is not None and math.isfinite(v)]
+    return float(np.median(vals)) if vals else math.nan
+
+
+def unwind_lines(rows: list[dict]) -> tuple[list[str], dict]:
+    rows = [r for r in rows if r.get("has_unwind")]
+    if not rows:
+        return [], {}
+    lines = ["### Stage 7: the unwind cost", "",
+             "Pre-registered in docs/02 (`scripts/robustness/unwind.py`). Accounting only: the final "
+             "inventory |q_T| of each headline run is charged a square-root-law cost (Y = 0.5, 1, 2) "
+             "or a propagator cost (fitted on the day's trades, unwind at 10% participation) instead "
+             "of the flat 1 bp; both models also pay the half-spread for crossing. Fills, the Harris "
+             "split and the Stage 3 conclusion are the headline's by construction. Δ net PnL per "
+             "traded notional = model − linear, in bps (negative: the model costs more); means over "
+             "stock-days with 95% cluster-bootstrap intervals over stocks. 'Sign flips' counts "
+             "stock-days whose net PnL changes sign.", "",
+             f"The record's linear charge equals |q_T| × mid_T × 1 bp on "
+             f"{sum(r['uw_linear_ok'] for r in rows)} of {len(rows)} stock-days; the propagator is "
+             f"fitted on {sum(r['uw_fitted'] for r in rows)} of {len(rows)} (too few trades otherwise).", ""]
+    head = ("| group | stock-days (stocks) | median final inventory ($) | median share of the day's volume | "
+            + " | ".join(f"Δ net, {lbl} (bps)" for _, lbl in UW_MODELS) + " | sign flips (Y = 1 / propagator) |")
+    lines += [head, "|---|---|---|---|" + "---|" * len(UW_MODELS) + "---|"]
+    stats = {}
+    for g, rs in groups(rows):
+        st = {k: cluster_bootstrap(rs, f"uw_{k}_d_bps") for k, _ in UW_MODELS}
+        flips = {k: sum(1 for r in rs if r.get(f"uw_{k}_flip")) for k, _ in UW_MODELS}
+        stats[g] = {"d_bps": st, "flips": flips, "n": len(rs),
+                    "median_q_notional": _med_finite(r["uw_q_notional"] for r in rs),
+                    "median_q_share": _med_finite(r["uw_q_share"] for r in rs)}
+        lines.append(f"| {g} | {len(rs)} ({len({r['symbol'] for r in rs})}) | "
+                     f"{C.num(stats[g]['median_q_notional'], ',.0f')} | {C.num(stats[g]['median_q_share'], '.2e')} | "
+                     + " | ".join(_mean_ci(st[k], "+.3f") for k, _ in UW_MODELS)
+                     + f" | {flips['sqrt_Y1']} / {flips['propagator']} |")
+    main = stats.get("all but the stress case")
+    if main:
+        verdicts = []
+        for k, lbl in UW_MODELS:
+            ci = main["d_bps"][k]["ci"]
+            if all(math.isfinite(c) for c in ci) and (ci[0] > 0 or ci[1] < 0):
+                verdicts.append(f"{lbl}: matters ({'raises' if ci[0] > 0 else 'lowers'} net PnL)")
+            else:
+                verdicts.append(f"{lbl}: does not matter (interval includes 0)")
+        stats["reading"] = verdicts
+        lines += ["", "**Reading, fixed before it ran (all but the stress case):** an unwind model matters "
+                  "for net PnL only if its Δ net PnL per traded notional has an interval excluding 0. "
+                  + "; ".join(verdicts) + ". The Stage 3 conclusion is unaffected by construction."]
+    return lines + [""], stats
+
+
 def _read(path: Path):
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
@@ -255,6 +325,7 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
     sp = _read(C.REPO_ROOT / rb["out_dir"] / "signal_power" / "results.json") or {"stocks": []}
     qp = _read(C.REPO_ROOT / rb["out_dir"] / "queue_position" / "results.json") or {"stocks": []}
     wf = _read(C.REPO_ROOT / rb["out_dir"] / "walk_forward" / "results.json") or {"stocks": []}
+    uw = _read(C.REPO_ROOT / rb["out_dir"] / "unwind" / "results.json") or {"stocks": []}
     info = {"date": date, "config": str(cfg_path.relative_to(C.REPO_ROOT)).replace("\\", "/"),
             "has_results": boot is not None}
     if boot is None:
@@ -269,6 +340,7 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
     sp_by = {s["symbol"]: s for s in sp["stocks"]}
     qp_by = {s["symbol"]: s for s in qp["stocks"]}
     wf_by = {s["symbol"]: s for s in wf["stocks"]}
+    uw_by = {s["symbol"]: s for s in uw["stocks"]}
     rows = []
     for s in boot["stocks"]:
         e = s["eval"]
@@ -300,6 +372,7 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
             **signal_power_fields(sp_by.get(s["symbol"])),
             **queue_position_fields(qp_by.get(s["symbol"])),
             **walk_forward_fields(wf_by.get(s["symbol"]), s["open_mid"]),
+            **unwind_fields(uw_by.get(s["symbol"])),
         })
     excluded = [{"date": date, "symbol": sym,
                  "reason": exclusion_reason(
@@ -879,6 +952,8 @@ def report(blocks: dict[str, list[tuple[dict, list[dict], list[dict]]]]) -> tupl
         lines += [""] + qp_lines if qp_lines else []
         wf_lines, wf_stats = walk_forward_lines(rows)
         lines += [""] + wf_lines if wf_lines else []
+        uw_lines, uw_stats = unwind_lines(rows)
+        lines += [""] + uw_lines if uw_lines else []
         misses = [r for r in rows if r["conclusion_holds"] is False]
         low = float(np.median([r["n_fills"] for r in rows])) if rows else 0.0
         lines += ["", "### Stock-days where the conclusion is not confirmed", "",
@@ -899,7 +974,7 @@ def report(blocks: dict[str, list[tuple[dict, list[dict], list[dict]]]]) -> tupl
         data[name] = {"days": [d for d, _, _ in days], "groups": stats, "rows": rows,
                       "excluded": excluded, "toxicity": tox_stats, "signal_power": sp_stats,
                       "microprice": mp_stats, "queue_position": qp_stats,
-                      "walk_forward": wf_stats}
+                      "walk_forward": wf_stats, "unwind": uw_stats}
     return lines, data
 
 

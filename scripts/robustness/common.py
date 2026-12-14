@@ -117,16 +117,27 @@ def run_error(path: Path) -> str | None:
     return "worker error: " + (lines[-1] if lines else str(err))
 
 
-def load_day(cfg: dict, symbol: str, date: str | None = None, lobster_dir: str | None = None):
-    """The canonical frame, the order flow and the tick for one stock-day."""
+def _day_paths(cfg: dict, symbol: str, date: str | None, lobster_dir: str | None):
     uni, lob_cfg = cfg["universe"], cfg["data"]["lobster"]
     levels, tick = int(lob_cfg["levels"]), float(lob_cfg["tick_size"])
-    date = str(date or uni["date"])
-    msg, ob = ru.lobster_paths(REPO_ROOT / (lobster_dir or uni["lobster_dir"]), symbol, date,
-                               uni["window"], levels)
+    msg, ob = ru.lobster_paths(REPO_ROOT / (lobster_dir or uni["lobster_dir"]), symbol,
+                               str(date or uni["date"]), uni["window"], levels)
+    return msg, ob, levels, tick
+
+
+def load_frame(cfg: dict, symbol: str, date: str | None = None, lobster_dir: str | None = None):
+    """The canonical frame and the tick for one stock-day (no order flow)."""
+    msg, ob, levels, tick = _day_paths(cfg, symbol, date, lobster_dir)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")  # the universe run records the loader's warnings
         df = lob.load_lobster(msg, ob, levels=levels, bin_events=1, tick_size=tick)
+    return df, tick
+
+
+def load_day(cfg: dict, symbol: str, date: str | None = None, lobster_dir: str | None = None):
+    """The canonical frame, the order flow and the tick for one stock-day."""
+    df, tick = load_frame(cfg, symbol, date, lobster_dir)
+    msg, ob, levels, _ = _day_paths(cfg, symbol, date, lobster_dir)
     flow = lob.load_lobster_order_flow(msg, ob, levels=levels, bin_events=1)
     return df, flow, tick
 
