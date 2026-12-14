@@ -821,6 +821,262 @@ Every direction is reported either way.
 results, under the heavy lock, then aggregates (universe report, report.md).
 The regression check runs after Stage 6, as after every stage.
 
+### Phase 4 additions (pre-registered 2026-12-14, committed before any of their results)
+
+Four additions, in this order of work: Stage 7, the fee scenario, the
+December 2025 block, and queue-priority-aware quoting. Each is an option,
+OFF by default, with its tests in the same change. After each one,
+`scripts/regression_check.py` must show the Stage 3 results unchanged. No
+profitability gate; nothing is tuned on the data it is judged on. The
+Phase 4 write-up starts by 2026-12-17 whatever is unfinished, and anything
+unfinished goes to future work. An RL maker is built only if all four are
+done with time to spare.
+
+#### Stage 7 PRIMARY SPEC: square-root-law and propagator unwind cost
+
+**Why:** the headline charges a flat `terminal_impact_bps` (1 bp) on the
+final inventory `|q_T|`. Stage 7 replaces that flat charge with two
+standard impact models (Bouchaud–Bonart–Donier, chs. 12–13) and compares
+them against it.
+
+**Option:** `sim.unwind_cost: linear` (the default and the headline) |
+`sqrt` | `propagator`. It changes only `terminal_liq_cost` in
+`attribute`. Quotes, fills, gross PnL and the Harris split are unchanged,
+so the Stage 3 conclusion cannot change by construction; only net PnL
+can. Both models charge the half-spread `h` (the day's median touch
+half-spread) for crossing, because the unwind takes liquidity. Their
+inputs come from the same stock-day: the record, and the converted data.
+
+- **`sqrt`:**
+  `cost = |Q| * (h + (2/3) * Y * sigma_D * sqrt(|Q| / V_D) * mid_T)`.
+  - `Q = q_T`.
+  - `sigma_D = sigma * sqrt(23400) / mid_T`: the day's return volatility
+    from the calibrated sigma at the holding horizon (flat signature).
+  - `V_D` is the stock's regular-session executed volume on Nasdaq in our
+    data, visible plus hidden. Nasdaq is a fraction of consolidated
+    volume, so this overstates `|Q|/V_D`. The cost is then an upper bound
+    for the given `Y`: with consolidated volume it would be smaller by
+    sqrt(V_Nasdaq / V_consolidated).
+  - 2/3 is the mean cost of a metaorder relative to its peak square-root
+    impact.
+  - `Y = 1` is the primary (the book reports `Y` of order 1). `Y = 0.5`
+    and `Y = 2` are reported as sensitivity.
+- **`propagator`:** the transient-impact model in trade time,
+  `m_n = m_0 + sum_{k<n} G(n-k) eps_k + noise`. `eps` is each visible
+  execution's aggressor sign, and `m` is the mid just before it.
+  - **Calibration, per stock-day:**
+    - Measure the sign autocorrelation `C(l)` and the response
+      `R(l) = E[eps_n (m_{n+l} - m_n)]` for `l = 1..L`, with
+      `L = min(1000, trades/20)`.
+    - Solve `R(l) = sum_{0<k<=l} G(k) C(l-k) + sum_{k>0} [G(k+l) - G(k)] C(k)`
+      for `G(1..L)` by least squares, with `G(k) = G(L)` for `k > L`.
+  - **Unwind:**
+    - `|Q|` goes out in child market orders of the day's median execution
+      size, at 10% participation: one child every 10 market trades.
+    - Child `i` costs `v_i * (h + sum_{j<i} G(10*(i-j)))`: only our own
+      earlier children move the price, and the market's flow is assumed
+      unaffected by ours.
+
+**Measured and reported, not gated:**
+- Per stock-day:
+  - `|q_T|` as a share of `V_D`;
+  - the unwind cost under `linear`, `sqrt` (`Y` = 0.5, 1, 2) and
+    `propagator`.
+- Across stock-days, by tick group:
+  - mean Δ net PnL per traded notional (model − linear, bps), with
+    cluster-bootstrap intervals over stocks;
+  - the number of stock-days whose net PnL changes sign.
+- The fitted `G` for AAPL and MSFT on 2019-07-30, as a figure.
+
+**Reading, fixed now:** an unwind model matters for net PnL only if its
+Δ net PnL per traded notional has an interval (all but the stress case)
+that excludes 0. The report gives the direction and size either way, and
+says that the Stage 3 conclusion is unaffected by construction.
+
+**Data:** the 2019–20 top-50 days with results. The December 2025 days
+too, once processed.
+
+**Tests:**
+- The `sqrt` cost on hand values, and zero cost at `q_T = 0`.
+- The `G` fit recovers a known kernel from signs and mids simulated by the
+  model, with long-memory signs, within tolerance.
+- A constant `G` (permanent impact) gives the closed-form cost of `N`
+  children.
+- The default config leaves every attribution number unchanged.
+
+**Interface:**
+- `mm_engine/impact.py`, pure functions:
+  - `sqrt_unwind_cost(q, mid, half_spread, sigma, volume, Y=1.0)`;
+  - `sign_autocorrelation(eps, L)`;
+  - `response_function(eps, mid_before, L)`;
+  - `fit_propagator(R, C)`;
+  - `propagator_unwind_cost(q, G, half_spread, child_size, participation=0.1)`.
+- `attribute(...)` gains `terminal_liq_cost=None`: when given, it replaces
+  the linear charge.
+- `scripts/robustness/unwind.py` runs it per stock-day.
+
+#### Fee scenario: maker rebate and taker fee (a reported main scenario, labelled ASSUMPTIONS)
+
+**Why:** a passive maker earns an exchange rebate on every share it adds,
+and on a large-tick book the rebate is a large part of the economics. The
+headline stays no-fee. This scenario reports the same runs with fees.
+
+**Option:** `sim.maker_rebate_per_share: 0.0` and
+`sim.taker_fee_per_share: 0.0`. Both are OFF, and both pass to `attribute`,
+which already books them. Fees change no quote and no fill: the quoter
+ignores them. The scenario is therefore computed from the saved records
+(`filled_volume`, `|q_T|`, `total_pnl_net`, `traded_notional`), exactly as
+a re-run would book it.
+
+**ASSUMPTIONS:**
+- Every share we fill earns the rebate `r`: all our fills add displayed
+  liquidity, post-only.
+- The terminal unwind pays a taker fee of $0.0030 per share on `|q_T|`.
+  This is the Rule 610 access-fee cap, in force on our 2019–20 days and
+  still in December 2025. The $0.001 cap was adopted in 2024, but its
+  compliance date was moved to November 2026.
+- `r` is $0.0010, **$0.0020 (main)** or $0.0029 per share.
+  - Real rebates depend on the member's monthly volume tier.
+  - $0.0029 is among the top 2019 Nasdaq credits for displayed liquidity.
+  - $0.0020 is a common standard tier on Nasdaq-family books.
+  - $0.0010 stands for a member below the volume tiers. A maker trading
+    only our size would not reach the top tiers on its own volume.
+- None of these is the fee of a real member. The report says so beside
+  every number.
+
+**Reported, by tick group:**
+- Mean net PnL per traded notional (bps): no-fee next to each `r`, with
+  cluster-bootstrap intervals over stocks.
+- Stock-days with net PnL > 0 (point).
+- The rebate expressed in bps of price.
+- The break-even rebate per share, `-net PnL / filled shares` (median and
+  interquartile range), against the assumed range.
+
+**Reading, fixed now:** for each group and each `r`, the maker "breaks
+even or better under this assumption" if the mean's interval lies above
+0, "loses" if it lies below 0, and is "inconclusive" otherwise. The Stage 3
+conclusion is per-fill and unaffected by construction.
+
+**Tests:** `attribute` books `r * filled - fee * |q_T|` (already tested).
+The scenario aggregation on a hand-made record gives the hand-computed bps.
+
+#### December 2025 recent-era block
+
+**Days:** the 8 sample days 2025-12-08, 09, 10, 11, 12, 16, 17 and 18.
+2025-11-28, a half-day session, is skipped.
+- They are downloaded and verified one at a time: byte count, then
+  `gzip -t`.
+- Each download starts only if 10 GB stays free after it.
+- No raw file is deleted without the user's OK, file by file.
+- Processing starts only after Stage 7 is done. The block is whatever days
+  are processed by the freeze, 2026-12-17.
+
+**Stocks:** the 2019 fixed top-50 list (`scripts/make_top50_configs.py`).
+- A renamed stock is mapped to its new ticker (FB → META). Any other
+  rename is mapped only if that day's own stock directory shows the same
+  company.
+- Names gone by then are excluded and listed with the reason (`RETIRED`).
+- A split keeps the ticker and needs no mapping, because quote size and
+  cap are set in dollars at the day's open. Splits are listed for
+  reference.
+
+**Checks:** the same export checks and depth audit as 2019, with a
+1-cent tick at $1 and above.
+- **Half-cent flag:** count displayed orders priced at $1 or above that
+  are off the 1-cent grid. The Rule 612 half-penny increment was not in
+  force (compliance moved to November 2026), so the expected count is 0.
+  A flagged stock-day is excluded and listed.
+
+**Runs:** the same universe run (OFF headline, plus the cheap subset with
+the Stage 4–5 options), Stage 7 and the fee scenario.
+- Reported as a separate "Recent era (December 2025)" block, never pooled
+  with 2019–20.
+
+**Stage 6 within the block:**
+- Each December day after the first is a test day trained on the previous
+  December day. The gaps are 1 to 4 trading days.
+- The Stage 6 rules apply unchanged: parameters from records, the
+  median-of-earlier-days fallback (December days only), sizing at the
+  test day's open, the same comparisons and the same reading.
+- It is reported as day-to-day persistence, next to the main block's
+  month-apart result. No 2019–20 day trains a December day.
+
+#### Queue-priority-aware quoting (designed on 2019 only; evaluated ONLY on the December 2025 block)
+
+**Why:** on a large-tick book a quote's value is mostly its place in the
+queue. Re-posting a quote whenever its target moves by a tick throws that
+place away.
+
+**Option:** `sim.queue_priority: false` (OFF). It acts only on decision
+steps, with tick rounding and the freeze on. On a decision step, take each
+side with an unfilled resting order at `p_old`. Let `p_new` be the price
+OFF would post there, after tick rounding and post-only and before the
+inventory cap. **Keep** the resting order (post `p_old` again, so the
+queue model keeps its time priority) if all three hold:
+1. `p_new` is quoted;
+2. `p_old` is at most ONE tick less aggressive than `p_new`, and never
+   more aggressive (bid: `p_new - tick <= p_old <= p_new`; ask:
+   `p_new <= p_old <= p_new + tick`);
+3. `p_old` is still passive (bid < best ask, ask > best bid).
+
+Otherwise post `p_new`, as now. The inventory cap applies afterwards, as
+now.
+
+A kept quote is never more aggressive than OFF's, so inventory control is
+never weakened. The rule trades time at the touch for queue priority. Its
+single parameter, one tick, is fixed here, before any run.
+
+**Placebo, "same rule, no priority":** the same rule. But whenever it
+keeps an order that OFF would have moved, the queue model re-enters that
+order at the same price at the back of its level, with `ahead` equal to
+the displayed size there. The prices come from the same rule; only the
+priority differs.
+
+**Design data (2019 only):**
+- The 13-stock basket on 2019-07-30 runs OFF, sticky and placebo.
+- These runs check the mechanics: PnL reconciles, the cap holds, a kept
+  order's queue is the order-mode FIFO's, and the placebo re-enters at
+  the back.
+- They are reported as design data, not evidence.
+- A bug they reveal is fixed and committed before any December 2025
+  result.
+
+**Evaluation:** only on the December 2025 block, on all its processed
+stock-days. OFF, sticky and placebo use the same calibration and fills.
+
+**Pass rule, fixed now (all but any stress case; cluster bootstrap over
+stocks):** sticky PASSES only if both of these hold.
+- (a) Sticky − placebo lowers adverse selection / effective half-spread,
+  with an interval excluding 0: the priority itself improves the fills.
+- (b) Sticky − OFF raises net PnL per traded notional (no fees), with an
+  interval excluding 0: the strategy as a whole improves.
+
+The other outcomes:
+- (a) alone: "priority helps, but the strategy does not".
+- (b) alone: "the strategy gains, but not from priority".
+- Neither: "no evidence".
+
+Also reported, by tick group:
+- fills, realized half-spread, adverse selection / effective;
+- net PnL with the fee scenario;
+- the share of decisions where the rule kept an order, and the time at
+  the touch;
+- the inventory half-life and the share of steps at the cap.
+
+If no December day is processed by the freeze, the strategy is reported
+as built and checked on 2019 mechanics only, NOT evaluated, and stays in
+future work.
+
+**Tests:**
+- OFF is unchanged (default).
+- With the rule on, a kept quote is never more aggressive than OFF's
+  (property).
+- On a hand-built queue, a one-tick move of the target keeps the order at
+  its old price with its old `ahead`; a two-tick move re-posts it.
+- The placebo posts the same prices with `ahead` reset to the level's
+  size.
+- PnL reconciles, and the cap holds.
+
 ## Config (`config.yaml`)
 See `config.yaml.example`. Sections:
 - `data`: source + per-source params. `data.lobster` adds `tick_size`; relative

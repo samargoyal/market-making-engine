@@ -385,7 +385,28 @@ intervals".
 ## Stage 7 — Square-root-law + propagator inventory unwind
 - Replace the linear terminal impact (`terminal_impact_bps`) with a
   square-root-law + propagator unwind cost, as an option, compared against the
-  linear version. An RL market maker is future work.
+  linear version. Spec pre-registered in docs/02 ("Phase 4 additions").
+
+## Phase 4 additions (pre-registered 2026-12-14 in docs/02, in this order)
+1. Stage 7 (above).
+2. **Fee scenario:** maker rebate / taker fee as a reported main scenario
+   beside the no-fee headline. The rates are labelled assumptions: rebate
+   $0.0010 / **$0.0020** / $0.0029 per share, taker fee $0.0030 on the
+   terminal unwind.
+3. **December 2025 recent-era block:** the 8 days 2025-12-08 to 12-18
+   (11-28, a half-day, skipped). They are downloaded and verified one at a
+   time within disk limits, and processed only after Stage 7. The same
+   checks, the 2019 list with renames mapped, a half-cent tick flag, and
+   Stage 6 day-to-day within the block. Reported separately.
+4. **Queue-priority-aware quoting** (`sim.queue_priority`): keep a resting
+   order when the new target is at most one tick more aggressive. It is
+   designed and checked on 2019 data only, and evaluated ONLY on the
+   December 2025 block, with a "same rule, no priority" placebo and the
+   pass rule fixed in docs/02.
+5. An RL market maker only if 1–4 are done with time to spare.
+
+The Phase 4 write-up starts by 2026-12-17 regardless. Anything unfinished
+stays in future work.
 
 ## Final title (decided 2026-12-14, after Stage 5, from what landed)
 *Avellaneda–Stoikov Market Making on Nasdaq Order-Book Data: Queue-Position
@@ -413,7 +434,7 @@ used to design it.
   need its own evidence first.
 - **Queue-priority-aware quoting.** Keep resting orders instead of
   re-posting them. On a large-tick book, the value of a quote is mostly its
-  place in the queue. **Joining newly formed price levels early is NOT
+  place in the queue. (The keep-resting half is now Phase 4 item 4.) **Joining newly formed price levels early is NOT
   supported by our exploratory data** (Stage 5 diagnostic, not
   pre-declared). An order that started alone on an empty or new level was
   more adversely selected than one that joined an existing queue: −1.03 bps
