@@ -77,3 +77,21 @@ def test_match_rule(AP):
     assert ok["pnl_mean"] and ok["pnl_std"] and ok["q_mean"] and ok["q_std"]
     bad = AP.matches({"pnl_mean": 65.0 + 1.1 * tol, "pnl_std": 6.6 * 1.11, "q_mean": 0.0, "q_std": 2.9}, paper, 1000)
     assert not bad["pnl_mean"] and not bad["pnl_std"]
+
+
+def test_as2_tables_pull_at_the_limit_and_agree_at_zero_inventory_scale(AP):
+    t = AP.quote_tables(0.1, 5)
+    rows = {r["q"]: r for r in t["0"]}
+    assert rows[5]["approx_bid"] is None and rows[5]["exact_bid"] is None
+    assert rows[-5]["approx_ask"] is None and rows[-5]["exact_ask"] is None
+    assert rows[0]["approx_bid"] == pytest.approx(rows[0]["approx_ask"])
+    assert rows[0]["exact_bid"] == pytest.approx(rows[0]["exact_ask"])  # symmetric at q = 0
+    assert rows[2]["exact_bid"] > rows[0]["exact_bid"] > rows[-2]["exact_bid"]
+
+
+def test_main_writes_both_checks(AP, tmp_path, monkeypatch):
+    monkeypatch.setattr(AP, "OUT", tmp_path)
+    assert AP.main(["--paths", "3"]) == 0
+    text = (tmp_path / "summary.md").read_text(encoding="utf-8")
+    assert "## AS-1" in text and "## AS-2 (simulated half)" in text and "pulled" in text
+    assert {p.name for p in tmp_path.iterdir()} == {"summary.md", "results_as1.json", "results_as2.json"}

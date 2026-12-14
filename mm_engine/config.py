@@ -14,6 +14,7 @@ import yaml
 from mm_engine import lob, synth
 from mm_engine.avellaneda_stoikov import ASQuoter
 from mm_engine.fill_model import IntensityFill, QueueCarryFill
+from mm_engine.glft import GLFTQuoter
 
 REQUIRED_SECTIONS = ("data", "quoter", "calibration", "fill", "sim", "eval")
 FILL_MODELS = ("intensity", "queue")
@@ -126,7 +127,26 @@ def attribution_kwargs(cfg: dict) -> dict:
     }
 
 
-def make_quoter(quoter_cfg: dict) -> ASQuoter:
+QUOTER_MODELS = ("as_approx", "glft_exact")
+
+
+def make_quoter(quoter_cfg: dict):
+    """The quoter. ``quoter.model``: ``as_approx`` (default, the closed form)
+    or ``glft_exact`` (AS-2, docs/02). The exact model needs
+    ``quoter.glft = {A, lot, max_lots}``: ``A`` per time unit
+    (``glft.intensity_per_time_unit``), ``lot`` = the quote size,
+    ``max_lots`` = the cap in lots; nothing fills them in by default."""
+    model = quoter_cfg.get("model", "as_approx")
+    if model not in QUOTER_MODELS:
+        raise ValueError(f"unknown quoter.model {model!r}; expected one of {QUOTER_MODELS}")
+    if model == "glft_exact":
+        g = quoter_cfg.get("glft") or {}
+        missing = [k for k in ("A", "lot", "max_lots") if g.get(k) is None]
+        if missing:
+            raise ValueError(f"quoter.model glft_exact needs quoter.glft {missing} (docs/02, AS-2)")
+        return GLFTQuoter(gamma=quoter_cfg["gamma"], kappa=quoter_cfg["kappa"], sigma=quoter_cfg["sigma"],
+                          A=g["A"], lot=g["lot"], max_lots=g["max_lots"], horizon=quoter_cfg["horizon"],
+                          mode=quoter_cfg["mode"], signal_coef=quoter_cfg["signal_coef"])
     return ASQuoter(
         gamma=quoter_cfg["gamma"],
         kappa=quoter_cfg["kappa"],

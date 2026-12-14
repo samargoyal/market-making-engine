@@ -167,3 +167,34 @@ def apply_calibration(cfg: dict, params: dict) -> dict:
     out["fill"]["intensity_A"] = params["intensity_A"]
     out["fill"]["intensity_kappa"] = params["kappa"]
     return out
+
+
+FINITE_REFERENCES = ("none", "half_session")
+
+
+def finite_reference_params(params: dict, session: float) -> dict:
+    """AS-3 (docs/02): the finite-horizon quoter that equals the headline at mid-session.
+
+    With ``tau = session * (1 - t_frac)``, ``gamma_f = gamma * tau / (session/2)``
+    gives the headline's skew at ``t_frac = 1/2``, and ``kappa_f`` is backed out
+    so the half-spread there is the headline's target half-spread. Earlier the
+    skew is up to twice as strong; toward the close it fades to 0.
+    """
+    if session <= 0:
+        raise ValueError("session must be > 0")
+    half = 0.5 * float(session)
+    gamma_f = params["gamma"] * params["tau"] / half
+    kappa_f = calibrate_kappa(params["target_half_spread"], gamma_f, params["sigma"], half)
+    return {"gamma": gamma_f, "kappa": kappa_f, "horizon": float(session), "mode": "finite"}
+
+
+def apply_finite_reference(cfg: dict, params: dict, session: float) -> dict:
+    """``cfg`` with the AS-3 finite quoter when ``calibration.finite_reference``
+    is ``half_session``; unchanged when ``none`` (the default). Only the quoter
+    changes: the intensity fill keeps the headline's calibration."""
+    ref = cfg["calibration"].get("finite_reference", "none")
+    if ref not in FINITE_REFERENCES:
+        raise ValueError(f"unknown calibration.finite_reference {ref!r}; expected one of {FINITE_REFERENCES}")
+    if ref == "none":
+        return cfg
+    return {**cfg, "quoter": {**cfg["quoter"], **finite_reference_params(params, session)}}

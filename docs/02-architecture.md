@@ -192,6 +192,22 @@ ASQuoter(gamma, kappa, sigma, horizon=1.0, mode="infinite",
 - `sigma` is per sqrt(time unit) and `horizon` is in time units, so
   `sigma^2*tau` is the mid's variance over the holding horizon.
 
+### `glft` (AS-2: the exact quotes with an inventory limit; OFF by default)
+```
+coefficients(gamma, kappa, sigma, A, lot) -> (alpha, eta)
+matrix(alpha, eta, max_lots) -> M                    # n = -max_lots .. max_lots
+distances(v, gamma, kappa, lot) -> (delta_b, delta_a)  # NaN where a side is closed
+GLFTSolution(gamma, kappa, sigma, A, lot, max_lots)
+  .v(tau) -> array; .quotes_table(tau | None) -> (delta_b, delta_a)   # None: ergodic
+GLFTQuoter(gamma, kappa, sigma, A, lot, max_lots, horizon=1.0, mode="infinite", signal_coef=0.0)
+  .quotes(mid, q, t_frac, signal=0.0, toxicity=0.0) -> (bid_px, ask_px)
+intensity_per_time_unit(A_per_step, fill_dt, time) -> float
+```
+- `config.make_quoter` builds it when `quoter.model: glft_exact` (default
+  `as_approx`, the closed form above). It needs `quoter.glft = {A, lot,
+  max_lots}`, which no config sets by default. The equations and the
+  clarifications are under "Avellaneda–Stoikov paper additions" below.
+
 ### `calibration` (Stage 2)
 ```
 sample_mid(df, interval) -> array                  # mid on a clock grid
@@ -204,6 +220,8 @@ calibrate_kappa(target_half_spread, gamma, sigma, tau) -> float
 calibrate_intensity_A(hit_probability, kappa, touch_distance, dt=1.0) -> float
 calibrate(df, tau, max_inventory, skew_spreads_at_half_cap, dt=1.0) -> dict
 apply_calibration(cfg, params) -> cfg               # copy; quoter + intensity fill
+finite_reference_params(params, session) -> dict    # AS-3: gamma_f, kappa_f, horizon, mode
+apply_finite_reference(cfg, params, session) -> cfg # AS-3: unchanged unless calibration.finite_reference: half_session
 ```
 - `sigma_at_horizon`: `sqrt(mean(dmid^2)/horizon)` over non-overlapping
   clock intervals of `horizon`. It needs at least 10 intervals.
@@ -1145,7 +1163,8 @@ each.
   intensity and inventory bounds `|q| <= Q` (in lots of `Delta` shares).
   - `v(t) = exp(-M (T - t)) v(T)`, with `v(T) = 1` (no terminal penalty).
   - `M` is tridiagonal: `M[q,q] = alpha q^2` and `M[q,q±1] = -eta`, where
-    `alpha = (k/2) gamma sigma^2 Delta^2` and
+    `alpha = (k/2) gamma sigma^2 Delta` (q in lots; corrected from `Delta^2`
+    before any run, see the clarifications below) and
     `eta = A (1 + gamma Delta / k)^-(1 + k / (gamma Delta))`.
   - Bid distance:
     `delta_b(t,q) = (1/k) ln(v_q / v_{q+1}) + (1/(gamma Delta)) ln(1 + gamma Delta / k)`;
@@ -1210,6 +1229,51 @@ each.
   excludes 0. This is checked for net PnL per traded notional, and
   separately for `|q_T|` notional. Otherwise our infinite mode loses
   nothing material.
+
+**AS-2 / AS-3 clarifications, recorded 2026-12-15 before any AS-2 or AS-3 run:**
+- **`alpha` carries `Delta`, not `Delta^2`.** With fills of `Delta`
+  shares, the substitution that makes the HJB linear is
+  `theta(t,q) = (Delta/k) ln v_n` (`q = n Delta`). The inventory penalty
+  `(sigma^2/2) gamma q^2` times `k/Delta` gives `(k/2) gamma sigma^2 Delta n^2`.
+  This is the form whose `T -> inf` limit is Guéant's (2017) asymptotic quote
+  `((2q + Delta)/2) sqrt(gamma sigma^2 / (2 A Delta k) (1 + gamma Delta/k)^(1 + k/(gamma Delta)))`.
+  It matters only on the basket, where `Delta = quote_size`; the simulated
+  world has `Delta = 1`. Tested two ways: against a brute-force backward
+  integration of the HJB in shares, with the sup over `delta` taken
+  numerically and `Delta = 2`; and against Guéant's asymptotic slope at
+  `Delta` = 1 and 4.
+- **`A` per second.** The calibrated `A` is per `fill.dt` unit. On the
+  event-time frames that is one event (`dt = 1`), while `sigma` is per
+  sqrt(second). The exact model takes `A × fill.dt × (events − 1) / span`,
+  the day's mean events per second (`glft.intensity_per_time_unit`). In the
+  simulated world, `dt` is the step length, so `A = 140` is unchanged.
+- **Inventory between lots.** Partial fills leave `q` off the lot grid.
+  Each side's distance is then interpolated linearly in `q` between the
+  neighbouring lots. A side is pulled past its last defined lot (the
+  simulator's cap pulls it there too).
+- **What the exact quoter does not take.** It applies no toxicity widening
+  and no `min_half_spread` floor: the floor is 0.002, below half a tick.
+  The signal shift is as in `ASQuoter`; it is OFF in these runs.
+- **"Share of decisions where the posted quotes differ"** is measured on
+  the same states, so the two runs' different inventory paths do not enter
+  it. It takes the headline's path (the inventory entering each step, the
+  pre-state book), counted at the decisions (steps where the clock
+  advances). Both quoters are capped and rounded as the simulator does;
+  pulled equals pulled.
+- **Pooling inventory std** across stocks uses the std as a share of the
+  cap: the cap is the same in dollars, but not in shares.
+- **AS-3's `T`** is the frame's span (first to last event, about
+  23,400 s on a full day). With it, `t_frac = 1/2` is mid-session exactly
+  on the simulator's clock. Only the quoter changes: the intensity fill
+  keeps the headline calibration, and its `kappa` does not enter queue
+  fills.
+- **AS-3's hours** run 9:30–10:30, … 15:30–16:00; the last is half an
+  hour. Each hour's PnL is the equity change over it, marked to the mid,
+  before exit cost (as the time-of-day windows).
+- **Commands:** `scripts/as_paper.py` (AS-1, and AS-2 in the simulated
+  world); `scripts/robustness/run_all.py --tests as_exact,as_finite` (the
+  basket half of AS-2, and AS-3; 2019-07-30 config). Outputs go to
+  `outputs/robustness/as_paper/`, `as_exact/` and `as_finite/`.
 
 **Tests (AS-1 to AS-3):**
 - `linear` intensity on hand values;
@@ -1356,17 +1420,20 @@ See `config.yaml.example`. Sections:
 - `data`: source + per-source params. `data.lobster` adds `tick_size`; relative
   data paths resolve against the repo root.
 - `quoter`: gamma, kappa, sigma, horizon (time units), mode, signal_coef,
-  min_half_spread.
-- `calibration`: `enabled` and `skew_spreads_at_half_cap`. When enabled, the
-  backtest overwrites quoter sigma, gamma and kappa and the intensity A and
-  kappa.
+  min_half_spread, and `model` ∈ {as_approx (default), glft_exact} (AS-2).
+- `calibration`: `enabled`, `skew_spreads_at_half_cap`, and
+  `finite_reference` ∈ {none (default), half_session} (AS-3). When enabled,
+  the backtest overwrites quoter sigma, gamma and kappa and the intensity A
+  and kappa.
 - `fill`: fill_model ∈ {intensity, queue}, `queue_mode` ∈ {auto, orders,
   proportional} (auto: order ids when the source has them), seed, intensity
-  params, and the order-mode realism options `post_only_share` (1.0) and
+  params with `intensity_probability` ∈ {poisson (default), linear} (AS-1),
+  and the order-mode realism options `post_only_share` (1.0) and
   `hidden_fills` (false).
 - `sim`: quote_size, max_inventory, round_to_tick, freeze_within_timestamp,
   latency (0), requote_interval (0), flags, toxicity_window,
-  terminal_impact_bps.
+  terminal_impact_bps, and `unwind_cost` ∈ {linear (default), sqrt,
+  propagator} (Stage 7).
 - `fees` (optional): `maker_rebate_per_share`, `taker_fee_per_share`; ASSUMED
   values, 0 = off (`config.attribution_kwargs`).
 - `eval`: markout_horizon (time units), markout_curve, and `acceptance` (the

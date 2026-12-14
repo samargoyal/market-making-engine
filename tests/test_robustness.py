@@ -249,6 +249,20 @@ def test_every_robustness_test_runs_end_to_end(C, fixture_universe):
         assert wf["primary"]["eval"][k] == wf["in_sample"][k]
     assert wf["primary"]["diff"]["fills_base_run"][0] == wf["primary"]["diff"]["fills_base_run"][1]
     assert wf["expanding"]["reused"] == "primary"
+    # AS-2 / AS-3 (docs/02): the closed form / infinite run is the headline itself
+    ax, af = rows["as_exact"][0], rows["as_finite"][0]
+    for k in ("n_fills", "adverse", "realized", "pnl_net"):
+        assert ax["approx"][k] == e[k] and af["infinite"][k] == e[k]
+    assert ax["inputs"]["lot"] == ax["quote_size"]
+    assert ax["inputs"]["max_lots"] * ax["quote_size"] == ax["max_inventory"]
+    assert 0.0 <= ax["decisions"]["share_differ"] <= 1.0 and ax["decisions"]["decisions"] > 0
+    # the fixture's calibration is degenerate for the exact model (gamma ~ 23, kappa ~ 2e-5:
+    # it stays flat and quotes far away), so only the run's accounting is checked here
+    assert ax["exact"]["reconciled"] is not False and ax["exact"]["n_fills"] >= 0
+    hp, fp = af["headline_params"], af["finite_params"]
+    assert fp["gamma"] == pytest.approx(hp["gamma"] * hp["tau"] / (fp["horizon"] / 2))
+    assert af["finite"]["hours"] and af["finite"]["n_fills"] > 0
+    assert sum(h["n_fills"] for h in af["infinite"]["hours"]) == e["n_fills"]
     oos = rows["out_of_sample"][0]
     # the same day with day 1's own parameters reproduces day 1 exactly
     for k in ("n_fills", "adverse", "realized", "pnl_net"):
@@ -359,3 +373,29 @@ def test_unwind_costs_come_from_the_record_and_the_frame(C, fixture_universe):
     fresh = path.read_bytes()
     path.unlink()
     assert C.write_summary(uw, cfg) == path and path.read_bytes() == fresh
+
+
+def test_as_exact_vectorized_quotes_match_the_simulators(C):
+    """The decision comparison's vectorized quotes, cap and grid equal the
+    quoters', ``apply_inventory_cap`` and ``quote_on_grid`` step by step."""
+    from mm_engine import glft, simulator
+    from mm_engine.avellaneda_stoikov import ASQuoter
+
+    ax = load("as_exact")
+    rng = np.random.default_rng(3)
+    n, lot, cap, tick = 400, 50.0, 500.0, 0.01
+    mid = 100 + np.round(rng.normal(0, 0.05, n), 3)
+    bb, ba = np.floor(mid * 100) / 100 - 0.01 * (rng.random(n) < 0.3), np.ceil(mid * 100) / 100
+    q = rng.choice(np.arange(-cap, cap + 1, 25.0), n)
+    quoters = (ASQuoter(0.02, 150.0, 0.012, horizon=7.0),
+               glft.GLFTQuoter(0.02, 150.0, 0.012, A=3.0, lot=lot, max_lots=10))
+    for quoter in quoters:
+        b, a = ax.decision_quotes(quoter, mid, q)
+        b, a = ax.capped(b, a, q, lot, cap)
+        b, a = ax.grid_quotes(b, a, bb, ba, tick)
+        for i in range(n):
+            sb, sa = quoter.quotes(mid[i], q[i], 0.0)
+            sb, sa = simulator.apply_inventory_cap(sb, sa, q[i], lot, cap)
+            sb, sa = simulator.quote_on_grid(sb, sa, bb[i], ba[i], tick)
+            for x, y in ((b[i], sb), (a[i], sa)):
+                assert (math.isnan(x) and math.isnan(y)) or x == pytest.approx(y, abs=1e-12)

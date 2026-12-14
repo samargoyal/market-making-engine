@@ -32,7 +32,8 @@ from mm_engine.attribution import (  # noqa: E402
     metrics,
     reconciles,
 )
-from mm_engine.calibration import apply_calibration, calibrate, sigma_at_horizon, touch_half_spread  # noqa: E402
+from mm_engine.calibration import (  # noqa: E402
+    apply_calibration, apply_finite_reference, calibrate, sigma_at_horizon, touch_half_spread)
 from mm_engine.config import (  # noqa: E402
     attribution_kwargs,
     describe_data,
@@ -165,6 +166,8 @@ def main(argv: list[str] | None = None) -> int:
             dt=cfg["fill"]["dt"],
         )
         cfg = apply_calibration(cfg, params)
+        # AS-3 (docs/02): OFF (none) by default; the session is the frame's span
+        cfg = apply_finite_reference(cfg, params, float(df["time"].iloc[-1] - df["time"].iloc[0]))
         print_section(f"Calibration (in-sample; time unit = {unit})", params)
     else:
         data_sigma = sigma_at_horizon(df, tau)

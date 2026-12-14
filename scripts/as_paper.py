@@ -1,4 +1,4 @@
-"""AS-1 (docs/02): our engine in the Avellaneda–Stoikov (2008) paper's own world.
+"""AS-1 and AS-2 (docs/02): our engine in the Avellaneda–Stoikov (2008) paper's own world.
 
 The paper's simulation (Quantitative Finance 8(3), section 3.3): the mid takes
 binomial steps of ``±sigma*sqrt(dt)`` from ``S0``; at each step each side
@@ -8,9 +8,13 @@ fills one share with probability ``lambda(delta)*dt``,
 its "symmetric" strategy quotes the inventory strategy's average spread,
 constant, centred on the mid. 1000 seeded paths, the same paths for both.
 
+AS-2 (the simulated half): the same world with an inventory limit of 5
+shares; the exact quotes (``glft.GLFTQuoter``, finite horizon T) against our
+closed form (``ASQuoter`` finite), both behind the simulator's cap.
+
 SYNTHETIC: this is the paper's model world, not market data.
 
-    .venv/Scripts/python scripts/as_paper.py [--paths 1000]
+    .venv/Scripts/python scripts/as_paper.py [--check as1|as2] [--paths 1000]
 """
 from __future__ import annotations
 
@@ -28,6 +32,7 @@ sys.path.insert(0, str(REPO_ROOT))
 from mm_engine import simulator  # noqa: E402
 from mm_engine.avellaneda_stoikov import ASQuoter  # noqa: E402
 from mm_engine.fill_model import IntensityFill  # noqa: E402
+from mm_engine.glft import GLFTQuoter  # noqa: E402
 from mm_engine.simulator import quote_clock_fraction  # noqa: E402
 from mm_engine.synth import as_paper_paths  # noqa: E402
 
@@ -42,6 +47,8 @@ PAPER = {
     1.0: {"inventory": (3.02, 31.4, 5.0, 0.02, 1.7), "symmetric": (3.02, 44.0, 11.0, 0.00, 5.1)},
 }
 PAPER_KEYS = ("spread", "pnl_mean", "pnl_std", "q_mean", "q_std")
+EXACT = {"gamma": 0.1, "cap": 5}  # AS-2: Q = 5 shares, Delta = 1, finite horizon T
+CHECKS = ("as1", "as2")
 
 
 class SymmetricQuoter:
@@ -156,15 +163,91 @@ def report_lines(res: dict) -> list[str]:
     return lines + [""]
 
 
+def exact_quoter(gamma: float, cap: int, world: dict = WORLD) -> GLFTQuoter:
+    return GLFTQuoter(gamma, world["k"], world["sigma"], world["A"], lot=1.0, max_lots=cap,
+                      horizon=world["T"], mode="finite")
+
+
+def quote_tables(gamma: float, cap: int, world: dict = WORLD) -> dict:
+    """delta_b and delta_a (distance from the mid) per q, at t = 0 and T/2, for both quoters.
+    A side pulled at the limit is None."""
+    approx, exact = inventory_quoter(gamma, world), exact_quoter(gamma, cap, world)
+    qs = list(range(-cap, cap + 1))
+    out = {}
+    for t_frac in (0.0, 0.5):
+        rows = []
+        for q in qs:
+            a_b, a_a = approx.quotes(0.0, float(q), t_frac)
+            e_b, e_a = exact.quotes(0.0, float(q), t_frac)
+            rows.append({"q": q,
+                         "approx_bid": None if q + 1 > cap else -a_b, "approx_ask": None if q - 1 < -cap else a_a,
+                         "exact_bid": None if math.isnan(e_b) else -e_b,
+                         "exact_ask": None if math.isnan(e_a) else e_a})
+        out[f"{t_frac:g}"] = rows
+    return out
+
+
+def exact_vs_approx(n_paths: int = 1000, world: dict = WORLD) -> dict:
+    g, cap = EXACT["gamma"], EXACT["cap"]
+    quoters = {"approx": inventory_quoter(g, world), "exact": exact_quoter(g, cap, world)}
+    out = {"gamma": g, "cap": cap, "lot": 1.0, "tables": quote_tables(g, cap, world)}
+    for name, quoter in quoters.items():
+        out[name] = summarize([run_path(seed, quoter, world, cap=cap) for seed in range(n_paths)], cap=cap)
+    return out
+
+
+def _d(x) -> str:
+    return "pulled" if x is None else f"{x:.3f}"
+
+
+def exact_lines(res: dict) -> list[str]:
+    r = res["as2"]
+    lines = ["## AS-2 (simulated half): exact quotes with an inventory limit against our closed form", "",
+             f"SYNTHETIC: the AS-1 world with |q| <= {r['cap']} shares, one share per fill, gamma = "
+             f"{r['gamma']:g}, finite horizon T = {WORLD['T']:g}; {res['n_paths']} seeded paths, the same for "
+             "both. Exact = Guéant–Lehalle–Fernandez-Tapia (2013), solved as a matrix exponential; closed form = "
+             "our ASQuoter in finite mode. Both are behind the same cap: a side is pulled at the limit.", "",
+             "### Quotes: distance from the mid", ""]
+    for t_frac, rows in r["tables"].items():
+        lines += [f"At t = {float(t_frac) * WORLD['T']:g} (T − t = {(1 - float(t_frac)) * WORLD['T']:g}):", "",
+                  "| q | bid: closed form | bid: exact | ask: closed form | ask: exact |", "|---|---|---|---|---|"]
+        lines += [f"| {x['q']:+d} | {_d(x['approx_bid'])} | {_d(x['exact_bid'])} | {_d(x['approx_ask'])} | "
+                  f"{_d(x['exact_ask'])} |" for x in rows]
+        lines.append("")
+    lines += ["### Inventory", "", "| quoter | std final q | share of steps at the limit | median / 90% / 99% of |q| "
+              "over all steps | final q distribution |", "|---|---|---|---|---|"]
+    for name, label in (("approx", "closed form"), ("exact", "exact")):
+        o = r[name]
+        qa = o["q_abs_quantiles_all_steps"]
+        dist = ", ".join(f"{k}: {v}" for k, v in sorted(o["q_T_distribution"].items(), key=lambda kv: float(kv[0])))
+        lines.append(f"| {label} | {o['q_std']:.2f} | {o['share_steps_at_limit']:.3f} | "
+                     f"{qa['0.5']:g} / {qa['0.9']:g} / {qa['0.99']:g} | {dist} |")
+    lines += ["", "### PnL", "", "| quoter | mean PnL | std PnL | mean spread | fills per path |", "|---|---|---|---|---|"]
+    for name, label in (("approx", "closed form"), ("exact", "exact")):
+        o = r[name]
+        lines.append(f"| {label} | {o['pnl_mean']:.2f} | {o['pnl_std']:.2f} | {o['spread']:.3f} | {o['fills_mean']:.1f} |")
+    return lines + [""]
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--check", choices=CHECKS, action="append", help="default: both")
     p.add_argument("--paths", type=int, default=1000)
     args = p.parse_args(argv)
-    res = {"n_paths": args.paths, "world": WORLD, "gammas": list(GAMMAS),
-           "by_gamma": {f"{g:g}": replicate(g, args.paths) for g in GAMMAS}}
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "results.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
-    (OUT / "summary.md").write_text("# Avellaneda–Stoikov paper checks\n\n" + "\n".join(report_lines(res)) + "\n",
+    for check in args.check or CHECKS:
+        if check == "as1":
+            res = {"n_paths": args.paths, "world": WORLD, "gammas": list(GAMMAS),
+                   "by_gamma": {f"{g:g}": replicate(g, args.paths) for g in GAMMAS}}
+        else:
+            res = {"n_paths": args.paths, "world": WORLD, "as2": exact_vs_approx(args.paths)}
+        (OUT / f"results_{check}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    parts = []
+    for check, lines in (("as1", report_lines), ("as2", exact_lines)):
+        path = OUT / f"results_{check}.json"
+        if path.is_file():
+            parts += lines(json.loads(path.read_text(encoding="utf-8")))
+    (OUT / "summary.md").write_text("# Avellaneda–Stoikov paper checks\n\n" + "\n".join(parts) + "\n",
                                     encoding="utf-8")
     print(f"wrote {OUT / 'summary.md'}")
     return 0

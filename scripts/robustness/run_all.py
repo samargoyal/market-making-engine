@@ -6,7 +6,9 @@ Tests (``--tests``, default all): bootstrap, sensitivity, baselines,
 realism, time_of_day, queue_mode, out_of_sample, the Stage 4 ablation
 toxicity, the Stage 5 signal_power and microprice, and the Stage 5
 diagnostic queue_position (not in --cheap: a one-off on the 7 days in docs/02),
-and the Stage 6 walk_forward (run by scripts/walk_forward.py). ``--cheap`` runs the
+the Stage 6 walk_forward (run by scripts/walk_forward.py), and the
+Avellaneda–Stoikov paper checks on the basket, as_exact (AS-2) and as_finite
+(AS-3) (one-offs on 2019-07-30, docs/02). ``--cheap`` runs the
 inexpensive subset used per stock-day in Phase 3 (bootstrap, baselines,
 time_of_day, queue_mode, from Stage 4 the toxicity ablation, and from
 Stage 5 signal_power and the microprice ablation). Outputs: outputs/robustness/<test>/summary.md and
@@ -21,6 +23,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import as_exact  # noqa: E402
+import as_finite  # noqa: E402
 import baselines  # noqa: E402
 import bootstrap_ci  # noqa: E402
 import common as C  # noqa: E402
@@ -38,7 +42,7 @@ from mm_engine.config import load_config  # noqa: E402
 
 MODULES = {m.NAME: m for m in (bootstrap_ci, sensitivity, baselines, realism, time_of_day,
                                queue_mode, out_of_sample, toxicity, signal_power, microprice,
-                               queue_position, walk_forward)}
+                               queue_position, walk_forward, as_exact, as_finite)}
 CHEAP = ("bootstrap", "baselines", "time_of_day", "queue_mode", "toxicity",
          "signal_power", "microprice")
 

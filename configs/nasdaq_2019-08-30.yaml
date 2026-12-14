@@ -43,6 +43,7 @@ quoter:                    # gamma, kappa, sigma are overwritten when calibratio
   # Under calibration only gamma depends on it (gamma*sigma^2*tau is pinned).
   horizon: 9.0             # tau, in time units
   mode: infinite           # infinite (all-day maker) | finite (horizon = session length)
+  model: as_approx         # AS-2 (docs/02): as_approx (our closed form) | glft_exact (needs quoter.glft)
   signal_coef: 1.0         # Stage 5 primary spec (docs/02): the reservation price is centred on
                            # the microprice; used only when sim.use_signal is on
   min_half_spread: 0.002
@@ -50,6 +51,7 @@ quoter:                    # gamma, kappa, sigma are overwritten when calibratio
 calibration:               # Stage 2: fit quoter + intensity fill to the loaded data (in-sample)
   enabled: true
   skew_spreads_at_half_cap: 1.0  # at |q| = max_inventory/2 the reservation price moves this many spreads
+  finite_reference: none   # AS-3 (docs/02): none | half_session (finite mode equal to the headline at mid-session)
 
 fill:
   fill_model: queue        # queue (QueueCarryFill, Stage 3) | intensity (IntensityFill, the flow-blind baseline)
