@@ -192,7 +192,11 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
    lowers the realized half-spread by 0.64 bps, with fills 792k → 391k. The
    skew backs off the side the move is headed to. Its dollar PnL gain on
    large-tick stocks is only from fewer losing fills, and it loses on
-   small-tick stocks.
+   small-tick stocks. A descriptive queue-position diagnostic (after the
+   results, reading pre-declared): on large-tick stocks the skew moves fills
+   to the back of the queue (+15 points), but back fills are not worse
+   (back − front −0.46 bps [−3.17, +1.08]), so the "back of the queue"
+   explanation is only partly supported and stays a hypothesis.
 6. **Walk-forward validation** (`docs/04`) — makes the result defensible.
 7. Stretch: RL maker, or square-root/propagator inventory unwind.
 

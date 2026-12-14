@@ -436,7 +436,8 @@ adverse-selection interval to include 0. The thresholded variant and the
 coefficient grid point the same way. Adding the Stage 4 toxicity rule leaves
 the signal's effect as it is.
 
-A likely reason, not tested here: on a one-tick book the skew backs off the
+A possible reason (tested in the last section of this stage, where only its
+first half holds): on a one-tick book the skew backs off the
 thin side, where the next move is headed, and keeps the quote on the thick
 side. A quote at the back of the thick side fills mostly when that queue is
 eaten through. That happens when the signal was wrong, so the fills the
@@ -530,8 +531,135 @@ Added after the Stage 5 results; descriptive. The definition and the reading
 were committed to docs/02 before it ran. It uses the 7 days above and not
 2020-01-30, which is held out.
 
+**How to read it.** The explanation has two steps: the skew puts the maker's
+fills further back in the queue, and fills at the back are worse. The reading
+checks both on large-tick stocks, where the queue matters most: (a) back fills
+are more adversely selected than front fills in the signal runs, and (b) the
+signal runs have a higher share of back fills than OFF. Both → supported; one
+→ partly supported; neither → not supported. The tables at placement and by
+the book's imbalance are reported only.
+
+**Result.** The explanation is only partly supported, and its key step fails,
+so it stays a hypothesis. On large-tick stocks the signal does move fills to
+the back of the queue: 3.6% of OFF's fills are at the back, against 18.7% of
+the signal's (+15 points [+13, +18]). But back fills are not more adversely
+selected than front fills in either run. Back − front is −0.46 bps
+[−3.17, +1.08] under the signal and +0.48 bps [−0.77, +1.47] in OFF.
+
+Where the fills sit explains little of the signal's worse adverse selection.
+On large-tick stocks it rises from +3.67 bps (OFF) to +4.38 bps (signal).
+OFF's own per-bucket adverse selection, weighted by the signal's mix of
+front, middle and back fills, gives +3.83 bps. So the shift to the back
+accounts for about 0.15 of the 0.70 bps rise. The rest is within the
+buckets. The point estimates put it at the front: +5.00 bps under the signal
+against +3.61 bps in OFF, with wide intervals. No interval is computed for
+this split.
+
+Two patterns, outside the reading:
+- An order that started alone on an empty or new level fills worse than one
+  that joined a queue. Back − front at placement is −1.03 bps
+  [−1.73, −0.29] in OFF across all but the stress case, and −1.57 bps
+  [−2.10, −1.09] on small-tick stocks. On large-tick stocks the interval
+  includes 0. The signal places on a new level more often: 6% → 30% of
+  large-tick fills.
+- On large-tick stocks a front fill is not more adversely selected when the
+  book leaned against our side at the last decision. OFF: +3.55 bps against,
+  +3.78 bps not. Signal: +4.47 bps against, +4.74 bps not.
+
 <!-- AUTO:stage5_queue -->
-_Pending._
+Descriptive, added after the Stage 5 results; definition and reading in docs/02, committed before it ran (`scripts/robustness/queue_position.py`). For every fill of the OFF and signal runs: the shares ahead of us as a fraction of the displayed size at our price, **at fill** (the last moment the maker could act before the fill: the start of the matching event that filled us) and **at placement** (1 if our order joined an existing queue, 0 on an empty or new level). Buckets: front < 1/3 ≤ middle < 2/3 ≤ back. Effective, realized and adverse selection in bps of the fill's mid, volume-weighted per stock-day; means over the stock-days with fills in the bucket, 95% cluster-bootstrap intervals over stocks. Fills are totals (fills with a full markout). 2020-01-30 is not used: it is held out.
+
+Each run reproduces the saved Stage 5 run of its stock-day (fill count and net PnL) on 676 of 676 runs checked; fills whose level size was unknown: 0.
+
+**Reading, fixed before it ran (large-tick stocks):** (a) in the signal runs, back − front adverse selection at fill above 0 with an interval excluding 0: **no**; (b) a higher share of back fills (at fill) in the signal runs than in OFF, interval excluding 0: **yes**. The explanation is **partly supported**.
+
+**At fill**
+
+| group | run | bucket | fills | share of fills | effective (bps) | realized (bps) | adverse selection (bps) |
+|---|---|---|---|---|---|---|---|
+| large-tick | OFF | front | 557,299 | 0.880 [0.864, 0.894] | +2.154 [+1.315, +3.279] | -1.454 [-2.176, -0.901] | +3.608 [+2.247, +5.445] |
+| large-tick | OFF | middle | 57,154 | 0.084 [0.074, 0.094] | +2.283 [+1.349, +3.628] | -1.906 [-3.192, -0.985] | +4.189 [+2.334, +6.787] |
+| large-tick | OFF | back | 29,779 | 0.036 [0.030, 0.044] | +2.162 [+1.327, +3.282] | -1.922 [-2.979, -0.996] | +4.083 [+2.753, +5.627] |
+| large-tick | signal | front | 93,866 | 0.587 [0.558, 0.616] | +1.821 [+1.089, +2.801] | -3.183 [-6.857, -1.135] | +5.004 [+2.292, +9.616] |
+| large-tick | signal | middle | 30,890 | 0.226 [0.212, 0.239] | +2.220 [+1.354, +3.401] | -1.851 [-3.394, -0.858] | +4.071 [+2.236, +6.827] |
+| large-tick | signal | back | 28,551 | 0.187 [0.163, 0.213] | +2.045 [+1.272, +3.074] | -2.498 [-3.789, -1.514] | +4.543 [+2.778, +6.832] |
+| small-tick | OFF | front | 196,676 | 0.878 [0.855, 0.897] | +2.072 [+1.627, +2.625] | -2.014 [-2.642, -1.468] | +4.085 [+3.105, +5.260] |
+| small-tick | OFF | middle | 13,213 | 0.062 [0.051, 0.073] | +2.179 [+1.729, +2.743] | -0.606 [-1.043, -0.192] | +2.785 [+2.064, +3.594] |
+| small-tick | OFF | back | 15,784 | 0.061 [0.050, 0.073] | +1.842 [+1.476, +2.302] | -1.579 [-2.235, -1.039] | +3.422 [+2.600, +4.356] |
+| small-tick | signal | front | 210,183 | 0.903 [0.882, 0.921] | +1.053 [+0.831, +1.302] | -2.738 [-3.741, -1.948] | +3.792 [+2.798, +5.018] |
+| small-tick | signal | middle | 7,562 | 0.042 [0.033, 0.051] | +1.798 [+1.327, +2.459] | -0.945 [-1.554, -0.335] | +2.744 [+1.939, +3.624] |
+| small-tick | signal | back | 11,994 | 0.055 [0.045, 0.068] | +1.642 [+1.338, +2.009] | -1.742 [-2.670, -1.037] | +3.384 [+2.442, +4.627] |
+| all but the stress case | OFF | front | 753,975 | 0.879 [0.866, 0.892] | +2.112 [+1.626, +2.716] | -1.738 [-2.206, -1.322] | +3.850 [+2.978, +4.894] |
+| all but the stress case | OFF | middle | 70,367 | 0.072 [0.064, 0.081] | +2.230 [+1.691, +2.953] | -1.246 [-1.967, -0.705] | +3.476 [+2.453, +4.889] |
+| all but the stress case | OFF | back | 45,563 | 0.049 [0.042, 0.056] | +1.999 [+1.534, +2.599] | -1.748 [-2.363, -1.169] | +3.747 [+2.924, +4.631] |
+| all but the stress case | signal | front | 304,049 | 0.747 [0.700, 0.793] | +1.431 [+1.050, +1.954] | -2.957 [-4.927, -1.785] | +4.389 [+2.870, +6.908] |
+| all but the stress case | signal | middle | 38,452 | 0.133 [0.107, 0.158] | +2.011 [+1.480, +2.714] | -1.401 [-2.285, -0.762] | +3.411 [+2.339, +4.999] |
+| all but the stress case | signal | back | 40,545 | 0.120 [0.098, 0.144] | +1.841 [+1.424, +2.381] | -2.114 [-2.876, -1.448] | +3.955 [+2.883, +5.215] |
+| stress case (BYND) | OFF | front | 10,770 | 0.936 [n/a, n/a] | +4.582 [n/a, n/a] | -3.566 [n/a, n/a] | +8.148 [n/a, n/a] |
+| stress case (BYND) | OFF | middle | 116 | 0.017 [n/a, n/a] | +5.118 [n/a, n/a] | -0.493 [n/a, n/a] | +5.611 [n/a, n/a] |
+| stress case (BYND) | OFF | back | 427 | 0.047 [n/a, n/a] | +4.985 [n/a, n/a] | -2.773 [n/a, n/a] | +7.758 [n/a, n/a] |
+| stress case (BYND) | signal | front | 13,279 | 0.973 [n/a, n/a] | +2.039 [n/a, n/a] | -5.707 [n/a, n/a] | +7.746 [n/a, n/a] |
+| stress case (BYND) | signal | middle | 40 | 0.005 [n/a, n/a] | +2.666 [n/a, n/a] | -2.566 [n/a, n/a] | +5.232 [n/a, n/a] |
+| stress case (BYND) | signal | back | 194 | 0.021 [n/a, n/a] | +4.571 [n/a, n/a] | -2.328 [n/a, n/a] | +6.899 [n/a, n/a] |
+
+**Back − front, and where the fills sit** (per stock-day 'higher / lower' counts its own paired block-bootstrap interval excluding 0 that way)
+
+| group | stock-days (stocks) | OFF: back − front adverse (bps), at fill | stock-days higher / lower | signal: back − front adverse (bps), at fill | stock-days higher / lower | share of back fills, signal − OFF | adverse, all fills: OFF → signal (bps) | OFF's per-bucket adverse on the signal's mix (bps) |
+|---|---|---|---|---|---|---|---|---|
+| large-tick | 164 (31) | +0.475 [-0.771, +1.474] | 16 / 4 | -0.461 [-3.168, +1.080] | 7 / 4 | +0.151 [+0.128, +0.175] | +3.672 [+2.266, +5.576] → +4.376 [+2.400, +7.429] | +3.826 [+2.400, +5.697] |
+| small-tick | 169 (32) | -0.664 [-1.220, -0.080] | 2 / 16 | -0.407 [-0.896, +0.092] | 1 / 10 | -0.006 [-0.011, -0.000] | +4.011 [+3.046, +5.158] → +3.749 [+2.766, +4.963] | +4.049 [+3.075, +5.218] |
+| all but the stress case | 333 (49) | -0.103 [-0.861, +0.526] | 18 / 20 | -0.433 [-1.822, +0.438] | 8 / 14 | +0.071 [+0.048, +0.097] | +3.844 [+2.960, +4.905] → +4.058 [+2.888, +5.701] | +3.939 [+3.061, +4.973] |
+| stress case (BYND) | 5 (1) | -0.390 [n/a, n/a] | 0 / 0 | -0.847 [n/a, n/a] | 0 / 0 | -0.025 [n/a, n/a] | +8.083 [n/a, n/a] → +7.718 [n/a, n/a] | +8.123 [n/a, n/a] |
+
+**At placement** (no middle: an order joins at the back, or alone)
+
+| group | run | bucket | fills | share of fills | adverse selection (bps) | back − front (bps) |
+|---|---|---|---|---|---|---|
+| large-tick | OFF | front | 35,083 | 0.056 [0.041, 0.074] | +3.772 [+2.342, +5.383] |  |
+| large-tick | OFF | back | 609,149 | 0.944 [0.926, 0.959] | +3.555 [+2.135, +5.490] | -0.468 [-1.693, +0.897] |
+| large-tick | signal | front | 53,986 | 0.304 [0.272, 0.339] | +4.639 [+2.095, +8.935] |  |
+| large-tick | signal | back | 99,321 | 0.696 [0.661, 0.728] | +3.969 [+2.307, +6.273] | -0.670 [-2.914, +0.879] |
+| small-tick | OFF | front | 151,834 | 0.662 [0.608, 0.714] | +4.512 [+3.438, +5.791] |  |
+| small-tick | OFF | back | 73,839 | 0.338 [0.286, 0.392] | +2.938 [+2.214, +3.828] | -1.574 [-2.099, -1.087] |
+| small-tick | signal | front | 197,194 | 0.834 [0.802, 0.864] | +3.916 [+2.880, +5.181] |  |
+| small-tick | signal | back | 32,545 | 0.166 [0.136, 0.198] | +2.844 [+2.046, +3.850] | -1.071 [-1.626, -0.561] |
+| all but the stress case | OFF | front | 186,917 | 0.363 [0.281, 0.450] | +4.151 [+3.258, +5.144] |  |
+| all but the stress case | OFF | back | 682,988 | 0.637 [0.550, 0.719] | +3.242 [+2.411, +4.284] | -1.034 [-1.734, -0.290] |
+| all but the stress case | signal | front | 251,180 | 0.573 [0.501, 0.646] | +4.272 [+2.823, +6.624] |  |
+| all but the stress case | signal | back | 131,866 | 0.427 [0.354, 0.499] | +3.398 [+2.400, +4.660] | -0.874 [-2.039, -0.001] |
+| stress case (BYND) | OFF | front | 10,383 | 0.881 [n/a, n/a] | +8.128 [n/a, n/a] |  |
+| stress case (BYND) | OFF | back | 930 | 0.119 [n/a, n/a] | +7.191 [n/a, n/a] | -0.937 [n/a, n/a] |
+| stress case (BYND) | signal | front | 13,073 | 0.954 [n/a, n/a] | +7.829 [n/a, n/a] |  |
+| stress case (BYND) | signal | back | 440 | 0.046 [n/a, n/a] | +4.776 [n/a, n/a] | -3.053 [n/a, n/a] |
+
+**By the book's imbalance at the last decision** (reported only; 'against' = the touch imbalance leaned against our side)
+
+| group | run | bucket (at fill) | against: fills | against: adverse (bps) | not against: fills | not against: adverse (bps) |
+|---|---|---|---|---|---|---|
+| large-tick | OFF | front | 445,160 | +3.551 [+2.255, +5.271] | 112,139 | +3.782 [+2.072, +6.267] |
+| large-tick | OFF | middle | 42,895 | +4.327 [+2.334, +7.289] | 14,259 | +4.137 [+2.142, +6.639] |
+| large-tick | OFF | back | 21,481 | +2.713 [+0.185, +4.629] | 8,298 | +4.043 [+2.431, +6.043] |
+| large-tick | signal | front | 24,428 | +4.468 [+2.907, +6.386] | 69,438 | +4.739 [+2.079, +9.266] |
+| large-tick | signal | middle | 8,378 | +7.431 [+2.639, +16.214] | 22,512 | +3.328 [+2.112, +4.862] |
+| large-tick | signal | back | 8,849 | +4.407 [+2.968, +6.005] | 19,702 | +4.397 [+2.598, +6.920] |
+| small-tick | OFF | front | 107,351 | +4.281 [+3.258, +5.522] | 89,325 | +3.934 [+2.960, +5.071] |
+| small-tick | OFF | middle | 5,741 | +2.622 [+1.848, +3.541] | 7,472 | +2.938 [+2.153, +3.824] |
+| small-tick | OFF | back | 9,397 | +3.334 [+2.396, +4.388] | 6,387 | +3.149 [+2.113, +4.373] |
+| small-tick | signal | front | 34,968 | +5.124 [+3.830, +6.729] | 175,215 | +3.566 [+2.596, +4.781] |
+| small-tick | signal | middle | 1,536 | +3.461 [+2.281, +4.912] | 6,026 | +2.583 [+1.804, +3.438] |
+| small-tick | signal | back | 4,032 | +4.165 [+2.912, +5.733] | 7,962 | +2.948 [+2.003, +4.154] |
+| all but the stress case | OFF | front | 552,511 | +3.922 [+3.050, +4.927] | 201,464 | +3.859 [+2.825, +5.230] |
+| all but the stress case | OFF | middle | 48,636 | +3.472 [+2.345, +5.095] | 21,731 | +3.528 [+2.442, +4.843] |
+| all but the stress case | OFF | back | 30,878 | +3.028 [+1.557, +4.161] | 14,685 | +3.588 [+2.632, +4.711] |
+| all but the stress case | signal | front | 59,396 | +4.802 [+3.768, +5.994] | 244,653 | +4.144 [+2.674, +6.639] |
+| all but the stress case | signal | middle | 9,914 | +5.551 [+2.807, +10.475] | 28,538 | +2.959 [+2.204, +3.856] |
+| all but the stress case | signal | back | 12,881 | +4.286 [+3.273, +5.426] | 27,664 | +3.662 [+2.562, +5.062] |
+| stress case (BYND) | OFF | front | 5,261 | +7.530 [n/a, n/a] | 5,509 | +8.636 [n/a, n/a] |
+| stress case (BYND) | OFF | middle | 41 | +5.818 [n/a, n/a] | 75 | +5.807 [n/a, n/a] |
+| stress case (BYND) | OFF | back | 316 | +8.179 [n/a, n/a] | 111 | +7.822 [n/a, n/a] |
+| stress case (BYND) | signal | front | 2,606 | +5.101 [n/a, n/a] | 10,673 | +8.241 [n/a, n/a] |
+| stress case (BYND) | signal | middle | 11 | -5.640 [n/a, n/a] | 29 | +7.438 [n/a, n/a] |
+| stress case (BYND) | signal | back | 82 | +3.864 [n/a, n/a] | 112 | +8.822 [n/a, n/a] |
 <!-- /AUTO:stage5_queue -->
 
 ## Stage 6: walk-forward (parameters fixed in advance from an earlier day)

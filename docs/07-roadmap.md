@@ -355,6 +355,14 @@ intervals".
   side of worse fills. It cuts fills by about half. Dollar PnL improves on
   large-tick stock-days only because fewer losing fills are taken. Numbers:
   `outputs/robustness/report.md` and the universe summary.
+- **Diagnostic (2026-12-14, descriptive, after the results; pre-declared
+  reading in docs/02):** the queue position of every OFF and signal fill on
+  the 7 days. On large-tick stocks the skew moves fills to the back of the
+  queue (+15 points [+13, +18]), but back fills are not more adversely
+  selected than front fills (back − front −0.46 bps [−3.17, +1.08] under the
+  signal). The explanation is only partly supported and stays a hypothesis.
+  The shift to the back accounts for about 0.15 of the signal's 0.70 bps
+  rise in adverse selection.
 
 ## Stage 6 — Walk-forward validation
 - `validation.py` + `scripts/walk_forward.py` per the Stage 6 primary spec
@@ -386,10 +394,15 @@ used to design it.
   CANCEL a resting order (its level is about to break), instead of which side
   to quote. Stage 5's skew moved the quote away from the thin side and kept
   the fills it should have avoided. A cancel acts on the order already in the
-  queue, at the moment the signal says the level is going.
+  queue, at the moment the signal says the level is going. The Stage 5
+  diagnostic does not back the premise on large-tick stocks: there, a front
+  fill was not more adversely selected when the book leaned against our side.
 - **Queue-priority-aware quoting.** Keep resting orders instead of
   re-posting them, and join newly formed price levels early. On a large-tick
-  book, the value of a quote is mostly its place in the queue.
+  book, the value of a quote is mostly its place in the queue. The Stage 5
+  diagnostic adds a caution: an order that started alone on a new level
+  filled worse than one that joined a queue (significant across all but the
+  stress case, not on large-tick stocks alone).
 - **Taking on extreme imbalance.** Cross the spread only when the imbalance
   is extreme: a taker strategy, different from market making, and kept
   separate from it. Step 1's predictive power is the input it would use.
