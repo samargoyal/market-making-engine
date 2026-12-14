@@ -687,7 +687,9 @@ sigma_mismatch_warning(quoter_sigma, data_sigma, label="per-step mid vol") -> st
 stage2_acceptance(attr, risk, inventory, holding, ours, market, market_curve, tau,
                   acceptance, max_inventory) -> list[dict]
 stage3_acceptance(queue, baseline, queue_curve, acceptance) -> list[dict]
-walk_forward(days, param_grid, fit_window, objective) -> table   # Stage 6
+walk_forward_plan(dates, window="previous") -> list[dict]       # Stage 6: {test, train}, train < test
+pool_params(params: list[dict], keys) -> dict                     # Stage 6: per-key median (expanding)
+parameter_ratios(params_by_date: dict, keys) -> list[dict]        # Stage 6: consecutive-day ratios
 ```
 - `calibrate_sigma` returns the RMS of one-step mid changes: per-step,
   so it depends on the loader's binning, and on a thin book it is mostly
@@ -710,6 +712,105 @@ walk_forward(days, param_grid, fit_window, objective) -> table   # Stage 6
   - INFO only: our adverse selection against its own s.e. (docs/03 item 7),
     effective vs realized, the realized curve, holding times and priority
     anomalies. No profitability gate.
+
+#### Stage 6 PRIMARY SPEC: walk-forward (pre-registered 2026-12-14, committed before any Stage 6 run)
+
+This supersedes docs/04's grid search, objective and "mean test-day PnL > 0"
+acceptance (the user's 2026-12-13 rules: no profitability gates, no tuning).
+Nothing is chosen by PnL. There is no grid and no objective. The "fit" is the
+Stage 2 calibration rules applied to earlier days.
+
+**The days are about a month apart.** Our sample days are not consecutive
+trading days. They are 12 to 125 calendar days apart (median 49; 8 to 89
+trading days), so "the next day" is the next sample day, usually one to two
+months later. Stage 6 therefore tests whether parameters fitted in one
+market (its volatility, price level and spread regime) carry over to a
+different month's market. That is a harder test of stability than
+day-to-day persistence, and it says nothing about recalibrating every day.
+
+| test day | train day (primary) | gap |
+|---|---|---|
+| 2019-03-27 | 2019-01-30 | 56 days |
+| 2019-07-30 | 2019-03-27 | 125 days |
+| 2019-08-30 | 2019-07-30 | 31 days |
+| 2019-10-18 | 2019-08-30 | 49 days |
+| 2019-10-30 | 2019-10-18 | 12 days |
+| 2019-12-30 | 2019-10-30 | 61 days |
+| 2020-01-30 | 2019-12-30 | 31 days (added once its universe run passes, and only after the Stage 5b spec, if any, is committed: that day is Stage 5b's held-out data) |
+
+2019-01-30 has no earlier day, so it is never a test day.
+
+**Fitted on past days vs measured on the test day:**
+
+| quantity | source |
+|---|---|
+| target half-spread `h` (the median touch half-spread) → `kappa` | train day |
+| `sigma` at the holding horizon | train day |
+| `tau` (the queue model's mean holding time; the quoter's horizon) | train day |
+| `gamma` (skew-target rule, from the train day's `h`, `sigma`, `tau` and cap) | train day |
+| `A` (IntensityFill only; unused by queue fills) | train day |
+| quote size and inventory cap, in shares | test day's opening mid: $20,000 and $200,000, as in the headline. This uses only the first mid of the day, known at the open, so the risk budget is set in dollars each morning. Its skew per share is the train day's. |
+| tick size | test day (an exchange rule, known in advance) |
+| fills, adverse selection, realized half-spread, PnL, holding time, the key conclusion | measured on the test day |
+| tick group (large / small) | the test day's median spread, for grouping the report only, as in every other table |
+
+The train day's parameters are read from its universe record
+(`outputs/top50/<train>/<SYMBOL>.json`, `backtest.calibration` and
+`backtest.tau`), written when that day ran. Nothing of the test day enters
+them. Stocks are matched across days by their fixed-list name (renames
+mapped as in the universe report). A stock with no ok result on an earlier
+day has no out-of-sample run on that test day, and is listed.
+
+**Runs, per test stock-day** (headline settings: queue fills on order ids,
+no signal, no toxicity):
+1. **in-sample**: the headline, calibrated on the test day itself (Stage 3).
+2. **out-of-sample (primary)**: the parameters of the most recent earlier
+   sample day with an ok result for the stock (normally the train day in
+   the table), unchanged.
+3. **out-of-sample, expanding (pre-declared sensitivity)**: each parameter
+   is the median over all earlier sample days with an ok result for the
+   stock. On 2019-03-27 this equals run 2.
+
+**Measured and reported, not gated:**
+- **Per-day table:** test day, train day, gap, stock-days; the key
+  conclusion's count out-of-sample against in-sample; mean realized
+  half-spread (bps of price), adverse selection / effective half-spread and
+  net PnL (bps of traded notional), each out-of-sample and in-sample; fills.
+- **Staleness (the primary comparison): out-of-sample − in-sample on the
+  same test day.** Per stock-day, paired block-bootstrap intervals (300 s
+  blocks, 2000 replicates, seed 0). Across stock-days, cluster-bootstrap
+  means over stocks, by tick group.
+- **Train − test gap (docs/04):** the train day's in-sample metric minus the
+  test day's out-of-sample metric, per stock. Reported only: it mixes the
+  parameters' staleness with the change in market between the two days.
+- **Parameter stability:** for each stock and each pair of consecutive
+  sample days, the ratio later / earlier of `h` (in ticks), `sigma`, `tau`,
+  `gamma` and `kappa`, with the share of pairs outside [0.5, 2] (docs/04's
+  "lurches > 2×" flag), by tick group. `gamma` moves with the price level
+  through the cap in shares, which is stated beside it.
+- The expanding window's numbers, beside the primary's.
+
+**Reading, fixed before it runs:** the report says out-of-sample
+calibration changes the Stage 3 result only if out-of-sample − in-sample on
+the same test day has a universe interval (all but the stress case) that
+excludes 0 for adverse selection / effective half-spread, or for the
+realized half-spread. If so, it says in which direction; otherwise it says
+the result does not depend on calibrating on the day itself. The key
+conclusion's out-of-sample count is reported next to the in-sample one.
+Every direction is reported either way.
+
+**Tests (docs/06):**
+- `walk_forward_plan` never puts a test day, or a later day, in its own
+  training set;
+- corrupting the test day's data leaves its out-of-sample parameters
+  unchanged (they come from earlier days only);
+- a "walk-forward" whose train day is the test day itself reproduces the
+  in-sample run exactly (the records → parameters path is faithful);
+- `pool_params` and `parameter_ratios` on hand-made inputs.
+
+**One command:** `scripts/walk_forward.py` runs every test day with
+results, under the heavy lock, then aggregates (universe report, report.md).
+The regression check runs after Stage 6, as after every stage.
 
 ## Config (`config.yaml`)
 See `config.yaml.example`. Sections:

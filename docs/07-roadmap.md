@@ -357,9 +357,11 @@ intervals".
   `outputs/robustness/report.md` and the universe summary.
 
 ## Stage 6 — Walk-forward validation
-- `validation.py` + `scripts/walk_forward.py` per `04-spec-walkforward.md`,
-  across the top-50 days we have: calibrate on prior days only, test on the
-  next.
+- `validation.py` + `scripts/walk_forward.py` per the Stage 6 primary spec
+  in docs/02 (pre-registered 2026-12-14; it supersedes docs/04's grid and
+  objective), across the top-50 days we have: calibrate on prior days only,
+  test on the next. The days are one to two months apart, so this tests
+  stability across different markets.
 - **Done when:** per-day out-of-sample table with train−test gap and parameter
   stability, measured and reported (no sign required of test-day PnL).
 

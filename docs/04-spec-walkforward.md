@@ -1,5 +1,12 @@
 # 04 — Spec: walk-forward out-of-sample validation
 
+> **Superseded in part (2026-12-14).** The Stage 6 primary spec in
+> docs/02 ("Stage 6 PRIMARY SPEC") is what runs. It keeps this doc's
+> structure (fit on earlier days only, test on the next, train − test gap,
+> parameter stability). It drops the grid search, the objective and the
+> "mean test-day PnL > 0" acceptance: since 2026-12-13 nothing is tuned and
+> there are no profitability gates (docs/07).
+
 **Why:** parameters fit on one day are overfit by construction. Any reader will
 ask how the result was validated. This turns a single in-sample PnL into a defensible
 out-of-sample result.
