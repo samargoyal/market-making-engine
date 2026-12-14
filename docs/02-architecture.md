@@ -1077,6 +1077,129 @@ future work.
   size.
 - PnL reconciles, and the cap holds.
 
+#### Stage 8 PRIMARY SPEC: profitability attempt, pure market making (pre-registered 2026-12-14; designed on 2019–20 only; evaluated ONLY on the December 2025 block)
+
+**Why:** Stages 3–5 show a plain maker loses to adverse selection. Stage 8
+is one pre-declared attempt to make pure market making profitable. It has
+no rebates and no fee income of any kind, three components fixed in
+advance, and a pass rule judged on data not used to design it. It runs
+after Stage 7, the fee scenario, the December block and queue-priority
+quoting. If time runs out it is reported as not evaluated, and it stays in
+future work.
+
+**Options** (all OFF by default; Stage 8 = all three ON together):
+`sim.cross_asset: false`, `sim.selective: false`, `sim.widen_factor: 1.0`.
+Tick rounding, post-only, the freeze, the inventory cap, the calibration
+and the queue fills are as in the headline. The terminal unwind is the
+headline's linear 1 bp. Stage 7's `sqrt` cost is reported beside it. Fees
+are 0.
+
+**1. Cross-asset fair value.**
+- **Input:** at a decision, `x` is the log change of the ETF mid over the
+  last `w = 5` s.
+  - The mids are as of the decision's information time, no later (an
+    as-of join on timestamps).
+  - The ETF is the mean of SPY's and QQQ's changes. SPY uses QQQ's, and
+    QQQ uses SPY's.
+- **Shift:** the reservation price (both quotes) moves by
+  `beta_i * x * mid_i`.
+- **beta_i:** the OLS slope, through 0, of the stock's log mid change over
+  the next `H = 5` s on `x`. It is sampled on a 1-s clock from 10:00 to
+  15:50 on the PREVIOUS sample day: never the test day. If a stock lacks
+  that day, it takes the median of its earlier days; if it has none, it
+  is excluded and listed.
+- For the first December day the previous sample day is 2020-01-30, about
+  6 years earlier. That is stated beside the result.
+- `w`, `H` and the ETF choice are fixed here, not tuned.
+- **Step 1, predictive power (reported FIRST, like Stage 5 step 1):**
+  - At horizons 1, 5, 10, 30 and 60 s, report the stock's forward log
+    change regressed on `x` (in-day slope), and the out-of-sample hit rate
+    of `sign(beta_prior * x)` against the forward mid move, over decisions
+    with `x != 0` and a move.
+  - **Time-shifted placebo:** `x` taken 10 minutes earlier.
+  - Data: the 2019–20 days (design data, with `beta` from the previous
+    sample day) and the December 2025 days (evaluation).
+  - Reading: the signal predicts out of sample if the hit rate's interval
+    (cluster bootstrap over stocks) excludes 50% and exceeds the
+    placebo's. Step 2 runs either way.
+
+**2. Selective quoting.** The maker quotes only while both conditions hold;
+otherwise both sides are pulled (it stays out) and any inventory is
+carried.
+- **(i) Spread:** the touch spread is at or above its median over the
+  previous 5 minutes (1-s clock).
+- **(ii) Volatility:** the realized volatility of the mid over the last
+  60 s (root mean square of its 1-s changes) is at or below its median
+  over the previous 30 minutes.
+
+Both use only data before the decision. Before 10:10 there is too little
+history, so the maker stays out (the same start for the placebo; see
+below). The thresholds are fixed: the medians themselves. On a one-tick
+book the spread condition is nearly always true, so there the volatility
+condition does the selecting.
+
+**3. Wider quotes.** The calibrated half-spread `h` is multiplied by
+`widen_factor = 2`, before tick rounding. The inventory skew `k` is
+unchanged. Factor 2 is a round number and the same widening as the 2019
+robustness run (kappa × 0.5); it is not chosen by any result. On a
+one-tick book any factor above 1 puts the quote one tick behind the touch,
+and that 2019 run showed fills collapse there. That is expected, and it is
+reported.
+
+**Runs on each December 2025 stock-day** (same calibration and fills):
+- the plain Stage 3 maker (OFF);
+- Stage 8;
+- **the time-shifted placebo:** Stage 8 with `x` AND both selection
+  conditions taken from 10 minutes earlier, and the same widening. It
+  quotes about as often, as wide, with a fair-value shift of the same
+  size, but without timely information. It also stays out before 10:10.
+
+**Groups, reported separately:**
+- ETFs: SPY, QQQ, IWM;
+- large-tick stocks;
+- small-tick stocks;
+- the stress case, if any, apart.
+
+**PASS RULE, fixed now (per group, NO rebates or fees):** Stage 8 passes
+in a group if the group's mean net PnL per traded notional (bps) is above
+0 with a 95% interval that excludes 0.
+- The mean is over stock-days with at least 30 fills. Stock-days with
+  fewer are listed, and their PnL enters the ratio of sums reported
+  beside the mean.
+- The interval is a cluster bootstrap over stocks (2000 replicates,
+  seed 0) for a group with 10 or more stocks.
+- For the ETF group (3 stocks), resample 300-s blocks within each
+  stock-day (2000 replicates, seed 0) and recompute the group mean.
+
+**Reported beside the pass rule:**
+- Stage 8 − OFF and Stage 8 − placebo on net PnL per traded notional,
+  realized half-spread, adverse selection / effective half-spread and
+  fills, with paired intervals;
+- the share of time quoting;
+- dollar PnL and maximum drawdown;
+- the result with Stage 7's `sqrt` unwind.
+
+If Stage 8 passes in a group but the placebo also has an interval above 0
+there, the report says the profit does not come from the timing of the
+signal or the conditions.
+
+**Design data (2019–20 only):** the step 1 report above, plus OFF, Stage 8
+and placebo on the 13-stock basket on 2019-07-30. These check the
+mechanics: no look-ahead in `x` or the conditions, PnL reconciles, the
+cap holds, stays out before 10:10. They are reported as design data, not
+evidence. A bug they reveal is fixed and committed before any December
+2025 result.
+
+**Tests:**
+- No look-ahead: changing ETF or stock data after a decision changes
+  neither `x` nor the conditions at that decision.
+- The as-of join on hand-made timestamps.
+- `beta` on a simulated lead-lag pair recovers the true slope.
+- The selection mask on hand-made spread and volatility paths.
+- `widen_factor = 1`, with the other two OFF, reproduces OFF exactly.
+- The placebo's inputs are the strategy's inputs shifted by 600 s.
+- PnL reconciles, and the cap holds.
+
 ## Config (`config.yaml`)
 See `config.yaml.example`. Sections:
 - `data`: source + per-source params. `data.lobster` adds `tick_size`; relative

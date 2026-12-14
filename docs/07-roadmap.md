@@ -403,7 +403,21 @@ intervals".
    designed and checked on 2019 data only, and evaluated ONLY on the
    December 2025 block, with a "same rule, no priority" placebo and the
    pass rule fixed in docs/02.
-5. An RL market maker only if 1–4 are done with time to spare.
+5. **Stage 8: profitability attempt, pure market making, no rebates or fee
+   income.** Three components, all fixed in docs/02 and designed on
+   2019–20 only:
+   - a cross-asset fair value from the last 5 s of SPY/QQQ (beta from
+     earlier days; its predictive power reported first, with a 10-minute
+     placebo);
+   - selective quoting (spread ≥ its 5-minute median, volatility ≤ its
+     30-minute median);
+   - quotes widened ×2.
+
+   It is evaluated ONLY on the December 2025 block, against the plain
+   maker and a time-shifted placebo. It passes per group (ETFs,
+   large-tick, small-tick) only if net PnL per traded notional is above 0
+   with an interval excluding 0.
+6. An RL market maker only if 1–5 are done with time to spare.
 
 The Phase 4 write-up starts by 2026-12-17 regardless. Anything unfinished
 stays in future work.
