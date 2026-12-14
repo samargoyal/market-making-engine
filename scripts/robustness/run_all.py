@@ -3,8 +3,9 @@
     .venv/Scripts/python scripts/robustness/run_all.py [--config ...] [--symbols ...] [--tests a,b]
 
 Tests (``--tests``, default all): bootstrap, sensitivity, baselines,
-realism, time_of_day, queue_mode, out_of_sample, and the Stage 4
-ablation toxicity. ``--cheap`` runs the
+realism, time_of_day, queue_mode, out_of_sample, the Stage 4 ablation
+toxicity, the Stage 5 signal_power and microprice, and the Stage 5
+diagnostic queue_position (not in --cheap: 2020-01-30 is held out from it). ``--cheap`` runs the
 inexpensive subset used per stock-day in Phase 3 (bootstrap, baselines,
 time_of_day, queue_mode, from Stage 4 the toxicity ablation, and from
 Stage 5 signal_power and the microprice ablation). Outputs: outputs/robustness/<test>/summary.md and
@@ -24,6 +25,7 @@ import bootstrap_ci  # noqa: E402
 import common as C  # noqa: E402
 import out_of_sample  # noqa: E402
 import queue_mode  # noqa: E402
+import queue_position  # noqa: E402
 import realism  # noqa: E402
 import microprice  # noqa: E402
 import sensitivity  # noqa: E402
@@ -33,7 +35,8 @@ import toxicity  # noqa: E402
 from mm_engine.config import load_config  # noqa: E402
 
 MODULES = {m.NAME: m for m in (bootstrap_ci, sensitivity, baselines, realism, time_of_day,
-                               queue_mode, out_of_sample, toxicity, signal_power, microprice)}
+                               queue_mode, out_of_sample, toxicity, signal_power, microprice,
+                               queue_position)}
 CHEAP = ("bootstrap", "baselines", "time_of_day", "queue_mode", "toxicity",
          "signal_power", "microprice")
 

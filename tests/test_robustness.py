@@ -217,6 +217,22 @@ def test_every_robustness_test_runs_end_to_end(C, fixture_universe):
     grid = mp["coef_grid"]
     assert [g["coef"] for g in grid] == [0.0, 1.0]
     assert grid[0]["equals_off"] is True and grid[1]["reused"] == "signal"
+    # the Stage 5 queue-position diagnostic: the same OFF and signal runs, every fill bucketed
+    qp = rows["queue_position"][0]
+    for run in ("off", "signal"):
+        r = qp["runs"][run]
+        assert r["n_fills"] == evals[run]["n_fills"] and r["pnl_net"] == pytest.approx(evals[run]["pnl_net"])
+        assert r["matches_saved"] is None  # run_tests writes the Stage 5 results after the loop
+        assert r["priority_anomalies"] == 0 and r["clipped"] == 0 and r["unknown_level"] == 0
+        assert 0 < r["n_fills_markout"] <= r["n_fills"]
+        for key in ("at_fill", "at_placement"):
+            assert sum(r[key][b]["n"] for b in ("front", "middle", "back")) == r["n_fills_markout"]
+        assert r["at_placement"]["middle"]["n"] == 0  # we join at the back, or alone
+    qmod = load("queue_position")
+    st = C.prepare(cfg, "TEST")
+    again = qmod.per_stock(st, cfg)  # now the Stage 5 results are saved: the runs match them
+    assert all(again["runs"][run]["matches_saved"] for run in ("off", "signal"))
+    assert (tmp / "robustness" / "queue_position" / "fills" / "TEST.npz").is_file()
     oos = rows["out_of_sample"][0]
     # the same day with day 1's own parameters reproduces day 1 exactly
     for k in ("n_fills", "adverse", "realized", "pnl_net"):

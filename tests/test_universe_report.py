@@ -182,3 +182,51 @@ def test_signal_power_fields_and_lines(U):
     lines, stats = U.signal_power_lines(rows)
     assert lines[0].startswith("### Stage 5, step 1")
     assert stats["all but the stress case"]["1"]["signal_slope"]["mean"] == pytest.approx(0.8)
+
+
+def qp_record(back_off=2.0, back_sig=4.0, share_off=0.2, share_sig=0.5, seed=0):
+    """A queue-position results row: front adverse 1 bps; back as given."""
+    def run(back, share):
+        def bucket(n, share_n, adv):
+            return {"n": n, "volume": 100.0 * n, "share_n": share_n, "share_volume": share_n,
+                    "effective_bps": 2.0, "realized_bps": 2.0 - adv, "adverse_bps": adv,
+                    "adverse_ci": [adv - 0.5, adv + 0.5]}
+        at = {"front": bucket(60, 1 - share - 0.1, 1.0), "middle": bucket(10, 0.1, 2.0),
+              "back": bucket(30, share, back),
+              "back_minus_front": {"d": back - 1.0, "ci": [back - 1.5, back - 0.5]}}
+        pl = {"front": bucket(10, 0.1, 1.0), "middle": bucket(0, 0.0, math.nan), "back": bucket(90, 0.9, 2.0),
+              "back_minus_front": {"d": 1.0, "ci": [0.2, 1.8]}}
+        return {"n_fills": 100, "n_fills_markout": 100, "pnl_net": -5.0, "adverse": 0.01,
+                "adverse_bps": 1.5, "clipped": 0, "unknown_level": 0, "priority_anomalies": 0,
+                "matches_saved": True, "at_fill": at, "at_placement": pl,
+                "imbalance": {f"{b}_{lean}": {"n": 5, "adverse_bps": 1.0}
+                              for b in ("front", "middle", "back") for lean in ("against", "not_against")}}
+    return {"runs": {"off": run(back_off, share_off), "signal": run(back_sig, share_sig)},
+            "mix_only_bps": 1.8, "back_share_diff": share_sig - share_off + 0.01 * seed}
+
+
+def test_queue_position_fields_lines_and_the_pre_declared_reading(U):
+    f = U.queue_position_fields(qp_record())
+    assert f["has_queue_position"] and f["qp_signal_at_fill_bmf"] == 3.0
+    assert f["qp_signal_at_fill_bmf_sig"] == "higher" and f["qp_off_at_fill_back_n"] == 30
+    assert not U.queue_position_fields(None)["has_queue_position"]
+
+    def rows(**kw):
+        out = []
+        for i, sym in enumerate(("A", "B", "C")):
+            r = row(sym, -1.0)
+            r.update(U.queue_position_fields(qp_record(seed=i, **kw)))
+            out.append(r)
+        return out
+
+    lines, stats = U.queue_position_lines(rows())
+    assert lines[0] == "### Stage 5 diagnostic: the queue position of our fills"
+    assert stats["reading"] == {"a_back_worse": True, "b_more_back_fills": True, "verdict": "supported"}
+    assert stats["large-tick"]["signal_at_fill_back"]["fills"] == 90
+    assert any("The explanation is **supported**" in x for x in lines)
+    # back no worse than front in the signal runs, and no shift: not supported
+    _, stats = U.queue_position_lines(rows(back_sig=1.0, share_sig=0.2))
+    assert stats["reading"]["verdict"] == "not supported"
+    _, stats = U.queue_position_lines(rows(share_sig=0.2))  # (a) only
+    assert stats["reading"]["verdict"] == "partly supported"
+    assert U.queue_position_lines([row("C", -1.0) | U.queue_position_fields(None)]) == ([], {})

@@ -290,6 +290,8 @@ def blocks() -> dict[str, list[str]]:
             "### Stage 5, step 1: the microprice signal's predictive power") or ["_Pending._"],
         "stage5_13": block_lead(ROB / "microprice" / "summary.md", "**Primary spec (pre-registered"),
         "stage5_universe": _from_universe_summary("### Stage 5: the microprice skew") or ["_Pending._"],
+        "stage5_queue": _from_universe_summary("### Stage 5 diagnostic: the queue position of our fills")
+        or ["_Pending._"],
     }
 
 

@@ -159,6 +159,38 @@ def signal_power_fields(p: dict | None) -> dict:
     return out
 
 
+QP_RUNS = (("off", "OFF"), ("signal", "signal"))
+QP_BUCKETS = ("front", "middle", "back")
+QP_STATS = ("n", "share_n", "effective_bps", "realized_bps", "adverse_bps")
+
+
+def queue_position_fields(qp: dict | None) -> dict:
+    """One stock-day's Stage 5 queue-position diagnostic, flattened as
+    ``qp_<run>_<measure>_<bucket>_<stat>`` and friends."""
+    out = {"has_queue_position": bool(qp)}
+    if not qp:
+        return out
+    for run, _ in QP_RUNS:
+        r = qp["runs"][run]
+        out[f"qp_{run}_n"] = r["n_fills_markout"]
+        out[f"qp_{run}_adverse_bps"] = r["adverse_bps"]
+        out[f"qp_{run}_matches_saved"] = r["matches_saved"]
+        out[f"qp_{run}_unknown_level"] = r.get("unknown_level", 0)
+        for key in ("at_fill", "at_placement"):
+            for b in QP_BUCKETS:
+                for k in QP_STATS:
+                    out[f"qp_{run}_{key}_{b}_{k}"] = r[key][b][k]
+            bmf = r[key]["back_minus_front"]
+            out[f"qp_{run}_{key}_bmf"] = bmf["d"]
+            out[f"qp_{run}_{key}_bmf_sig"] = _sig_of({"x_ci": bmf["ci"]}, "x")
+        for k, v in r["imbalance"].items():
+            out[f"qp_{run}_imb_{k}_n"] = v["n"]
+            out[f"qp_{run}_imb_{k}_adverse_bps"] = v["adverse_bps"]
+    out["qp_mix_only_bps"] = qp["mix_only_bps"]
+    out["qp_back_share_diff"] = qp["back_share_diff"]
+    return out
+
+
 def _read(path: Path):
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
@@ -174,6 +206,7 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
     tox = _read(C.REPO_ROOT / rb["out_dir"] / "toxicity" / "results.json") or {"stocks": []}
     mp = _read(C.REPO_ROOT / rb["out_dir"] / "microprice" / "results.json") or {"stocks": []}
     sp = _read(C.REPO_ROOT / rb["out_dir"] / "signal_power" / "results.json") or {"stocks": []}
+    qp = _read(C.REPO_ROOT / rb["out_dir"] / "queue_position" / "results.json") or {"stocks": []}
     info = {"date": date, "config": str(cfg_path.relative_to(C.REPO_ROOT)).replace("\\", "/"),
             "has_results": boot is not None}
     if boot is None:
@@ -186,6 +219,7 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
     tox_by = {s["symbol"]: s for s in tox["stocks"]}
     mp_by = {s["symbol"]: s for s in mp["stocks"]}
     sp_by = {s["symbol"]: s for s in sp["stocks"]}
+    qp_by = {s["symbol"]: s for s in qp["stocks"]}
     rows = []
     for s in boot["stocks"]:
         e = s["eval"]
@@ -215,6 +249,7 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
             **toxicity_fields(tox_by.get(s["symbol"]), s["open_mid"]),
             **microprice_fields(mp_by.get(s["symbol"]), s["open_mid"]),
             **signal_power_fields(sp_by.get(s["symbol"])),
+            **queue_position_fields(qp_by.get(s["symbol"])),
         })
     excluded = [{"date": date, "symbol": sym,
                  "reason": exclusion_reason(
@@ -464,6 +499,119 @@ def microprice_lines(rows: list[dict]) -> tuple[list[str], dict]:
     return lines + [""], stats
 
 
+def _excludes_zero_above(c: dict) -> bool:
+    lo = c["ci"][0]
+    return c["n"] > 0 and lo is not None and math.isfinite(lo) and lo > 0
+
+
+def queue_position_lines(rows: list[dict]) -> tuple[list[str], dict]:
+    rows = [r for r in rows if r.get("has_queue_position")]
+    if not rows:
+        return [], {}
+    stats: dict = {}
+    for g, rs in groups(rows):
+        st = stats.setdefault(g, {"stock_days": len(rs), "stocks": len({r["symbol"] for r in rs})})
+        for run, _ in QP_RUNS:
+            for key in ("at_fill", "at_placement"):
+                for b in QP_BUCKETS:
+                    cell = {"fills": int(sum(r[f"qp_{run}_{key}_{b}_n"] for r in rs))}
+                    for k in QP_STATS[1:]:
+                        cell[k] = cluster_bootstrap(rs, f"qp_{run}_{key}_{b}_{k}")
+                    st[f"{run}_{key}_{b}"] = cell
+                st[f"{run}_{key}_bmf"] = cluster_bootstrap(rs, f"qp_{run}_{key}_bmf")
+                st[f"{run}_{key}_bmf_sig"] = {v: sum(1 for r in rs if r[f"qp_{run}_{key}_bmf_sig"] == v)
+                                              for v in ("higher", "lower", "n.s.", "n/a")}
+            st[f"{run}_adverse_bps"] = cluster_bootstrap(rs, f"qp_{run}_adverse_bps")
+            st[f"{run}_fills"] = int(sum(r[f"qp_{run}_n"] for r in rs))
+            for b in QP_BUCKETS:
+                for lean in ("against", "not_against"):
+                    st[f"{run}_imb_{b}_{lean}"] = {
+                        "fills": int(sum(r[f"qp_{run}_imb_{b}_{lean}_n"] for r in rs)),
+                        "adverse_bps": cluster_bootstrap(rs, f"qp_{run}_imb_{b}_{lean}_adverse_bps")}
+        st["back_share_diff"] = cluster_bootstrap(rs, "qp_back_share_diff")
+        st["mix_only_bps"] = cluster_bootstrap(rs, "qp_mix_only_bps")
+    checked = [r[f"qp_{run}_matches_saved"] for r in rows for run, _ in QP_RUNS]
+    known = [c for c in checked if c is not None]
+    unknown = sum(int(r[f"qp_{run}_unknown_level"] or 0) for r in rows for run, _ in QP_RUNS)
+    lt = stats.get("large-tick")
+    a = bool(lt) and _excludes_zero_above(lt["signal_at_fill_bmf"])
+    b = bool(lt) and _excludes_zero_above(lt["back_share_diff"])
+    verdict = "supported" if a and b else "partly supported" if a or b else "not supported"
+    stats["reading"] = {"a_back_worse": a, "b_more_back_fills": b, "verdict": verdict}
+
+    def ci(c, spec="+.3f"):
+        return _mean_ci(c, spec)
+
+    lines = [
+        "### Stage 5 diagnostic: the queue position of our fills", "",
+        "Descriptive, added after the Stage 5 results; definition and reading in docs/02, committed "
+        "before it ran (`scripts/robustness/queue_position.py`). For every fill of the OFF and signal "
+        "runs: the shares ahead of us as a fraction of the displayed size at our price, **at fill** (the "
+        "last moment the maker could act before the fill: the start of the matching event that filled "
+        "us) and **at placement** (1 if our order joined an existing queue, 0 on an empty or new level). "
+        "Buckets: front < 1/3 ≤ middle < 2/3 ≤ back. Effective, realized and adverse selection in bps "
+        "of the fill's mid, volume-weighted per stock-day; means over the stock-days with fills in the "
+        "bucket, 95% cluster-bootstrap intervals over stocks. Fills are totals (fills with a full "
+        "markout). 2020-01-30 is not used: it is held out.", "",
+        f"Each run reproduces the saved Stage 5 run of its stock-day (fill count and net PnL) on "
+        f"{sum(known)} of {len(known)} runs checked; fills whose level size was unknown: {unknown}.", "",
+        "**Reading, fixed before it ran (large-tick stocks):** (a) in the signal runs, back − front "
+        f"adverse selection at fill above 0 with an interval excluding 0: **{'yes' if a else 'no'}**; "
+        "(b) a higher share of back fills (at fill) in the signal runs than in OFF, interval excluding "
+        f"0: **{'yes' if b else 'no'}**. The explanation is **{verdict}**.", "",
+        "**At fill**", "",
+        "| group | run | bucket | fills | share of fills | effective (bps) | realized (bps) | "
+        "adverse selection (bps) |", "|---|---|---|---|---|---|---|---|"]
+    for g, st in stats.items():
+        if g == "reading":
+            continue
+        for run, label in QP_RUNS:
+            for bk in QP_BUCKETS:
+                c = st[f"{run}_at_fill_{bk}"]
+                lines.append(f"| {g} | {label} | {bk} | {c['fills']:,} | {ci(c['share_n'], '.3f')} | "
+                             f"{ci(c['effective_bps'])} | {ci(c['realized_bps'])} | {ci(c['adverse_bps'])} |")
+    lines += ["", "**Back − front, and where the fills sit** (per stock-day 'higher / lower' counts its own "
+              "paired block-bootstrap interval excluding 0 that way)", "",
+              "| group | stock-days (stocks) | OFF: back − front adverse (bps), at fill | stock-days higher / "
+              "lower | signal: back − front adverse (bps), at fill | stock-days higher / lower | "
+              "share of back fills, signal − OFF | adverse, all fills: OFF → signal (bps) | OFF's "
+              "per-bucket adverse on the signal's mix (bps) |", "|---|---|---|---|---|---|---|---|---|"]
+    for g, st in stats.items():
+        if g == "reading":
+            continue
+        so, ss = st["off_at_fill_bmf_sig"], st["signal_at_fill_bmf_sig"]
+        lines.append(
+            f"| {g} | {st['stock_days']} ({st['stocks']}) | {ci(st['off_at_fill_bmf'])} | "
+            f"{so['higher']} / {so['lower']} | {ci(st['signal_at_fill_bmf'])} | {ss['higher']} / {ss['lower']} | "
+            f"{ci(st['back_share_diff'], '+.3f')} | {ci(st['off_adverse_bps'])} → {ci(st['signal_adverse_bps'])} | "
+            f"{ci(st['mix_only_bps'])} |")
+    lines += ["", "**At placement** (no middle: an order joins at the back, or alone)", "",
+              "| group | run | bucket | fills | share of fills | adverse selection (bps) | back − front (bps) |",
+              "|---|---|---|---|---|---|---|"]
+    for g, st in stats.items():
+        if g == "reading":
+            continue
+        for run, label in QP_RUNS:
+            for bk in ("front", "back"):
+                c = st[f"{run}_at_placement_{bk}"]
+                tail = ci(st[f"{run}_at_placement_bmf"]) if bk == "back" else ""
+                lines.append(f"| {g} | {label} | {bk} | {c['fills']:,} | {ci(c['share_n'], '.3f')} | "
+                             f"{ci(c['adverse_bps'])} | {tail} |")
+    lines += ["", "**By the book's imbalance at the last decision** (reported only; 'against' = the touch "
+              "imbalance leaned against our side)", "",
+              "| group | run | bucket (at fill) | against: fills | against: adverse (bps) | not against: fills | "
+              "not against: adverse (bps) |", "|---|---|---|---|---|---|---|"]
+    for g, st in stats.items():
+        if g == "reading":
+            continue
+        for run, label in QP_RUNS:
+            for bk in QP_BUCKETS:
+                x, y = st[f"{run}_imb_{bk}_against"], st[f"{run}_imb_{bk}_not_against"]
+                lines.append(f"| {g} | {label} | {bk} | {x['fills']:,} | {ci(x['adverse_bps'])} | "
+                             f"{y['fills']:,} | {ci(y['adverse_bps'])} |")
+    return lines + [""], stats
+
+
 def groups(rows: list[dict]) -> list[tuple[str, list[dict]]]:
     return [(g, rs) for g, rs in (
         ("large-tick", [r for r in rows if not r["stress"] and r["tick_type"] == "large-tick"]),
@@ -540,6 +688,8 @@ def report(blocks: dict[str, list[tuple[dict, list[dict], list[dict]]]]) -> tupl
         lines += [""] + sp_lines if sp_lines else []
         mp_lines, mp_stats = microprice_lines(rows)
         lines += [""] + mp_lines if mp_lines else []
+        qp_lines, qp_stats = queue_position_lines(rows)
+        lines += [""] + qp_lines if qp_lines else []
         misses = [r for r in rows if r["conclusion_holds"] is False]
         low = float(np.median([r["n_fills"] for r in rows])) if rows else 0.0
         lines += ["", "### Stock-days where the conclusion is not confirmed", "",
@@ -559,7 +709,7 @@ def report(blocks: dict[str, list[tuple[dict, list[dict], list[dict]]]]) -> tupl
         lines.append("")
         data[name] = {"days": [d for d, _, _ in days], "groups": stats, "rows": rows,
                       "excluded": excluded, "toxicity": tox_stats, "signal_power": sp_stats,
-                      "microprice": mp_stats}
+                      "microprice": mp_stats, "queue_position": qp_stats}
     return lines, data
 
 

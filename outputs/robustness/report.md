@@ -524,6 +524,16 @@ Each stock-day run OFF (the headline), under the pre-registered primary spec (th
 Per stock: `outputs/robustness/microprice/summary.md`.
 <!-- /AUTO:stage5_13 -->
 
+### Testing the explanation: the queue position of our fills
+
+Added after the Stage 5 results; descriptive. The definition and the reading
+were committed to docs/02 before it ran. It uses the 7 days above and not
+2020-01-30, which is held out.
+
+<!-- AUTO:stage5_queue -->
+_Pending._
+<!-- /AUTO:stage5_queue -->
+
 ## Selection check: a day run with its own top 50
 
 The fixed list was chosen on 2019-07-30. Days before that date therefore carry
