@@ -2362,6 +2362,138 @@ reproduces Stage 3 exactly.
 levels, the cancel mask, the placebo flags) and
 `scripts/robustness/book_rules.py`.
 
+#### Cross-entropy policy-search maker: a learned linear quoting policy (pre-registered 2026-12-16, before any code or run; trained on 2019–20 only; evaluated ONLY on the December 2025 block)
+
+**What it is, and what it is not.** A cross-entropy method (CEM) search
+over the six parameters of a linear quoting policy, trained in our
+simulator with true queue fills. There is no neural network and no
+value function. The report calls it exactly that: "a cross-entropy
+policy search over a six-parameter linear quoting policy", never deep
+RL. This is item 3 of the pre-submission plan (2026-12-15), the last
+item. User decision of 2026-12-15: CEM over a small linear policy, its
+budget, reward and state fixed here.
+
+**Why:** Stages 4 and 5 hand-designed the use of toxicity and of the
+microprice, and neither helped. This asks whether a search over a small
+policy family, rewarded by net PnL, finds anything better than plain
+A–S that survives out of sample.
+
+**State** at a decision (the pre-state of row `t`, seen at `time[t-1]`;
+the `quotes_for_book` hook, so nothing beyond the book, `q` and `seen`):
+- `x = q / cap`, the inventory as a share of the cap;
+- `I = (qb - qa) / (qb + qa)`, the touch imbalance of row `t`'s book; 0
+  for an invalid book (an empty side, or bid ≥ ask).
+
+**Policy:** six parameters `theta`, in units of `h`, the stock-day's
+calibrated half-spread (the median touch half-spread):
+- centre `c = h * (theta0 + theta1 * x + theta2 * I)`;
+- half-width `w = h * max(0, 1 + theta3 + theta4 * |x| + theta5 * |I|)`;
+- `bid = mid + c - w`, `ask = mid + c + w`. The engine then applies, as
+  for every maker, the tick rounding (passive), post-only, the opening
+  hold and the inventory cap.
+- Plain A–S under calibration is the point `theta_AS = (0, -4 S, 0, 0,
+  0, 0)`, with `S = calibration.skew_spreads_at_half_cap`: centre `-k q`
+  with `k = 4 S h / cap`, half-width `h`. So the family contains OFF.
+
+**Reward:** the stock-day's net PnL in dollars, with the headline
+accounting: marked to the mid at the close, minus the flat exit cost
+on `|q_T|`, no fees and no rebates. The training reward of a policy is
+its mean over the training stock-days. Sizing is in dollars ($20,000
+quotes, $200,000 cap), so stocks are on one scale. There is no
+inventory penalty beyond the cap.
+
+**Training data (2019–20 only):**
+- Stocks: the two large-tick and the two small-tick non-ETF stocks of
+  the 13-stock basket (stress case excluded) with the most steps on
+  2019-07-30. These are AAPL, MSFT, FB and TSLA.
+- Days: 2019-07-30, 2019-10-30 and 2019-12-30, so 12 training
+  stock-days.
+- Each stock-day keeps its headline calibration (`h`, `cap`, tau and
+  sizing from the universe run's two passes) and its order-mode queue
+  fills. These are computed once, before the search.
+- Held out for a design check (not evidence): the same four stocks on
+  2020-01-30.
+
+**Search (fixed budget):**
+- Start: mean `theta_AS`, standard deviation 0.5 for every parameter.
+- 10 iterations of 16 candidates drawn from `N(mean, diag(sd^2))` with
+  one generator (seed 0). Every candidate runs on all 12 training
+  stock-days.
+- Each iteration's elite is the 4 best candidates by training reward
+  (ties by draw order). The new mean is the elite's mean and the new sd
+  the elite's sd (ddof 0), floored at 0.05. There is no smoothing and no
+  extra noise.
+- The learned policy is the mean after iteration 10, not the best single
+  candidate.
+- The budget is 160 candidates × 12 stock-days = 1,920 backtests, plus
+  the start and end evaluations. On the 2019-07-30 timings, a full-day
+  run takes 2.8 to 7.4 s on these stocks, about 3 hours in all. It is
+  not extended or tuned after seeing a result. If it cannot finish by
+  the freeze, the item stays future work.
+- The learned `theta` and the training curve are committed before any
+  December evaluation runs.
+
+**Placebo:** the learned policy with `I` read 10 minutes earlier: the
+book in effect at `time[t-1] - 600 s`, and `I = 0` where that is before
+the first event (Stage 5's lagged-signal convention). `x` stays current.
+
+**Runs on each December 2025 stock-day** (every stock-day processed by
+the freeze, the stress case reported apart; the four training stocks
+also shown on their own):
+- OFF (plain A–S, the headline maker);
+- CEM (the learned policy);
+- the placebo.
+All three use the same calibration and queue fills.
+
+**PASS RULE** (fixed now; all but the stress case; per stock-day
+differences, cluster bootstrap over stocks). The CEM maker PASSES only
+if both of these hold:
+- (a) CEM − OFF raises net PnL (dollars per stock-day), with an interval
+  excluding 0;
+- (b) CEM − placebo raises net PnL (dollars per stock-day), with an
+  interval excluding 0.
+Outcomes: (a) alone, "the learned policy beats A–S, but not through the
+imbalance"; (b) alone, "the imbalance term helps, but the policy does
+not beat A–S"; neither, "no evidence".
+
+**Multiple testing:** (a) and (b) join the December Benjamini–Hochberg
+family.
+
+**Reported beside the pass rule, by tick group:**
+- net PnL per traded notional;
+- the realized half-spread and adverse selection / effective
+  half-spread;
+- fills, the inventory standard deviation and half-life, and the share
+  of steps at the cap;
+- the learned `theta` and the training curve (mean and elite reward per
+  iteration).
+
+**Design data (2019–20, not evidence):**
+- the training curve and the in-sample CEM − OFF;
+- the held-out 2020-01-30 runs (OFF, CEM, placebo on the four stocks).
+Mechanics checks:
+- PnL reconciles and the cap holds;
+- the policy at `theta_AS` reproduces OFF's quotes at every decision,
+  up to tick-rounding ties, which are counted and reported.
+
+**Regression check:** the engine does not change (the policy is a
+`quotes_for_book` quoter). `scripts/regression_check.py` is run after
+anyway.
+
+**Tests:**
+- the policy at `theta_AS` equals the calibrated A–S quotes;
+- the features use row `t`'s book only (no look-ahead), and the
+  placebo's lagged `I` is before `t`;
+- the CEM update on a hand-made reward (elite mean and sd, the floor,
+  seeded draws reproducible);
+- a toy search moves toward a known optimum;
+- PnL reconciles, and the cap holds.
+
+**Code:** `mm_engine/cem.py` (the policy, its features and the CEM
+update) and `scripts/robustness/cem_maker.py` (training on the design
+days, the December runs, the pool with the pass rule and its one-sided
+p).
+
 ## Config (`config.yaml`)
 See `config.yaml.example`. Sections:
 - `data`: source + per-source params. `data.lobster` adds `tick_size`; relative
