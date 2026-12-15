@@ -1995,6 +1995,134 @@ run):**
   `pass_rule_p`, with `multiple_testing.cluster_replicates`, or the ETF
   rule's averaged block replicates.
 
+#### Stage 8b: stay out when order flow is self-exciting or the book is shocked (pre-registered 2026-12-16, before any run; designed on 2019–20 only; evaluated ONLY on the December 2025 block)
+
+**Why:** A maker's worst fills come in bursts. Market orders trigger more
+market orders, and a shock that empties the touch takes time to refill.
+Stage 8b asks whether staying out at those moments makes Stage 8's maker
+profitable. It uses two standard descriptions of those states: the
+branching ratio of a Hawkes process fitted to market-order arrivals, and
+the book's recovery after a spread or depth shock. It is item 1b of the
+pre-submission plan (2026-12-15). Stage 8b is Stage 8 plus the two
+stay-out conditions below, so it stays out whenever Stage 8 does and
+also when either condition triggers. Everything else is Stage 8's: the
+SPY/QQQ fair value, selective quoting, the widening, calibration, fills,
+the linear 1 bp unwind and zero fees.
+
+**Option** (OFF by default): `sim.stay_out: none`. `both` is Stage 8b
+(the primary). `hawkes` and `shock` use one condition each (variants,
+reported only). It is read only when `sim.selective` is on.
+
+**Condition 1, self-exciting order flow (Hawkes branching ratio).**
+- **Events:** the distinct timestamps of the steps with market-order
+  volume (`mo_buy_vol + mo_sell_vol > 0`), both sides pooled.
+- **Model:** a univariate Hawkes process with an exponential kernel,
+  `lambda(t) = mu + sum over t_i < t of alpha * beta * exp(-beta (t - t_i))`.
+  The branching ratio is `alpha`, the expected number of events each event
+  triggers (0 ≤ alpha < 1).
+- **Fit:** maximum likelihood on the events in the last 300 s, `(T - 300,
+  T]`, at every whole minute T of the day from 9:35.
+  - Events before the window are ignored.
+  - The fit uses the exact log-likelihood with the usual recursion, and
+    starts from a fixed grid of three points.
+  - The bounds are mu > 0, 0 ≤ alpha ≤ 0.999 and 0.01 ≤ beta ≤ 1000 per
+    second.
+  - A window with fewer than 50 events, or a fit that does not converge,
+    gives NaN.
+- **Trigger:** at a decision at time T, read the latest fit at a whole
+  minute ≤ T. Stay out if its alpha is at or above the 90th percentile
+  of all that day's fits up to and including it.
+  - At least 30 earlier finite fits are needed.
+  - A NaN fit never triggers and does not enter the percentile.
+  - This is Stage 4's "top 10% of the day so far" form. The 300 s, the
+    minute, the 90th percentile and the 30 fits are fixed here, not tuned.
+
+**Condition 2, a book shock and its recovery (resilience).**
+- **Shock:** on the 1-s clock, at whole second k, either of these holds:
+  - the touch spread is at least 2 × its median over seconds k−300..k−1;
+  - the touch depth `(qb + qa) / 2` is at most 0.5 × its median over the
+    same seconds.
+  These are Stage 8's spread window and Stage 8a's depth. A second with
+  an empty side counts as a shock.
+- **Trigger:** at a decision at time T, stay out if a shock held at any
+  whole second in `[T - 30 s, T]`. So the maker waits 30 s after the last
+  shocked second for the book to recover.
+- 2 ×, 0.5 × and 30 s are round numbers fixed here, not tuned. On a
+  one-tick book, a spread of two ticks or more is a shock.
+
+**No look-ahead:** both conditions use only data at or before T: events
+up to T, and the 1-s clock as of whole seconds ≤ T.
+
+**Runs on each December 2025 stock-day** (same calibration and fills):
+- Stage 8b (`sim.stay_out: both`);
+- **its time-shifted placebo:** Stage 8b with every input taken 10
+  minutes earlier: `x`, Stage 8's two conditions and both stay-out
+  conditions. It has the same widening and also stays out before 10:10.
+- The variants `hawkes` and `shock` (reported only).
+- OFF and Stage 8 come from Stage 8's runs on the same stock-days.
+
+**Groups:** Stage 8's groups (ETFs, large-tick, small-tick; the stress
+case apart).
+
+**PASS RULE, fixed now (per group, no rebates or fees): Stage 8's rule
+unchanged.**
+- Stage 8b passes in a group if the group's mean net PnL per traded
+  notional (bps) is above 0 with a 95% interval that excludes 0.
+- The mean is over stock-days with at least 30 fills, with the cluster
+  bootstrap over stocks or Stage 8's ETF rule.
+- These three group comparisons join the December Benjamini–Hochberg
+  family. The two variants are not in it.
+
+**Reported beside the pass rule:**
+- Stage 8b − placebo, Stage 8b − Stage 8 and Stage 8b − OFF, each on net
+  PnL per traded notional, the realized half-spread, adverse selection /
+  effective half-spread and fills, with paired intervals.
+- The share of time quoting, and the share of decisions each condition
+  keeps the maker out.
+- The distribution of the fitted branching ratio per stock-day (median,
+  10th and 90th percentiles; the share of fits that are NaN).
+- Dollar PnL and maximum drawdown, and the result with Stage 7's `sqrt`
+  unwind.
+- If Stage 8b passes in a group but its placebo also has an interval
+  above 0 there, the report says the profit does not come from the timing
+  of the conditions.
+
+**Design data (2019–20 only):** OFF, Stage 8b and its placebo on the
+13-stock basket on 2019-07-30, with the branching-ratio distribution and
+the stay-out shares. These check the mechanics:
+- no look-ahead in either condition;
+- PnL reconciles and the cap holds;
+- it stays out before 10:10.
+
+They are reported as design data, not evidence. A bug they reveal is fixed
+and committed before any December result of Stage 8b.
+
+**Tests:**
+- **Hawkes:**
+  - the log-likelihood equals a direct double-sum computation on a small
+    hand-made sample;
+  - on a long simulated path (Ogata thinning, seeded) with a known
+    `(mu, alpha, beta)`, the fit recovers `alpha` to within 0.05;
+  - a Poisson path gives an alpha near 0;
+  - a window with fewer than 50 events gives NaN.
+- **The trigger:** on hand-made fit sequences: the 90th percentile of the
+  day so far, the 30-fit minimum, NaN handling, and reading the latest
+  fit at a whole minute ≤ T.
+- **The shock:** on hand-made 1-s paths: the 2 × and 0.5 × thresholds,
+  the trailing 300-s median excluding the current second, the 30-s wait,
+  and an empty side.
+- **No look-ahead:** changing events or the book after T changes neither
+  condition at T.
+- `sim.stay_out: none` reproduces Stage 8 exactly.
+- PnL reconciles, and the cap holds.
+
+**Code:** `mm_engine/hawkes.py` (the log-likelihood, the fit and Ogata
+simulation for the tests) and `mm_engine/stay_out.py` (rolling fits, the
+trigger, the shock condition and the mask), written from scratch. There is
+a separate runner, `scripts/robustness/stage8b.py`, that imports Stage 8's
+and Stage 8a's runners unchanged. The simulator is unchanged: the extra
+conditions are combined with Stage 8's `active` mask.
+
 ## Config (`config.yaml`)
 See `config.yaml.example`. Sections:
 - `data`: source + per-source params. `data.lobster` adds `tick_size`; relative
