@@ -2494,6 +2494,25 @@ update) and `scripts/robustness/cem_maker.py` (training on the design
 days, the December runs, the pool with the pass rule and its one-sided
 p).
 
+**Implementation notes (2026-12-16, with the code, before any CEM run):**
+- Each training stock-day is prepared once, with the universe run's two
+  calibration passes. Only its calibration and sizing are kept. The
+  search reloads its frames once per iteration and runs all 16
+  candidates on it, one stock-day in memory at a time.
+- The reward of a run is `attribution.attribute(...)["total_pnl_net"]`
+  with the config's costs, the same number as the robustness
+  evaluation's `pnl_net`.
+- The theta_AS check compares the posted quotes at every step, a
+  superset of the decisions. On synthetic data the policy at theta_AS
+  reproduces the calibrated A–S run exactly (a test).
+- Outputs:
+  - training (design data): `outputs/robustness/cem_maker_training/`
+    (`policy.json`, `heldout.json`, `summary.md`);
+  - December days: each day config's robustness `out_dir/cem_maker`;
+  - the pool (`--pool`): `outputs/robustness/cem_maker_december`.
+- `policy.json` keeps every candidate's reward on every training
+  stock-day, so the curve and the elites can be re-derived.
+
 ## Config (`config.yaml`)
 See `config.yaml.example`. Sections:
 - `data`: source + per-source params. `data.lobster` adds `tick_size`; relative
