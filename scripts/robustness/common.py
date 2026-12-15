@@ -186,14 +186,16 @@ def prepare(cfg: dict, symbol: str, stress: bool = False, date: str | None = Non
 
 
 def run(stock: Stock, quoter=None, fill: dict | None = None, sim: dict | None = None,
-        c: dict | None = None, widening=None):
+        c: dict | None = None, widening=None, shift=None, active=None):
     """One backtest of ``stock`` with overrides: (results, fill model).
 
     ``fill`` overrides the fill section (``fill_model``: queue by default;
     ``queue_mode: proportional`` drops the order ids). ``sim`` overrides the
     simulator cfg. ``c`` replaces the calibrated config (e.g. a recalibration).
     ``quoter`` replaces the calibrated A-S quoter. ``widening`` is a per-step
-    widening schedule (``simulator.run``; controls only).
+    widening schedule (``simulator.run``; controls only). ``shift`` and
+    ``active`` are Stage 8's per-step fair-value shift and quoting mask
+    (``simulator.run``).
     """
     c = c or stock.cfg
     fill_cfg = {**c["fill"], "fill_model": "queue", "queue_mode": "orders", **(fill or {})}
@@ -201,7 +203,7 @@ def run(stock: Stock, quoter=None, fill: dict | None = None, sim: dict | None = 
         else None
     model = make_fill_model(fill_cfg, flow, flows_observed(stock.df))
     results = simulator.run(stock.df, quoter or make_quoter(c["quoter"]), model,
-                            {**stock.sim, **(sim or {})}, widening=widening)
+                            {**stock.sim, **(sim or {})}, widening=widening, shift=shift, active=active)
     return results, model
 
 
