@@ -40,6 +40,7 @@ outputs/robustness/phase1_audit.md
 outputs/robustness/phase2_report.md
 results*.csv
 *.png
+!outputs/robustness/figures/*.png
 
 # local config / secrets
 config.yaml

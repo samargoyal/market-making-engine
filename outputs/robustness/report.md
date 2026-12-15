@@ -57,6 +57,13 @@ December results, in one or two sentences, after the freeze).
 | December 2025: queue priority, Stage 8, 8a, 8b, the taker, cancels and joins, the learned maker | PLACEHOLDER (after the freeze) | [Part III](#recent-era-december-2025-preliminary) |
 | The signal acted on 1 to 100 ms late | PLACEHOLDER (after the run) | [Stage 5](#the-signal-acted-on-late-signal-delay-descriptive-added-after-the-stage-5-results) |
 
+![Each option's pre-declared comparison with its 95% interval](figures/stage_effects.png)
+
+*Each option of Part II against its pre-declared comparison, on the
+2019–20 universe (all but the stress case): the mean per stock-day and its
+95% cluster-bootstrap interval. Stage 7 changes only the accounting, so it
+has no adverse-selection effect. Drawn by `scripts/make_figures.py`.*
+
 
 ## Contents
 
@@ -163,6 +170,14 @@ BYND (stress case): the conclusion holds on 6 of 6 days.
 
 Means across stock-days, with 95% intervals from a cluster bootstrap over stocks (2000 replicates, seed 0). Per stock-day, 'holds' means realized ≤ 0 and the lower end of the adverse-selection interval (that day's own block bootstrap) above 0.
 <!-- /AUTO:headline -->
+
+![Per stock-day net PnL under the queue model against IntensityFill](figures/fill_model_flip.png)
+
+*The same stock-days under two fill models (2019–20, all but the stress
+case). Each dot is a stock-day. IntensityFill fills whenever a market order
+reaches our price, as if we were first in line; the queue model fills only
+after the orders ahead of ours have traded or cancelled. Drawn by
+`scripts/make_figures.py` from the saved results.*
 
 ### By tick size
 

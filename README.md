@@ -61,6 +61,8 @@ reaches our price, as if we were first in line) tells the opposite story:
 | median net PnL, bps of traded notional | -1.06 | +1.52 |
 <!-- /AUTO:intensity -->
 
+![Per stock-day net PnL under the queue model against IntensityFill](outputs/robustness/figures/fill_model_flip.png)
+
 The full robustness report, with every limitation, is
 [`outputs/robustness/report.md`](outputs/robustness/report.md).
 
