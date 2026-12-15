@@ -21,3 +21,4 @@ For each pre-registered stage or test: the commits that fixed its spec in docs/0
 | December 2025 block (preliminary) | `0727eee` 2026-12-14 23:24; `795d39b` 2026-12-14 23:33 | pending |  |
 | Data rule: VXXB mapped to VXX on 2019-03-27 | `29ff692` 2026-12-15 13:23; `9891e34` 2026-12-15 13:32 | `f8b3fd4` 2026-12-15 13:56 | 29ff692: the rule (VXXB first not mapped); 9891e34: the mapping decision, before any rerun |
 | Stage 5 signal delay (after the Stage 5 results; descriptive) | `8ef631e` 2026-12-15 17:17; `2d3935e` 2026-12-15 17:58 | pending | 2d3935e: approval; the share moved during the delay shown as its own table (reported only) |
+| December strategy tests: one Benjamini–Hochberg correction over every December pass comparison | `64978d6` 2026-12-15 23:53 | pending | before any December result; covers queue priority, Stage 8 and each new December strategy; computed once at the freeze (end of 2026-12-18) |

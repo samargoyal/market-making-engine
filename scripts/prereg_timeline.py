@@ -53,6 +53,10 @@ ENTRIES = (
      "29ff692: the rule (VXXB first not mapped); 9891e34: the mapping decision, before any rerun"),
     ("Stage 5 signal delay (after the Stage 5 results; descriptive)", ("8ef631e", "2d3935e"), (None,),
      "2d3935e: approval; the share moved during the delay shown as its own table (reported only)"),
+    ("December strategy tests: one Benjamini–Hochberg correction over every December pass comparison",
+     ("64978d6",), (None,),
+     "before any December result; covers queue priority, Stage 8 and each new December strategy; "
+     "computed once at the freeze (end of 2026-12-18)"),
 )
 
 
