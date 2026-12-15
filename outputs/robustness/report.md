@@ -53,20 +53,20 @@ Over a minute, that costs us at least the spread we quoted.
 ## Headline: the top-50 universe
 
 <!-- AUTO:headline -->
-Nasdaq main venue, the fixed top-50 list, 7 of 8 sample days (2019-01-30, 2019-03-27, 2019-07-30, 2019-08-30, 2019-10-18, 2019-10-30, 2019-12-30): **333 stock-days** of 49 stocks, plus the BYND stress case reported apart.
+Nasdaq main venue, the fixed top-50 list, 8 of 8 sample days (2019-01-30, 2019-03-27, 2019-07-30, 2019-08-30, 2019-10-18, 2019-10-30, 2019-12-30, 2020-01-30): **380 stock-days** of 49 stocks, plus the BYND stress case reported apart.
 
 | | all stocks but BYND |
 |---|---|
-| key conclusion holds (per stock-day) | 326 of 333 |
+| key conclusion holds (per stock-day) | 373 of 380 |
 | inconclusive (an interval includes 0) | 7 |
 | contradicted (significantly against) | 0 |
-| adverse selection > 0 (point estimate) | 333 of 333 |
-| realized half-spread, bps of price | -1.72 [-2.18, -1.31] |
-| adverse selection / effective half-spread | +1.81 [+1.74, +1.88] |
-| net PnL, bps of traded notional | -1.69 [-2.17, -1.29] |
+| adverse selection > 0 (point estimate) | 380 of 380 |
+| realized half-spread, bps of price | -1.72 [-2.16, -1.34] |
+| adverse selection / effective half-spread | +1.81 [+1.74, +1.87] |
+| net PnL, bps of traded notional | -1.69 [-2.13, -1.32] |
 | stock-days with realized or net PnL significantly > 0 | 0 / 0 |
 
-BYND (stress case): the conclusion holds on 5 of 5 days.
+BYND (stress case): the conclusion holds on 6 of 6 days.
 
 Means across stock-days, with 95% intervals from a cluster bootstrap over stocks (2000 replicates, seed 0). Per stock-day, 'holds' means realized ≤ 0 and the lower end of the adverse-selection interval (that day's own block bootstrap) above 0.
 <!-- /AUTO:headline -->
@@ -79,10 +79,10 @@ more.
 <!-- AUTO:groups -->
 | group | stock-days (stocks) | holds | inconclusive | contradicted | realized (bps of price) | adverse / half-spread | net PnL (bps of notional) | join-the-touch holds | placebo holds | time-of-day windows hold |
 |---|---|---|---|---|---|---|---|---|---|---|
-| large-tick | 164 (31) | 164 / 164 | 0 | 0 | -1.49 [-2.24, -0.93] | +1.70 [+1.65, +1.76] | -1.58 [-2.48, -0.94] | 164 / 164 | 442 / 492 | 654 / 656 |
-| small-tick | 169 (32) | 162 / 169 | 7 | 0 | -1.95 [-2.56, -1.42] | +1.91 [+1.80, +2.03] | -1.80 [-2.31, -1.38] | 159 / 169 | 387 / 507 | 577 / 675 |
-| all but the stress case | 333 (49) | 326 / 333 | 7 | 0 | -1.72 [-2.18, -1.31] | +1.81 [+1.74, +1.88] | -1.69 [-2.17, -1.29] | 323 / 333 | 829 / 999 | 1231 / 1331 |
-| stress case (BYND) | 5 (1) | 5 / 5 | 0 | 0 | -3.55 [n/a, n/a] | +1.74 [n/a, n/a] | -3.74 [n/a, n/a] | 5 / 5 | 13 / 15 | 18 / 20 |
+| large-tick | 183 (31) | 183 / 183 | 0 | 0 | -1.47 [-2.18, -0.93] | +1.70 [+1.65, +1.75] | -1.54 [-2.37, -0.94] | 183 / 183 | 490 / 549 | 728 / 732 |
+| small-tick | 197 (33) | 190 / 197 | 7 | 0 | -1.96 [-2.53, -1.46] | +1.91 [+1.81, +2.01] | -1.83 [-2.28, -1.43] | 186 / 197 | 442 / 591 | 678 / 787 |
+| all but the stress case | 380 (49) | 373 / 380 | 7 | 0 | -1.72 [-2.16, -1.34] | +1.81 [+1.74, +1.87] | -1.69 [-2.13, -1.32] | 369 / 380 | 932 / 1140 | 1406 / 1519 |
+| stress case (BYND) | 6 (1) | 6 / 6 | 0 | 0 | -3.48 [n/a, n/a] | +1.75 [n/a, n/a] | -3.60 [n/a, n/a] | 6 / 6 | 15 / 18 | 22 / 24 |
 <!-- /AUTO:groups -->
 
 ### By day
@@ -97,13 +97,13 @@ more.
 | 2019-10-18 | 48 | 47 / 48 | 24 / 24 | 1.74 | -1.85 | 8 | 36,033 |
 | 2019-10-30 | 49 | 46 / 49 | 23 / 26 | 1.85 | -1.79 | 9 | 39,012 |
 | 2019-12-30 | 48 | 48 / 48 | 22 / 26 | 1.89 | -1.33 | 5 | 29,643 |
-| 2020-01-30 | no results yet | | | | | | |
+| 2020-01-30 | 48 | 48 / 48 | 19 / 29 | 1.79 | -1.71 | 8 | 45,487 |
 <!-- /AUTO:per_day -->
 
 ### Stock-days where the conclusion is not confirmed
 
 <!-- AUTO:not_confirmed -->
-A stock-day is **contradicted** only if its own intervals significantly disagree with the conclusion (realized half-spread interval above 0, or adverse-selection interval below 0). Otherwise it is **inconclusive**: an interval includes 0. 'Low fill count' means fewer fills than the block's median stock-day (1,942).
+A stock-day is **contradicted** only if its own intervals significantly disagree with the conclusion (realized half-spread interval above 0, or adverse-selection interval below 0). Otherwise it is **inconclusive**: an interval includes 0. 'Low fill count' means fewer fills than the block's median stock-day (1,910).
 
 | date | stock | tick | fills | realized ¢ [95% CI] | adverse ¢ [95% CI] | verdict |
 |---|---|---|---|---|---|---|
@@ -138,6 +138,8 @@ A stock-day is excluded, not replaced, when:
 | 2019-10-30 | WP | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
 | 2019-12-30 | MDR | skipped: export checks failed; visible executions printing away from the touch (not one tick through, not a cross, not the midpoint): 10; 27,977 displayed messages below $1 (sub-penny tick); 8 halt messages |
 | 2019-12-30 | WP | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
+| 2020-01-30 | MDR | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
+| 2020-01-30 | WP | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
 <!-- /AUTO:excluded -->
 
 ## Robustness of the conclusion (13-stock basket, 2019-07-30)
@@ -292,22 +294,22 @@ Each stock-day run OFF (the headline) and under the pre-registered primary spec 
 
 | group | run | stock-days (stocks) | warm-up reached (median min) | widened (median share of quoted time) | Δ realized half-spread (bps of price) | Δ adverse selection / effective half-spread | Δ net PnL (bps of traded notional) | adverse sel. lower / higher | realized lower / higher | net PnL lower / higher | max drawdown lower | conclusion holds OFF → ON |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| large-tick | primary spec (both sides) | 164 (31) | 164 / 164 (17.2) | 7.3% | +0.025 [-0.017, +0.096] | -0.000 [-0.009, +0.009] | +0.024 [-0.029, +0.090] | 3 / 6 | 5 / 3 | 0 / 55 | 144 / 164 | 164 / 164 → 164 / 164 |
-| large-tick | one-sided (side being hit) | 164 (31) | 164 / 164 (17.2) | 7.3% | +0.023 [+0.005, +0.052] | -0.007 [-0.011, -0.002] | +0.008 [-0.002, +0.021] | 1 / 7 | 7 / 1 | 1 / 30 | 118 / 164 | 164 / 164 → 164 / 164 |
-| large-tick | random timing − OFF (control, added after the results) | 164 (31) | 164 / 164 (17.2) | 8.4% | +0.024 [-0.007, +0.072] | -0.007 [-0.013, -0.002] | -0.015 [-0.062, +0.021] | 4 / 4 | 4 / 5 | 0 / 66 | 145 / 164 | 164 / 164 → 164 / 164 |
-| large-tick | timed (primary) − random timing (control) | 164 (31) | 164 / 164 (17.2) | 7.3% | +0.001 [-0.025, +0.035] | +0.007 [-0.001, +0.016] | +0.039 [-0.030, +0.142] | 5 / 6 | 5 / 4 | 5 / 1 | 77 / 164 | 164 / 164 → 164 / 164 |
-| small-tick | primary spec (both sides) | 169 (32) | 169 / 169 (20.5) | 5.1% | -0.012 [-0.049, +0.022] | -0.002 [-0.016, +0.011] | +0.009 [-0.039, +0.057] | 0 / 7 | 5 / 2 | 3 / 16 | 104 / 169 | 162 / 169 → 161 / 169 |
-| small-tick | one-sided (side being hit) | 169 (32) | 169 / 169 (20.5) | 5.1% | +0.001 [-0.020, +0.026] | -0.002 [-0.011, +0.007] | -0.009 [-0.056, +0.027] | 1 / 6 | 6 / 2 | 4 / 12 | 96 / 169 | 162 / 169 → 163 / 169 |
-| small-tick | random timing − OFF (control, added after the results) | 169 (32) | 169 / 169 (20.5) | 6.1% | -0.021 [-0.050, +0.003] | +0.003 [-0.006, +0.015] | +0.024 [-0.024, +0.085] | 2 / 7 | 5 / 3 | 4 / 16 | 107 / 169 | 162 / 169 → 163 / 169 |
-| small-tick | timed (primary) − random timing (control) | 169 (32) | 169 / 169 (20.5) | 5.1% | +0.009 [-0.024, +0.045] | -0.006 [-0.020, +0.007] | -0.015 [-0.107, +0.051] | 5 / 6 | 6 / 6 | 6 / 3 | 81 / 169 | 163 / 169 → 161 / 169 |
-| all but the stress case | primary spec (both sides) | 333 (49) | 333 / 333 (18.7) | 6.0% | +0.006 [-0.021, +0.044] | -0.001 [-0.009, +0.006] | +0.016 [-0.019, +0.057] | 3 / 13 | 10 / 5 | 3 / 71 | 248 / 333 | 326 / 333 → 325 / 333 |
-| all but the stress case | one-sided (side being hit) | 333 (49) | 333 / 333 (18.7) | 6.0% | +0.012 [-0.003, +0.031] | -0.004 [-0.010, +0.001] | -0.001 [-0.026, +0.018] | 2 / 13 | 13 / 3 | 5 / 42 | 214 / 333 | 326 / 333 → 327 / 333 |
-| all but the stress case | random timing − OFF (control, added after the results) | 333 (49) | 333 / 333 (18.7) | 7.2% | +0.001 [-0.020, +0.027] | -0.002 [-0.007, +0.003] | +0.005 [-0.028, +0.043] | 6 / 11 | 9 / 8 | 4 / 82 | 252 / 333 | 326 / 333 → 327 / 333 |
-| all but the stress case | timed (primary) − random timing (control) | 333 (49) | 333 / 333 (18.7) | 6.0% | +0.005 [-0.016, +0.030] | +0.001 [-0.008, +0.008] | +0.012 [-0.048, +0.072] | 10 / 12 | 11 / 10 | 11 / 4 | 158 / 333 | 327 / 333 → 325 / 333 |
-| stress case (BYND) | primary spec (both sides) | 5 (1) | 5 / 5 (10.4) | 3.2% | -0.038 [n/a, n/a] | +0.007 [n/a, n/a] | +0.083 [n/a, n/a] | 0 / 1 | 1 / 0 | 0 / 1 | 4 / 5 | 5 / 5 → 5 / 5 |
-| stress case (BYND) | one-sided (side being hit) | 5 (1) | 5 / 5 (10.4) | 3.2% | -0.098 [n/a, n/a] | +0.022 [n/a, n/a] | +0.044 [n/a, n/a] | 0 / 0 | 0 / 0 | 0 / 1 | 4 / 5 | 5 / 5 → 5 / 5 |
-| stress case (BYND) | random timing − OFF (control, added after the results) | 5 (1) | 5 / 5 (10.4) | 5.2% | +0.061 [n/a, n/a] | -0.019 [n/a, n/a] | +0.113 [n/a, n/a] | 0 / 0 | 0 / 0 | 0 / 2 | 4 / 5 | 5 / 5 → 5 / 5 |
-| stress case (BYND) | timed (primary) − random timing (control) | 5 (1) | 5 / 5 (10.4) | 3.2% | -0.100 [n/a, n/a] | +0.027 [n/a, n/a] | -0.030 [n/a, n/a] | 0 / 1 | 0 / 0 | 0 / 0 | 2 / 5 | 5 / 5 → 5 / 5 |
+| large-tick | primary spec (both sides) | 183 (31) | 183 / 183 (16.9) | 7.3% | +0.023 [-0.014, +0.088] | -0.001 [-0.009, +0.008] | +0.019 [-0.027, +0.076] | 4 / 7 | 6 / 4 | 0 / 60 | 163 / 183 | 183 / 183 → 183 / 183 |
+| large-tick | one-sided (side being hit) | 183 (31) | 183 / 183 (16.9) | 7.3% | +0.017 [-0.003, +0.047] | -0.005 [-0.011, +0.001] | +0.003 [-0.012, +0.018] | 2 / 8 | 8 / 2 | 2 / 32 | 132 / 183 | 183 / 183 → 183 / 183 |
+| large-tick | random timing − OFF (control, added after the results) | 183 (31) | 183 / 183 (16.9) | 8.4% | +0.022 [-0.003, +0.064] | -0.006 [-0.011, -0.001] | -0.012 [-0.057, +0.021] | 4 / 5 | 5 / 5 | 0 / 72 | 161 / 183 | 183 / 183 → 183 / 183 |
+| large-tick | timed (primary) − random timing (control) | 183 (31) | 183 / 183 (16.9) | 7.3% | +0.002 [-0.020, +0.029] | +0.005 [-0.003, +0.014] | +0.031 [-0.030, +0.126] | 6 / 7 | 6 / 5 | 5 / 2 | 89 / 183 | 183 / 183 → 183 / 183 |
+| small-tick | primary spec (both sides) | 197 (33) | 197 / 197 (18.5) | 5.1% | -0.014 [-0.047, +0.015] | -0.003 [-0.015, +0.009] | -0.006 [-0.041, +0.027] | 0 / 8 | 6 / 2 | 3 / 16 | 121 / 197 | 190 / 197 → 188 / 197 |
+| small-tick | one-sided (side being hit) | 197 (33) | 197 / 197 (18.5) | 5.1% | +0.006 [-0.012, +0.027] | -0.005 [-0.013, +0.003] | -0.010 [-0.047, +0.019] | 1 / 7 | 7 / 3 | 4 / 14 | 112 / 197 | 190 / 197 → 191 / 197 |
+| small-tick | random timing − OFF (control, added after the results) | 197 (33) | 197 / 197 (18.5) | 6.1% | -0.030 [-0.057, -0.006] | +0.006 [-0.003, +0.016] | +0.009 [-0.034, +0.064] | 2 / 9 | 7 / 3 | 5 / 17 | 123 / 197 | 190 / 197 → 191 / 197 |
+| small-tick | timed (primary) − random timing (control) | 197 (33) | 197 / 197 (18.5) | 5.1% | +0.017 [-0.016, +0.054] | -0.009 [-0.023, +0.003] | -0.015 [-0.089, +0.036] | 5 / 6 | 6 / 6 | 6 / 4 | 95 / 197 | 191 / 197 → 188 / 197 |
+| all but the stress case | primary spec (both sides) | 380 (49) | 380 / 380 (18.3) | 6.0% | +0.004 [-0.020, +0.038] | -0.002 [-0.009, +0.005] | +0.006 [-0.022, +0.039] | 4 / 15 | 12 / 6 | 3 / 76 | 284 / 380 | 373 / 380 → 371 / 380 |
+| all but the stress case | one-sided (side being hit) | 380 (49) | 380 / 380 (18.3) | 6.0% | +0.012 [-0.003, +0.028] | -0.005 [-0.010, +0.000] | -0.004 [-0.026, +0.014] | 3 / 15 | 15 / 5 | 6 / 46 | 244 / 380 | 373 / 380 → 374 / 380 |
+| all but the stress case | random timing − OFF (control, added after the results) | 380 (49) | 380 / 380 (18.3) | 7.2% | -0.005 [-0.026, +0.019] | +0.000 [-0.004, +0.006] | -0.001 [-0.031, +0.031] | 6 / 14 | 12 / 8 | 5 / 89 | 284 / 380 | 373 / 380 → 374 / 380 |
+| all but the stress case | timed (primary) − random timing (control) | 380 (49) | 380 / 380 (18.3) | 6.0% | +0.009 [-0.010, +0.032] | -0.002 [-0.010, +0.005] | +0.007 [-0.041, +0.059] | 11 / 13 | 12 / 11 | 11 / 6 | 184 / 380 | 374 / 380 → 371 / 380 |
+| stress case (BYND) | primary spec (both sides) | 6 (1) | 6 / 6 (8.6) | 3.2% | +0.025 [n/a, n/a] | -0.008 [n/a, n/a] | +0.100 [n/a, n/a] | 0 / 1 | 1 / 1 | 0 / 1 | 5 / 6 | 6 / 6 → 6 / 6 |
+| stress case (BYND) | one-sided (side being hit) | 6 (1) | 6 / 6 (8.6) | 3.2% | -0.077 [n/a, n/a] | +0.017 [n/a, n/a] | +0.046 [n/a, n/a] | 0 / 0 | 0 / 0 | 0 / 1 | 5 / 6 | 6 / 6 → 6 / 6 |
+| stress case (BYND) | random timing − OFF (control, added after the results) | 6 (1) | 6 / 6 (8.6) | 4.9% | +0.001 [n/a, n/a] | -0.004 [n/a, n/a] | +0.075 [n/a, n/a] | 0 / 0 | 0 / 0 | 0 / 2 | 4 / 6 | 6 / 6 → 6 / 6 |
+| stress case (BYND) | timed (primary) − random timing (control) | 6 (1) | 6 / 6 (8.6) | 3.2% | +0.023 [n/a, n/a] | -0.004 [n/a, n/a] | +0.024 [n/a, n/a] | 1 / 1 | 0 / 1 | 0 / 0 | 3 / 6 | 6 / 6 → 6 / 6 |
 <!-- /AUTO:stage4_universe -->
 
 ### The 13-stock basket (2019-07-30)
@@ -359,30 +361,30 @@ Per stock-day (`scripts/robustness/signal_power.py`, pre-registered in docs/02 a
 
 | group | stock-days (stocks) | horizon | slope | correlation | hit rate | placebo slope | placebo correlation | placebo hit rate |
 |---|---|---|---|---|---|---|---|---|
-| large-tick | 164 (31) | 1 s | 0.261 [0.198, 0.328] | 0.146 [0.127, 0.164] | 0.704 [0.685, 0.722] | -0.000 [-0.002, 0.002] | 0.000 [-0.001, 0.002] | 0.501 [0.499, 0.502] |
-| large-tick | 164 (31) | 5 s | 0.464 [0.378, 0.551] | 0.138 [0.122, 0.154] | 0.638 [0.620, 0.654] | 0.001 [-0.005, 0.007] | 0.000 [-0.002, 0.002] | 0.501 [0.500, 0.503] |
-| large-tick | 164 (31) | 10 s | 0.531 [0.441, 0.623] | 0.120 [0.103, 0.135] | 0.606 [0.590, 0.620] | -0.005 [-0.013, 0.004] | -0.001 [-0.003, 0.002] | 0.501 [0.499, 0.503] |
-| large-tick | 164 (31) | 30 s | 0.585 [0.480, 0.683] | 0.081 [0.066, 0.094] | 0.563 [0.551, 0.575] | -0.024 [-0.047, -0.000] | -0.004 [-0.008, 0.000] | 0.502 [0.499, 0.504] |
-| large-tick | 164 (31) | 60 s | 0.611 [0.487, 0.730] | 0.059 [0.047, 0.071] | 0.544 [0.535, 0.553] | -0.014 [-0.059, 0.027] | -0.002 [-0.007, 0.004] | 0.502 [0.500, 0.505] |
-| large-tick | 164 (31) | next mid change (event time) | | | 0.633 [0.628, 0.638] | | | 0.502 [0.500, 0.504] |
-| small-tick | 169 (32) | 1 s | 0.066 [0.053, 0.083] | 0.064 [0.056, 0.074] | 0.586 [0.578, 0.594] | -0.001 [-0.002, 0.001] | -0.001 [-0.003, 0.000] | 0.501 [0.499, 0.502] |
-| small-tick | 169 (32) | 5 s | 0.128 [0.110, 0.150] | 0.063 [0.055, 0.071] | 0.556 [0.549, 0.563] | 0.001 [-0.004, 0.007] | -0.000 [-0.002, 0.003] | 0.500 [0.499, 0.501] |
-| small-tick | 169 (32) | 10 s | 0.156 [0.131, 0.184] | 0.056 [0.047, 0.066] | 0.542 [0.536, 0.548] | 0.004 [-0.005, 0.016] | 0.001 [-0.002, 0.004] | 0.500 [0.499, 0.502] |
-| small-tick | 169 (32) | 30 s | 0.200 [0.154, 0.248] | 0.043 [0.032, 0.055] | 0.522 [0.519, 0.526] | -0.003 [-0.021, 0.017] | -0.001 [-0.006, 0.003] | 0.500 [0.498, 0.502] |
-| small-tick | 169 (32) | 60 s | 0.213 [0.143, 0.291] | 0.035 [0.023, 0.049] | 0.513 [0.510, 0.516] | 0.008 [-0.025, 0.044] | -0.000 [-0.006, 0.006] | 0.500 [0.497, 0.502] |
-| small-tick | 169 (32) | next mid change (event time) | | | 0.581 [0.574, 0.587] | | | 0.500 [0.499, 0.502] |
-| all but the stress case | 333 (49) | 1 s | 0.162 [0.122, 0.208] | 0.104 [0.090, 0.120] | 0.644 [0.626, 0.662] | -0.000 [-0.002, 0.001] | -0.001 [-0.002, 0.000] | 0.501 [0.500, 0.501] |
-| all but the stress case | 333 (49) | 5 s | 0.294 [0.233, 0.361] | 0.100 [0.087, 0.114] | 0.596 [0.583, 0.610] | 0.001 [-0.003, 0.005] | 0.000 [-0.001, 0.002] | 0.501 [0.500, 0.502] |
-| all but the stress case | 333 (49) | 10 s | 0.341 [0.273, 0.414] | 0.087 [0.075, 0.100] | 0.573 [0.562, 0.585] | -0.000 [-0.007, 0.006] | -0.000 [-0.002, 0.002] | 0.501 [0.500, 0.502] |
-| all but the stress case | 333 (49) | 30 s | 0.390 [0.311, 0.474] | 0.062 [0.051, 0.072] | 0.543 [0.535, 0.551] | -0.013 [-0.029, 0.002] | -0.002 [-0.005, 0.000] | 0.501 [0.499, 0.502] |
-| all but the stress case | 333 (49) | 60 s | 0.409 [0.315, 0.506] | 0.047 [0.037, 0.057] | 0.528 [0.522, 0.535] | -0.003 [-0.033, 0.026] | -0.001 [-0.005, 0.003] | 0.501 [0.499, 0.503] |
-| all but the stress case | 333 (49) | next mid change (event time) | | | 0.607 [0.598, 0.615] | | | 0.501 [0.500, 0.502] |
-| stress case (BYND) | 5 (1) | 1 s | 0.019 [n/a, n/a] | 0.033 [n/a, n/a] | 0.557 [n/a, n/a] | -0.002 [n/a, n/a] | -0.003 [n/a, n/a] | 0.497 [n/a, n/a] |
-| stress case (BYND) | 5 (1) | 5 s | 0.057 [n/a, n/a] | 0.048 [n/a, n/a] | 0.548 [n/a, n/a] | -0.005 [n/a, n/a] | -0.002 [n/a, n/a] | 0.500 [n/a, n/a] |
-| stress case (BYND) | 5 (1) | 10 s | 0.084 [n/a, n/a] | 0.053 [n/a, n/a] | 0.542 [n/a, n/a] | -0.003 [n/a, n/a] | -0.002 [n/a, n/a] | 0.500 [n/a, n/a] |
-| stress case (BYND) | 5 (1) | 30 s | 0.072 [n/a, n/a] | 0.033 [n/a, n/a] | 0.526 [n/a, n/a] | -0.012 [n/a, n/a] | -0.005 [n/a, n/a] | 0.503 [n/a, n/a] |
-| stress case (BYND) | 5 (1) | 60 s | 0.080 [n/a, n/a] | 0.027 [n/a, n/a] | 0.519 [n/a, n/a] | -0.039 [n/a, n/a] | -0.010 [n/a, n/a] | 0.497 [n/a, n/a] |
-| stress case (BYND) | 5 (1) | next mid change (event time) | | | 0.558 [n/a, n/a] | | | 0.498 [n/a, n/a] |
+| large-tick | 183 (31) | 1 s | 0.270 [0.204, 0.340] | 0.149 [0.131, 0.168] | 0.703 [0.684, 0.722] | -0.000 [-0.002, 0.001] | 0.000 [-0.001, 0.002] | 0.501 [0.499, 0.502] |
+| large-tick | 183 (31) | 5 s | 0.472 [0.383, 0.566] | 0.139 [0.123, 0.156] | 0.637 [0.619, 0.653] | -0.000 [-0.006, 0.006] | 0.000 [-0.002, 0.002] | 0.501 [0.500, 0.503] |
+| large-tick | 183 (31) | 10 s | 0.539 [0.446, 0.634] | 0.120 [0.103, 0.135] | 0.605 [0.589, 0.620] | -0.007 [-0.016, 0.002] | -0.001 [-0.003, 0.001] | 0.501 [0.499, 0.502] |
+| large-tick | 183 (31) | 30 s | 0.593 [0.487, 0.698] | 0.081 [0.066, 0.093] | 0.563 [0.551, 0.575] | -0.024 [-0.048, -0.000] | -0.004 [-0.008, 0.000] | 0.501 [0.499, 0.503] |
+| large-tick | 183 (31) | 60 s | 0.624 [0.499, 0.744] | 0.060 [0.048, 0.072] | 0.543 [0.534, 0.552] | -0.018 [-0.057, 0.019] | -0.002 [-0.007, 0.003] | 0.502 [0.499, 0.504] |
+| large-tick | 183 (31) | next mid change (event time) | | | 0.633 [0.628, 0.638] | | | 0.502 [0.500, 0.504] |
+| small-tick | 197 (33) | 1 s | 0.068 [0.055, 0.083] | 0.065 [0.057, 0.074] | 0.583 [0.575, 0.592] | -0.000 [-0.001, 0.001] | -0.001 [-0.002, 0.001] | 0.501 [0.499, 0.502] |
+| small-tick | 197 (33) | 5 s | 0.127 [0.109, 0.147] | 0.063 [0.055, 0.072] | 0.554 [0.548, 0.561] | 0.002 [-0.003, 0.008] | 0.000 [-0.002, 0.003] | 0.500 [0.499, 0.501] |
+| small-tick | 197 (33) | 10 s | 0.152 [0.128, 0.177] | 0.056 [0.046, 0.066] | 0.540 [0.534, 0.546] | 0.005 [-0.004, 0.015] | 0.001 [-0.002, 0.004] | 0.500 [0.499, 0.502] |
+| small-tick | 197 (33) | 30 s | 0.193 [0.150, 0.239] | 0.043 [0.032, 0.054] | 0.521 [0.518, 0.526] | -0.003 [-0.022, 0.018] | -0.001 [-0.006, 0.004] | 0.500 [0.498, 0.502] |
+| small-tick | 197 (33) | 60 s | 0.203 [0.137, 0.268] | 0.034 [0.022, 0.047] | 0.513 [0.510, 0.515] | 0.009 [-0.022, 0.044] | 0.000 [-0.005, 0.006] | 0.500 [0.498, 0.502] |
+| small-tick | 197 (33) | next mid change (event time) | | | 0.580 [0.573, 0.587] | | | 0.500 [0.499, 0.501] |
+| all but the stress case | 380 (49) | 1 s | 0.165 [0.123, 0.211] | 0.105 [0.091, 0.121] | 0.641 [0.623, 0.660] | -0.000 [-0.001, 0.001] | -0.000 [-0.001, 0.001] | 0.501 [0.500, 0.501] |
+| all but the stress case | 380 (49) | 5 s | 0.293 [0.233, 0.362] | 0.100 [0.087, 0.114] | 0.594 [0.580, 0.608] | 0.001 [-0.003, 0.004] | 0.000 [-0.001, 0.002] | 0.501 [0.500, 0.502] |
+| all but the stress case | 380 (49) | 10 s | 0.339 [0.270, 0.415] | 0.087 [0.075, 0.100] | 0.571 [0.560, 0.584] | -0.001 [-0.008, 0.006] | -0.000 [-0.002, 0.002] | 0.501 [0.500, 0.502] |
+| all but the stress case | 380 (49) | 30 s | 0.386 [0.307, 0.472] | 0.061 [0.051, 0.071] | 0.541 [0.533, 0.550] | -0.013 [-0.029, 0.002] | -0.002 [-0.005, 0.001] | 0.501 [0.499, 0.502] |
+| all but the stress case | 380 (49) | 60 s | 0.406 [0.314, 0.502] | 0.047 [0.037, 0.057] | 0.527 [0.521, 0.534] | -0.004 [-0.031, 0.022] | -0.001 [-0.005, 0.003] | 0.501 [0.499, 0.502] |
+| all but the stress case | 380 (49) | next mid change (event time) | | | 0.606 [0.597, 0.614] | | | 0.501 [0.500, 0.502] |
+| stress case (BYND) | 6 (1) | 1 s | 0.019 [n/a, n/a] | 0.032 [n/a, n/a] | 0.556 [n/a, n/a] | -0.002 [n/a, n/a] | -0.003 [n/a, n/a] | 0.498 [n/a, n/a] |
+| stress case (BYND) | 6 (1) | 5 s | 0.058 [n/a, n/a] | 0.047 [n/a, n/a] | 0.548 [n/a, n/a] | -0.007 [n/a, n/a] | -0.004 [n/a, n/a] | 0.500 [n/a, n/a] |
+| stress case (BYND) | 6 (1) | 10 s | 0.086 [n/a, n/a] | 0.052 [n/a, n/a] | 0.541 [n/a, n/a] | -0.004 [n/a, n/a] | -0.002 [n/a, n/a] | 0.502 [n/a, n/a] |
+| stress case (BYND) | 6 (1) | 30 s | 0.088 [n/a, n/a] | 0.035 [n/a, n/a] | 0.527 [n/a, n/a] | -0.015 [n/a, n/a] | -0.006 [n/a, n/a] | 0.503 [n/a, n/a] |
+| stress case (BYND) | 6 (1) | 60 s | 0.101 [n/a, n/a] | 0.029 [n/a, n/a] | 0.519 [n/a, n/a] | -0.027 [n/a, n/a] | -0.007 [n/a, n/a] | 0.497 [n/a, n/a] |
+| stress case (BYND) | 6 (1) | next mid change (event time) | | | 0.553 [n/a, n/a] | | | 0.497 [n/a, n/a] |
 <!-- /AUTO:stage5_power_universe -->
 
 The 13-stock basket (2019-07-30):
@@ -425,10 +427,12 @@ traded notional. Both tick groups agree.
 
 The signal does change which fills the maker gets. On large-tick stocks it
 is at the touch only a few points less often than the placebo, yet it takes
-about a third of the placebo's fills. Most large-tick stock-days still gain
-dollar PnL and lose less in drawdown. As in Stage 4, the gain comes from
+about a third of the placebo's fills. Against OFF, its dollar net PnL is
+still significantly higher on 131 of 183 large-tick stock-days (lower on
+none), and its drawdown is lower on 169. As in Stage 4, the gain comes from
 taking fewer losing fills, not from better ones. On small-tick stocks the
-signal loses more dollars than OFF wherever the difference is significant.
+signal loses dollars against OFF: significantly lower net PnL on 97 of 197
+stock-days, higher on 1.
 
 The Stage 3 conclusion holds on fewer stock-days under the signal. Most of
 the misses are stock-days where the cut in fills widens the
@@ -450,51 +454,51 @@ Each stock-day run OFF (the headline), under the pre-registered primary spec (th
 
 | group | comparison (run − base) | stock-days (stocks) | fills base → run | Δ realized half-spread (bps of price) | Δ adverse selection / effective half-spread | Δ net PnL (bps of traded notional) | adverse sel. lower / higher | realized lower / higher | net PnL lower / higher | max drawdown lower | conclusion holds base → run |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| large-tick | signal − OFF | 164 (31) | 653,938 → 157,131 | -0.893 [-2.133, -0.209] | +0.353 [+0.230, +0.480] | -0.928 [-1.761, -0.314] | 7 / 14 | 19 / 4 | 0 / 116 | 152 / 164 | 164 / 164 → 139 / 164 |
-| large-tick | placebo − OFF | 164 (31) | 653,938 → 472,217 | +0.056 [-0.037, +0.172] | +0.031 [-0.013, +0.083] | -0.019 [-0.396, +0.334] | 9 / 4 | 8 / 8 | 0 / 62 | 129 / 164 | 164 / 164 → 164 / 164 |
-| large-tick | signal − placebo (the key comparison) | 164 (31) | 472,217 → 157,131 | -0.949 [-2.283, -0.234] | +0.322 [+0.212, +0.437] | -0.910 [-1.872, -0.234] | 3 / 13 | 14 / 3 | 0 / 64 | 145 / 164 | 164 / 164 → 139 / 164 |
-| large-tick | thresholded (|I| ≥ 0.5) − OFF | 164 (31) | 653,938 → 227,622 | -0.207 [-0.370, -0.043] | +0.182 [+0.106, +0.262] | -0.245 [-0.429, -0.088] | 7 / 10 | 18 / 5 | 0 / 123 | 155 / 164 | 164 / 164 → 156 / 164 |
-| large-tick | signal + toxicity − toxicity | 164 (31) | 595,453 → 145,293 | -0.917 [-2.211, -0.215] | +0.357 [+0.229, +0.487] | -1.009 [-1.857, -0.356] | 6 / 14 | 17 / 2 | 0 / 108 | 150 / 164 | 164 / 164 → 130 / 164 |
-| large-tick | signal + toxicity − OFF | 164 (31) | 653,938 → 145,293 | -0.891 [-2.115, -0.218] | +0.357 [+0.231, +0.484] | -0.985 [-1.806, -0.361] | 4 / 14 | 17 / 2 | 0 / 116 | 153 / 164 | 164 / 164 → 130 / 164 |
-| small-tick | signal − OFF | 169 (32) | 229,749 → 233,849 | -0.698 [-1.155, -0.415] | +1.396 [+1.207, +1.640] | -0.770 [-1.178, -0.441] | 43 / 0 | 57 / 2 | 79 / 1 | 16 / 169 | 162 / 169 → 162 / 169 |
-| small-tick | placebo − OFF | 169 (32) | 229,749 → 319,853 | -0.364 [-0.587, -0.181] | +1.113 [+0.947, +1.290] | -0.562 [-1.014, -0.234] | 53 / 0 | 38 / 1 | 78 / 0 | 12 / 169 | 162 / 169 → 163 / 169 |
-| small-tick | signal − placebo (the key comparison) | 169 (32) | 319,853 → 233,849 | -0.334 [-0.625, -0.131] | +0.283 [+0.080, +0.531] | -0.208 [-0.392, -0.033] | 6 / 16 | 18 / 6 | 6 / 13 | 109 / 169 | 163 / 169 → 162 / 169 |
-| small-tick | thresholded (|I| ≥ 0.5) − OFF | 169 (32) | 229,749 → 236,851 | -0.605 [-1.011, -0.359] | +1.056 [+0.906, +1.260] | -0.598 [-0.876, -0.367] | 41 / 1 | 48 / 0 | 81 / 1 | 17 / 169 | 162 / 169 → 163 / 169 |
-| small-tick | signal + toxicity − toxicity | 169 (32) | 219,518 → 223,921 | -0.702 [-1.171, -0.409] | +1.371 [+1.187, +1.612] | -0.802 [-1.211, -0.459] | 37 / 1 | 56 / 1 | 79 / 0 | 20 / 169 | 161 / 169 → 159 / 169 |
-| small-tick | signal + toxicity − OFF | 169 (32) | 229,749 → 223,921 | -0.715 [-1.174, -0.427] | +1.369 [+1.182, +1.609] | -0.794 [-1.213, -0.459] | 39 / 0 | 54 / 2 | 75 / 1 | 24 / 169 | 162 / 169 → 159 / 169 |
-| all but the stress case | signal − OFF | 333 (49) | 883,687 → 390,980 | -0.794 [-1.491, -0.388] | +0.882 [+0.716, +1.061] | -0.848 [-1.279, -0.497] | 50 / 14 | 76 / 6 | 79 / 117 | 168 / 333 | 326 / 333 → 301 / 333 |
-| all but the stress case | placebo − OFF | 333 (49) | 883,687 → 792,070 | -0.157 [-0.303, -0.032] | +0.580 [+0.414, +0.769] | -0.295 [-0.609, -0.025] | 62 / 4 | 46 / 9 | 78 / 62 | 141 / 333 | 326 / 333 → 327 / 333 |
-| all but the stress case | signal − placebo (the key comparison) | 333 (49) | 792,070 → 390,980 | -0.637 [-1.356, -0.243] | +0.302 [+0.185, +0.426] | -0.553 [-1.081, -0.179] | 9 / 29 | 32 / 9 | 6 / 77 | 254 / 333 | 327 / 333 → 301 / 333 |
-| all but the stress case | thresholded (|I| ≥ 0.5) − OFF | 333 (49) | 883,687 → 464,473 | -0.409 [-0.633, -0.256] | +0.625 [+0.490, +0.775] | -0.424 [-0.600, -0.287] | 48 / 11 | 66 / 5 | 81 / 124 | 172 / 333 | 326 / 333 → 319 / 333 |
-| all but the stress case | signal + toxicity − toxicity | 333 (49) | 814,971 → 369,214 | -0.808 [-1.513, -0.394] | +0.872 [+0.708, +1.046] | -0.904 [-1.357, -0.528] | 43 / 15 | 73 / 3 | 79 / 108 | 170 / 333 | 325 / 333 → 289 / 333 |
-| all but the stress case | signal + toxicity − OFF | 333 (49) | 883,687 → 369,214 | -0.802 [-1.469, -0.406] | +0.871 [+0.708, +1.043] | -0.888 [-1.321, -0.522] | 43 / 14 | 71 / 4 | 75 / 117 | 177 / 333 | 326 / 333 → 289 / 333 |
-| stress case (BYND) | signal − OFF | 5 (1) | 11,352 → 13,561 | -2.178 [n/a, n/a] | +1.964 [n/a, n/a] | -2.234 [n/a, n/a] | 1 / 0 | 5 / 0 | 5 / 0 | 0 / 5 | 5 / 5 → 5 / 5 |
-| stress case (BYND) | placebo − OFF | 5 (1) | 11,352 → 15,032 | -1.335 [n/a, n/a] | +1.153 [n/a, n/a] | -1.245 [n/a, n/a] | 0 / 0 | 3 / 0 | 5 / 0 | 0 / 5 | 5 / 5 → 5 / 5 |
-| stress case (BYND) | signal − placebo (the key comparison) | 5 (1) | 15,032 → 13,561 | -0.843 [n/a, n/a] | +0.811 [n/a, n/a] | -0.989 [n/a, n/a] | 0 / 0 | 1 / 0 | 2 / 0 | 0 / 5 | 5 / 5 → 5 / 5 |
-| stress case (BYND) | thresholded (|I| ≥ 0.5) − OFF | 5 (1) | 11,352 → 13,347 | -2.119 [n/a, n/a] | +1.705 [n/a, n/a] | -2.161 [n/a, n/a] | 0 / 0 | 4 / 0 | 5 / 0 | 0 / 5 | 5 / 5 → 5 / 5 |
-| stress case (BYND) | signal + toxicity − toxicity | 5 (1) | 10,946 → 13,206 | -2.090 [n/a, n/a] | +1.876 [n/a, n/a] | -2.317 [n/a, n/a] | 0 / 0 | 4 / 0 | 5 / 0 | 0 / 5 | 5 / 5 → 5 / 5 |
-| stress case (BYND) | signal + toxicity − OFF | 5 (1) | 11,352 → 13,206 | -2.129 [n/a, n/a] | +1.883 [n/a, n/a] | -2.234 [n/a, n/a] | 0 / 0 | 4 / 0 | 5 / 0 | 0 / 5 | 5 / 5 → 5 / 5 |
+| large-tick | signal − OFF | 183 (31) | 732,095 → 175,003 | -0.814 [-1.954, -0.202] | +0.339 [+0.220, +0.459] | -0.698 [-1.368, -0.242] | 8 / 14 | 19 / 5 | 0 / 131 | 169 / 183 | 183 / 183 → 155 / 183 |
+| large-tick | placebo − OFF | 183 (31) | 732,095 → 525,948 | +0.077 [-0.021, +0.186] | +0.027 [-0.019, +0.081] | +0.036 [-0.262, +0.354] | 9 / 4 | 8 / 8 | 0 / 69 | 145 / 183 | 183 / 183 → 182 / 183 |
+| large-tick | signal − placebo (the key comparison) | 183 (31) | 525,948 → 175,003 | -0.891 [-2.105, -0.237] | +0.311 [+0.202, +0.425] | -0.734 [-1.643, -0.149] | 3 / 13 | 14 / 3 | 0 / 72 | 162 / 183 | 182 / 183 → 155 / 183 |
+| large-tick | thresholded (|I| ≥ 0.5) − OFF | 183 (31) | 732,095 → 252,769 | -0.198 [-0.362, -0.026] | +0.173 [+0.099, +0.254] | -0.210 [-0.351, -0.080] | 8 / 10 | 18 / 5 | 0 / 138 | 173 / 183 | 183 / 183 → 174 / 183 |
+| large-tick | signal + toxicity − toxicity | 183 (31) | 667,003 → 161,677 | -0.844 [-2.039, -0.216] | +0.343 [+0.212, +0.478] | -0.818 [-1.472, -0.326] | 8 / 16 | 21 / 3 | 0 / 121 | 166 / 183 | 183 / 183 → 143 / 183 |
+| large-tick | signal + toxicity − OFF | 183 (31) | 732,095 → 161,677 | -0.821 [-1.950, -0.224] | +0.343 [+0.214, +0.477] | -0.799 [-1.412, -0.330] | 5 / 16 | 21 / 3 | 0 / 131 | 169 / 183 | 183 / 183 → 143 / 183 |
+| small-tick | signal − OFF | 197 (33) | 283,205 → 295,162 | -0.662 [-1.084, -0.414] | +1.369 [+1.208, +1.592] | -0.728 [-1.089, -0.431] | 56 / 0 | 63 / 2 | 97 / 1 | 19 / 197 | 190 / 197 → 190 / 197 |
+| small-tick | placebo − OFF | 197 (33) | 283,205 → 397,372 | -0.322 [-0.531, -0.165] | +1.079 [+0.910, +1.242] | -0.500 [-0.930, -0.201] | 71 / 0 | 40 / 1 | 91 / 0 | 13 / 197 | 190 / 197 → 190 / 197 |
+| small-tick | signal − placebo (the key comparison) | 197 (33) | 397,372 → 295,162 | -0.340 [-0.604, -0.161] | +0.290 [+0.103, +0.517] | -0.229 [-0.428, -0.051] | 6 / 20 | 22 / 6 | 8 / 13 | 124 / 197 | 190 / 197 → 190 / 197 |
+| small-tick | thresholded (|I| ≥ 0.5) − OFF | 197 (33) | 283,205 → 297,858 | -0.569 [-0.943, -0.353] | +1.029 [+0.895, +1.218] | -0.569 [-0.822, -0.357] | 54 / 1 | 53 / 0 | 98 / 1 | 19 / 197 | 190 / 197 → 191 / 197 |
+| small-tick | signal + toxicity − toxicity | 197 (33) | 271,153 → 283,194 | -0.671 [-1.110, -0.412] | +1.351 [+1.187, +1.567] | -0.749 [-1.126, -0.436] | 49 / 1 | 62 / 1 | 97 / 0 | 24 / 197 | 188 / 197 → 187 / 197 |
+| small-tick | signal + toxicity − OFF | 197 (33) | 283,205 → 283,194 | -0.685 [-1.110, -0.429] | +1.348 [+1.185, +1.565] | -0.756 [-1.135, -0.443] | 50 / 0 | 62 / 2 | 93 / 1 | 27 / 197 | 190 / 197 → 187 / 197 |
+| all but the stress case | signal − OFF | 380 (49) | 1,015,300 → 470,165 | -0.735 [-1.354, -0.375] | +0.873 [+0.711, +1.047] | -0.714 [-1.070, -0.436] | 64 / 14 | 82 / 7 | 97 / 132 | 188 / 380 | 373 / 380 → 345 / 380 |
+| all but the stress case | placebo − OFF | 380 (49) | 1,015,300 → 923,320 | -0.130 [-0.266, -0.014] | +0.573 [+0.411, +0.757] | -0.242 [-0.517, -0.008] | 80 / 4 | 48 / 9 | 91 / 69 | 158 / 380 | 373 / 380 → 372 / 380 |
+| all but the stress case | signal − placebo (the key comparison) | 380 (49) | 923,320 → 470,165 | -0.605 [-1.235, -0.258] | +0.300 [+0.191, +0.415] | -0.472 [-0.940, -0.160] | 9 / 33 | 36 / 9 | 8 / 85 | 286 / 380 | 372 / 380 → 345 / 380 |
+| all but the stress case | thresholded (|I| ≥ 0.5) − OFF | 380 (49) | 1,015,300 → 550,627 | -0.390 [-0.592, -0.245] | +0.617 [+0.483, +0.763] | -0.396 [-0.553, -0.271] | 62 / 11 | 71 / 5 | 98 / 139 | 192 / 380 | 373 / 380 → 365 / 380 |
+| all but the stress case | signal + toxicity − toxicity | 380 (49) | 938,156 → 444,871 | -0.755 [-1.398, -0.383] | +0.866 [+0.705, +1.041] | -0.782 [-1.121, -0.490] | 57 / 17 | 83 / 4 | 97 / 121 | 190 / 380 | 371 / 380 → 330 / 380 |
+| all but the stress case | signal + toxicity − OFF | 380 (49) | 1,015,300 → 444,871 | -0.750 [-1.354, -0.392] | +0.864 [+0.704, +1.037] | -0.776 [-1.107, -0.498] | 55 / 16 | 83 / 5 | 93 / 132 | 196 / 380 | 373 / 380 → 330 / 380 |
+| stress case (BYND) | signal − OFF | 6 (1) | 12,848 → 15,729 | -2.201 [n/a, n/a] | +2.100 [n/a, n/a] | -2.196 [n/a, n/a] | 1 / 0 | 6 / 0 | 6 / 0 | 0 / 6 | 6 / 6 → 6 / 6 |
+| stress case (BYND) | placebo − OFF | 6 (1) | 12,848 → 17,498 | -1.357 [n/a, n/a] | +1.264 [n/a, n/a] | -1.318 [n/a, n/a] | 1 / 0 | 4 / 0 | 6 / 0 | 0 / 6 | 6 / 6 → 6 / 6 |
+| stress case (BYND) | signal − placebo (the key comparison) | 6 (1) | 17,498 → 15,729 | -0.844 [n/a, n/a] | +0.836 [n/a, n/a] | -0.878 [n/a, n/a] | 0 / 0 | 1 / 0 | 2 / 0 | 0 / 6 | 6 / 6 → 6 / 6 |
+| stress case (BYND) | thresholded (|I| ≥ 0.5) − OFF | 6 (1) | 12,848 → 15,530 | -2.188 [n/a, n/a] | +1.856 [n/a, n/a] | -2.128 [n/a, n/a] | 0 / 0 | 5 / 0 | 6 / 0 | 0 / 6 | 6 / 6 → 6 / 6 |
+| stress case (BYND) | signal + toxicity − toxicity | 6 (1) | 12,400 → 15,334 | -2.189 [n/a, n/a] | +2.038 [n/a, n/a] | -2.296 [n/a, n/a] | 0 / 0 | 5 / 0 | 6 / 0 | 0 / 6 | 6 / 6 → 6 / 6 |
+| stress case (BYND) | signal + toxicity − OFF | 6 (1) | 12,848 → 15,334 | -2.164 [n/a, n/a] | +2.030 [n/a, n/a] | -2.196 [n/a, n/a] | 0 / 0 | 5 / 0 | 6 / 0 | 0 / 6 | 6 / 6 → 6 / 6 |
 
 **Quoting presence** (reported, not part of the reading): mean share of steps after the open hold on which each side is at the touch / inside it / behind it / not quoted.
 
 | group | run | bid: at / inside / behind / not quoted | ask: at / inside / behind / not quoted |
 |---|---|---|---|
-| large-tick | OFF | 57.3% / 1.8% / 40.9% / 0.1% | 58.0% / 1.9% / 40.0% / 0.1% |
-| large-tick | signal | 52.6% / 3.8% / 43.6% / 0.0% | 53.6% / 4.0% / 42.3% / 0.0% |
-| large-tick | placebo | 55.3% / 2.7% / 42.0% / 0.0% | 55.8% / 2.9% / 41.3% / 0.0% |
-| large-tick | thresholded | 53.3% / 3.5% / 43.2% / 0.0% | 54.5% / 3.7% / 41.8% / 0.0% |
-| small-tick | OFF | 26.3% / 20.6% / 53.0% / 0.0% | 26.9% / 21.6% / 51.4% / 0.0% |
-| small-tick | signal | 21.2% / 23.5% / 55.2% / 0.1% | 21.3% / 24.5% / 54.2% / 0.0% |
-| small-tick | placebo | 23.4% / 24.2% / 52.3% / 0.1% | 23.9% / 25.4% / 50.6% / 0.0% |
-| small-tick | thresholded | 22.2% / 23.1% / 54.6% / 0.1% | 22.4% / 24.1% / 53.4% / 0.0% |
-| all but the stress case | OFF | 41.6% / 11.3% / 47.0% / 0.0% | 42.2% / 11.9% / 45.8% / 0.0% |
-| all but the stress case | signal | 36.7% / 13.8% / 49.5% / 0.0% | 37.2% / 14.4% / 48.3% / 0.0% |
-| all but the stress case | placebo | 39.1% / 13.6% / 47.2% / 0.0% | 39.6% / 14.3% / 46.1% / 0.0% |
-| all but the stress case | thresholded | 37.5% / 13.4% / 49.0% / 0.1% | 38.2% / 14.1% / 47.7% / 0.0% |
-| stress case (BYND) | OFF | 10.3% / 34.0% / 55.6% / 0.1% | 10.7% / 40.8% / 48.4% / 0.1% |
-| stress case (BYND) | signal | 7.4% / 35.7% / 56.6% / 0.3% | 7.5% / 41.2% / 51.2% / 0.2% |
-| stress case (BYND) | placebo | 8.6% / 39.1% / 52.2% / 0.1% | 8.7% / 43.6% / 47.6% / 0.1% |
-| stress case (BYND) | thresholded | 7.8% / 35.2% / 56.8% / 0.2% | 7.9% / 41.4% / 50.5% / 0.2% |
+| large-tick | OFF | 57.5% / 1.7% / 40.7% / 0.1% | 58.1% / 1.9% / 39.9% / 0.1% |
+| large-tick | signal | 52.8% / 3.8% / 43.4% / 0.0% | 53.6% / 4.0% / 42.3% / 0.0% |
+| large-tick | placebo | 55.4% / 2.7% / 41.8% / 0.0% | 55.8% / 2.8% / 41.3% / 0.0% |
+| large-tick | thresholded | 53.3% / 3.5% / 43.2% / 0.0% | 54.6% / 3.7% / 41.7% / 0.0% |
+| small-tick | OFF | 26.0% / 21.1% / 52.9% / 0.0% | 26.5% / 22.1% / 51.3% / 0.0% |
+| small-tick | signal | 20.8% / 24.0% / 55.2% / 0.1% | 21.0% / 25.0% / 53.9% / 0.0% |
+| small-tick | placebo | 23.0% / 24.8% / 52.1% / 0.1% | 23.5% / 26.0% / 50.5% / 0.0% |
+| small-tick | thresholded | 21.9% / 23.5% / 54.5% / 0.1% | 22.1% / 24.6% / 53.3% / 0.0% |
+| all but the stress case | OFF | 41.2% / 11.8% / 47.0% / 0.0% | 41.7% / 12.4% / 45.9% / 0.0% |
+| all but the stress case | signal | 36.2% / 14.2% / 49.5% / 0.0% | 36.7% / 14.9% / 48.3% / 0.0% |
+| all but the stress case | placebo | 38.6% / 14.2% / 47.1% / 0.0% | 39.1% / 14.8% / 46.0% / 0.0% |
+| all but the stress case | thresholded | 37.0% / 13.9% / 49.1% / 0.0% | 37.7% / 14.5% / 47.7% / 0.0% |
+| stress case (BYND) | OFF | 10.6% / 34.7% / 54.6% / 0.1% | 10.8% / 40.3% / 48.9% / 0.1% |
+| stress case (BYND) | signal | 7.4% / 36.1% / 56.3% / 0.2% | 7.5% / 41.0% / 51.3% / 0.2% |
+| stress case (BYND) | placebo | 8.5% / 39.7% / 51.7% / 0.1% | 8.6% / 43.6% / 47.7% / 0.1% |
+| stress case (BYND) | thresholded | 8.0% / 35.6% / 56.2% / 0.2% | 7.8% / 41.2% / 50.9% / 0.2% |
 <!-- /AUTO:stage5_universe -->
 
 ### The 13-stock basket (2019-07-30)
@@ -674,14 +678,14 @@ itself? Each test stock-day is run with the parameters calibrated on the
 previous sample day, unchanged, next to its in-sample headline. The spec was
 written into docs/02 and committed before any Stage 6 run: the runs, the
 fallback for a missing previous day, the comparisons and the reading.
-Nothing is chosen by PnL. Our sample days are one to two months apart, so
-this tests whether parameters fitted in one month's market carry over to a
-different month's, not day-to-day persistence.
+Nothing is chosen by PnL. Our train and test days are 12 to 125 days apart,
+so this tests whether parameters fitted in one month's market carry over to
+a different month's, not day-to-day persistence.
 
 <!-- AUTO:stage6_universe -->
-Pre-registered in docs/02 before any Stage 6 run (`scripts/robustness/walk_forward.py`). Each test stock-day runs with the calibrated parameters of the previous sample day (sigma, gamma, kappa, A, tau; read from that day's universe record), unchanged; without one, the median of its earlier days (listed). Sizing comes from the test day's opening mid. Nothing is chosen by PnL. **The sample days are one to two months apart**, so this tests whether parameters fitted in one month's market carry over to another's. Means over stock-days with 95% cluster-bootstrap intervals over stocks; per stock-day, 'lower / higher' counts its paired block-bootstrap interval excluding 0 that way.
+Pre-registered in docs/02 before any Stage 6 run (`scripts/robustness/walk_forward.py`). Each test stock-day runs with the calibrated parameters of the previous sample day (sigma, gamma, kappa, A, tau; read from that day's universe record), unchanged; without one, the median of its earlier days (listed). Sizing comes from the test day's opening mid. Nothing is chosen by PnL. **The train and test days are 12 to 125 days apart**, so this tests whether parameters fitted in one month's market carry over to another's. Means over stock-days with 95% cluster-bootstrap intervals over stocks; per stock-day, 'lower / higher' counts its paired block-bootstrap interval excluding 0 that way.
 
-**Reading, fixed before it ran (all but the stress case):** the result **does not depend** on calibrating on the day itself: out-of-sample − in-sample includes 0 for adverse selection / effective half-spread and for the realized half-spread. Measured, not gated.
+**Reading, fixed before it ran (all but the stress case):** out-of-sample calibration **changes** the Stage 3 result: out-of-sample − in-sample is higher for adverse selection / effective half-spread. Measured, not gated.
 
 **Per test day**
 
@@ -693,6 +697,7 @@ Pre-registered in docs/02 before any Stage 6 run (`scripts/robustness/walk_forwa
 | 2019-10-18 | 2019-08-30 | 49 | 47 (0) | 0 | 46 / 47 → 46 / 47 | -1.84 → -1.71 | 1.74 → 1.74 | -1.80 → -1.68 | 109,566 → 110,178 |
 | 2019-10-30 | 2019-10-18 | 12 | 48 (1) | 0 | 45 / 48 → 45 / 48 | -1.95 → -1.79 | 1.85 → 1.89 | -1.77 → -1.88 | 116,742 → 127,170 |
 | 2019-12-30 | 2019-10-30 | 61 | 47 (0) | 0 | 47 / 47 → 45 / 47 | -1.66 → -1.75 | 1.89 → 1.87 | -1.29 → -1.10 | 82,420 → 86,854 |
+| 2020-01-30 | 2019-12-30 | 31 | 47 (0) | 0 | 47 / 47 → 47 / 47 | -1.74 → -1.58 | 1.79 → 1.90 | -1.68 → -1.46 | 131,613 → 189,274 |
 
 (Per-day means are plain means over the day's stock-days, stress case apart.)
 
@@ -700,48 +705,48 @@ Pre-registered in docs/02 before any Stage 6 run (`scripts/robustness/walk_forwa
 
 | group | run | stock-days (stocks) | fills in → out | Δ realized half-spread (bps of price) | Δ adverse selection / effective half-spread | Δ net PnL (bps of traded notional) | adverse sel. lower / higher | realized lower / higher | net PnL lower / higher | conclusion holds in → out |
 |---|---|---|---|---|---|---|---|---|---|---|
-| large-tick | out-of-sample (previous day) | 141 (31) | 520,697 → 485,587 | -0.077 [-0.214, +0.030] | -0.001 [-0.036, +0.037] | -0.148 [-0.366, +0.040] | 0 / 7 | 2 / 0 | 1 / 12 | 141 / 141 → 135 / 141 |
-| large-tick | out-of-sample (median of earlier days) | 141 (31) | 520,697 → 396,342 | -0.077 [-0.236, +0.072] | +0.008 [-0.024, +0.042] | -0.879 [-2.947, +0.109] | 2 / 13 | 6 / 2 | 2 / 59 | 141 / 141 → 137 / 141 |
-| small-tick | out-of-sample (previous day) | 143 (32) | 178,799 → 227,600 | +0.029 [-0.095, +0.176] | +0.050 [+0.019, +0.081] | +0.003 [-0.177, +0.173] | 37 / 13 | 4 / 4 | 42 / 27 | 137 / 143 → 137 / 143 |
-| small-tick | out-of-sample (median of earlier days) | 143 (32) | 178,799 → 224,483 | +0.034 [-0.045, +0.117] | +0.062 [+0.020, +0.104] | -0.031 [-0.177, +0.112] | 29 / 9 | 5 / 6 | 45 / 27 | 137 / 143 → 138 / 143 |
-| all but the stress case | out-of-sample (previous day) | 284 (49) | 699,496 → 713,187 | -0.024 [-0.110, +0.059] | +0.025 [-0.001, +0.052] | -0.072 [-0.207, +0.051] | 37 / 20 | 6 / 4 | 43 / 39 | 278 / 284 → 272 / 284 |
-| all but the stress case | out-of-sample (median of earlier days) | 284 (49) | 699,496 → 620,825 | -0.021 [-0.106, +0.063] | +0.035 [+0.007, +0.063] | -0.452 [-1.382, +0.053] | 31 / 22 | 11 / 8 | 47 / 86 | 278 / 284 → 275 / 284 |
-| stress case (BYND) | out-of-sample (previous day) | 4 (1) | 6,556 → 2,500 | -0.206 [n/a, n/a] | -0.103 [n/a, n/a] | -0.878 [n/a, n/a] | 0 / 2 | 0 / 0 | 0 / 4 | 4 / 4 → 4 / 4 |
-| stress case (BYND) | out-of-sample (median of earlier days) | 4 (1) | 6,556 → 1,713 | +0.797 [n/a, n/a] | -0.323 [n/a, n/a] | +1.618 [n/a, n/a] | 0 / 2 | 0 / 0 | 0 / 4 | 4 / 4 → 4 / 4 |
+| large-tick | out-of-sample (previous day) | 160 (31) | 598,854 → 563,700 | -0.068 [-0.191, +0.027] | -0.001 [-0.032, +0.033] | -0.130 [-0.324, +0.035] | 0 / 7 | 2 / 0 | 1 / 12 | 160 / 160 → 154 / 160 |
+| large-tick | out-of-sample (median of earlier days) | 160 (31) | 598,854 → 469,867 | -0.075 [-0.214, +0.060] | +0.010 [-0.019, +0.041] | -0.775 [-2.645, +0.096] | 2 / 13 | 6 / 2 | 2 / 61 | 160 / 160 → 156 / 160 |
+| small-tick | out-of-sample (previous day) | 171 (33) | 232,255 → 338,761 | +0.067 [-0.052, +0.197] | +0.074 [+0.041, +0.107] | +0.063 [-0.100, +0.211] | 49 / 13 | 5 / 4 | 60 / 27 | 165 / 171 → 165 / 171 |
+| small-tick | out-of-sample (median of earlier days) | 171 (33) | 232,255 → 359,572 | +0.073 [-0.014, +0.170] | +0.096 [+0.052, +0.143] | +0.031 [-0.129, +0.190] | 43 / 9 | 5 / 6 | 65 / 27 | 165 / 171 → 165 / 171 |
+| all but the stress case | out-of-sample (previous day) | 331 (49) | 831,109 → 902,461 | +0.002 [-0.063, +0.067] | +0.038 [+0.013, +0.064] | -0.031 [-0.137, +0.068] | 49 / 20 | 7 / 4 | 61 / 39 | 325 / 331 → 319 / 331 |
+| all but the stress case | out-of-sample (median of earlier days) | 331 (49) | 831,109 → 829,439 | +0.001 [-0.064, +0.072] | +0.054 [+0.025, +0.083] | -0.359 [-1.165, +0.079] | 45 / 22 | 11 / 8 | 67 / 88 | 325 / 331 → 321 / 331 |
+| stress case (BYND) | out-of-sample (previous day) | 5 (1) | 8,052 → 6,851 | -0.407 [n/a, n/a] | +0.130 [n/a, n/a] | -0.912 [n/a, n/a] | 0 / 2 | 0 / 0 | 1 / 4 | 5 / 5 → 5 / 5 |
+| stress case (BYND) | out-of-sample (median of earlier days) | 5 (1) | 8,052 → 2,438 | +1.074 [n/a, n/a] | -0.378 [n/a, n/a] | +1.628 [n/a, n/a] | 0 / 2 | 0 / 1 | 0 / 5 | 5 / 5 → 5 / 5 |
 
 **Train − test gap** (reported only: the train day's in-sample headline minus the test day's out-of-sample run; it mixes the parameters' staleness with the change in market between the two days; previous-day stock-days only)
 
 | group | realized half-spread (bps of price) | adverse selection / effective half-spread | net PnL (bps of traded notional) |
 |---|---|---|---|
-| large-tick | +0.022 [-0.139, +0.166] | +0.006 [-0.052, +0.056] | +0.083 [-0.158, +0.352] |
-| small-tick | +0.061 [-0.216, +0.304] | -0.078 [-0.151, -0.009] | -0.025 [-0.364, +0.286] |
-| all but the stress case | +0.041 [-0.094, +0.163] | -0.036 [-0.072, -0.001] | +0.029 [-0.187, +0.257] |
-| stress case (BYND) | -0.561 [n/a, n/a] | +0.137 [n/a, n/a] | +0.338 [n/a, n/a] |
+| large-tick | +0.006 [-0.135, +0.138] | +0.009 [-0.045, +0.056] | +0.058 [-0.149, +0.301] |
+| small-tick | +0.043 [-0.221, +0.278] | -0.073 [-0.141, -0.009] | +0.042 [-0.226, +0.284] |
+| all but the stress case | +0.025 [-0.112, +0.144] | -0.033 [-0.071, +0.005] | +0.050 [-0.129, +0.237] |
+| stress case (BYND) | -0.171 [n/a, n/a] | -0.082 [n/a, n/a] | +0.325 [n/a, n/a] |
 
 **Parameter stability** (the test day's own calibration / the previous day's, per stock; 'outside' = a move of more than 2× either way. gamma moves with the price level through the cap in shares.)
 
 | group | parameter | pairs | median ratio | outside [0.5, 2] |
 |---|---|---|---|---|
-| large-tick | target half-spread h | 141 | 1.000 | 3 |
-| large-tick | sigma | 141 | 0.919 | 22 |
-| large-tick | tau | 141 | 1.102 | 39 |
-| large-tick | gamma | 141 | 1.088 | 24 |
-| large-tick | kappa | 141 | 1.000 | 7 |
-| small-tick | target half-spread h | 142 | 1.000 | 3 |
-| small-tick | sigma | 142 | 1.011 | 24 |
-| small-tick | tau | 142 | 1.198 | 51 |
-| small-tick | gamma | 142 | 0.924 | 28 |
-| small-tick | kappa | 142 | 1.000 | 7 |
-| all but the stress case | target half-spread h | 283 | 1.000 | 6 |
-| all but the stress case | sigma | 283 | 0.939 | 46 |
-| all but the stress case | tau | 283 | 1.152 | 90 |
-| all but the stress case | gamma | 283 | 0.994 | 52 |
-| all but the stress case | kappa | 283 | 1.000 | 14 |
-| stress case (BYND) | target half-spread h | 4 | 0.632 | 0 |
-| stress case (BYND) | sigma | 4 | 0.600 | 2 |
-| stress case (BYND) | tau | 4 | 2.498 | 3 |
-| stress case (BYND) | gamma | 4 | 1.158 | 0 |
-| stress case (BYND) | kappa | 4 | 1.581 | 0 |
+| large-tick | target half-spread h | 160 | 1.000 | 3 |
+| large-tick | sigma | 160 | 0.934 | 23 |
+| large-tick | tau | 160 | 1.026 | 46 |
+| large-tick | gamma | 160 | 1.001 | 28 |
+| large-tick | kappa | 160 | 1.000 | 7 |
+| small-tick | target half-spread h | 170 | 1.000 | 7 |
+| small-tick | sigma | 170 | 1.110 | 33 |
+| small-tick | tau | 170 | 1.080 | 63 |
+| small-tick | gamma | 170 | 0.941 | 34 |
+| small-tick | kappa | 170 | 1.000 | 11 |
+| all but the stress case | target half-spread h | 330 | 1.000 | 10 |
+| all but the stress case | sigma | 330 | 0.993 | 56 |
+| all but the stress case | tau | 330 | 1.049 | 109 |
+| all but the stress case | gamma | 330 | 0.970 | 62 |
+| all but the stress case | kappa | 330 | 1.000 | 18 |
+| stress case (BYND) | target half-spread h | 5 | 0.640 | 1 |
+| stress case (BYND) | sigma | 5 | 0.851 | 3 |
+| stress case (BYND) | tau | 5 | 1.171 | 4 |
+| stress case (BYND) | gamma | 5 | 1.176 | 0 |
+| stress case (BYND) | kappa | 5 | 1.562 | 0 |
 
 **Listed stock-days** (no saved calibration on the previous sample day)
 
@@ -753,43 +758,56 @@ Pre-registered in docs/02 before any Stage 6 run (`scripts/robustness/walk_forwa
 | 2019-10-30 | BERY | median of 2019-01-30, 2019-03-27, 2019-07-30, 2019-08-30 | previous day 2019-10-18: worker error: ValueError: only 4 intervals of 5264.08 in the data; need 10 |
 <!-- /AUTO:stage6_universe -->
 
-**What it says.** By the reading fixed before the run, the Stage 3 result
-**does not depend on calibrating on the day itself**. On the 284 non-stress
-stock-days (6 test days, 49 stocks), out-of-sample − in-sample includes 0 for
-both measures:
+**What it says.** By the reading fixed before the run, out-of-sample
+calibration **changes** the Stage 3 result in one of its two measures,
+against the maker. On the 331 non-stress stock-days (7 test days, 49
+stocks), out-of-sample − in-sample is:
 
-- the realized half-spread: −0.024 bps [−0.110, +0.059];
-- adverse selection / effective half-spread: +0.025 [−0.001, +0.052].
+- adverse selection / effective half-spread: +0.038 [+0.013, +0.064],
+  higher out of sample, about 2% of its level of 1.81;
+- the realized half-spread: +0.002 bps [−0.063, +0.067], no change.
 
-The conclusion holds on 272 of 284 stock-days out of sample, against 278 of
-284 in sample. Net PnL per traded notional does not move either: −0.072 bps
-[−0.207, +0.051].
+Net PnL per traded notional does not move: −0.031 bps [−0.137, +0.068]. The
+Stage 3 conclusion holds on 319 of 331 stock-days out of sample, against
+325 of 331 in sample. Calibrating on an earlier day does not rescue the
+maker. Its fills are slightly more adversely selected, not less.
 
-Three things qualify this, and none was chosen after the fact:
+**How the reading changed with the last test day.**
+- On the first six test days (2019-03-27 to 2019-12-30), the
+  adverse-selection interval just included 0: +0.025 [−0.001, +0.052].
+  This report first read that as "does not depend on calibrating on the
+  day itself".
+- 2020-01-30 is the seventh test day, declared in docs/02 before any of its
+  results. On it, the previous day's parameters take 44% more fills
+  (131,613 → 189,274) and raise adverse / effective from 1.79 to 1.90.
+- With it included, the interval excludes 0. The rule and the days are as
+  fixed in advance, so the reading is the seven-day one.
 
-- **The adverse-selection interval only just includes 0.** Its lower end is
-  −0.001.
+Three things qualify it, and none was chosen after the fact:
+
+- **The effect is small.** +0.038 of the effective half-spread, with the
+  realized half-spread and net PnL unchanged.
 - **The two tick groups differ.**
   - On large-tick stocks nothing moves: adverse / effective −0.001
-    [−0.036, +0.037], with slightly fewer fills (521k → 486k).
+    [−0.032, +0.033], with slightly fewer fills (599k → 564k).
   - On small-tick stocks, the previous day's parameters raise adverse /
-    effective by +0.050 [+0.019, +0.081], about 3% of its level, with more
-    fills (179k → 228k). Their net PnL per notional is unchanged: +0.003
-    [−0.177, +0.173].
+    effective by +0.074 [+0.041, +0.107], about 4% of its level, with more
+    fills (232k → 339k). Their net PnL per notional is unchanged: +0.063
+    [−0.100, +0.211].
   - A plausible reading, not tested here: a large-tick stock's median spread
     is one tick on both days, so the quotes sit at the touch either way. A
     small-tick stock's quote width follows the train day's median spread.
 - **The expanding variant** (the median of all earlier days, reported only)
-  raises adverse / effective by +0.035 [+0.007, +0.063].
-  - On large-tick stocks it takes far fewer fills (521k → 396k).
-  - So their dollar net PnL is higher in 59 of 141 stock-days: fewer
-    losing fills.
-  - Their PnL per traded notional is lower: −0.88 bps [−2.95, +0.11].
+  raises adverse / effective by +0.054 [+0.025, +0.083].
+  - On large-tick stocks it takes far fewer fills (599k → 470k).
+  - So their dollar net PnL is significantly higher on 61 of 160 stock-days
+    (lower on 2): fewer losing fills.
+  - Their PnL per traded notional is lower: −0.78 bps [−2.65, +0.10].
 
 **Parameter stability.** The quoted half-spread `h` is the stable
-parameter: its median ratio between the two days is 1.000, and 6 of 283
-pairs move by more than 2×. The holding time `tau` moves the most (90 of
-283 pairs by more than 2×), then gamma (52) and sigma (46). Under
+parameter: its median ratio between the two days is 1.000, and 10 of 330
+pairs move by more than 2×. The holding time `tau` moves the most (109 of
+330 pairs by more than 2×), then gamma (62) and sigma (56). Under
 calibration, sigma and tau cancel out of the posted quotes, which is why
 their drift matters little here.
 
@@ -812,14 +830,14 @@ were written into docs/02 and committed before any Stage 7 run.
 <!-- AUTO:stage7_universe -->
 Pre-registered in docs/02 (`scripts/robustness/unwind.py`). Accounting only: the final inventory |q_T| of each headline run is charged a square-root-law cost (Y = 0.5, 1, 2) or a propagator cost (fitted on the day's trades, unwind at 10% participation) instead of the flat 1 bp; both models also pay the half-spread for crossing. Fills, the Harris split and the Stage 3 conclusion are the headline's by construction. Δ net PnL per traded notional = model − linear, in bps (negative: the model costs more); means over stock-days with 95% cluster-bootstrap intervals over stocks. 'Sign flips' counts stock-days whose net PnL changes sign.
 
-The record's linear charge equals |q_T| × mid_T × 1 bp on 338 of 338 stock-days; the propagator is fitted on 338 of 338 (too few trades otherwise).
+The record's linear charge equals |q_T| × mid_T × 1 bp on 386 of 386 stock-days; the propagator is fitted on 386 of 386 (too few trades otherwise).
 
 | group | stock-days (stocks) | median final inventory ($) | median share of the day's volume | Δ net, square-root law, Y = 1 (primary) (bps) | Δ net, square-root law, Y = 0.5 (bps) | Δ net, square-root law, Y = 2 (bps) | Δ net, propagator (bps) | sign flips (Y = 1 / propagator) |
 |---|---|---|---|---|---|---|---|---|
-| large-tick | 164 (31) | 7,649 | 8.04e-05 | -0.026 [-0.068, -0.003] | -0.018 [-0.047, -0.002] | -0.043 [-0.110, -0.006] | -0.043 [-0.115, -0.004] | 0 / 0 |
-| small-tick | 169 (32) | 11,335 | 1.05e-04 | -0.035 [-0.075, -0.009] | -0.022 [-0.047, -0.006] | -0.060 [-0.130, -0.015] | -0.029 [-0.063, -0.007] | 0 / 0 |
-| all but the stress case | 333 (49) | 9,260 | 9.21e-05 | -0.031 [-0.060, -0.010] | -0.020 [-0.039, -0.006] | -0.052 [-0.100, -0.016] | -0.036 [-0.077, -0.009] | 0 / 0 |
-| stress case (BYND) | 5 (1) | 13,796 | 4.43e-05 | -0.009 [n/a, n/a] | -0.007 [n/a, n/a] | -0.012 [n/a, n/a] | -0.006 [n/a, n/a] | 0 / 0 |
+| large-tick | 183 (31) | 7,511 | 7.77e-05 | -0.026 [-0.063, -0.004] | -0.017 [-0.044, -0.003] | -0.042 [-0.103, -0.007] | -0.041 [-0.107, -0.005] | 0 / 0 |
+| small-tick | 197 (33) | 11,172 | 9.61e-05 | -0.032 [-0.069, -0.009] | -0.021 [-0.043, -0.006] | -0.055 [-0.120, -0.015] | -0.027 [-0.058, -0.006] | 0 / 0 |
+| all but the stress case | 380 (49) | 8,853 | 8.83e-05 | -0.029 [-0.055, -0.011] | -0.019 [-0.036, -0.007] | -0.049 [-0.093, -0.018] | -0.034 [-0.070, -0.011] | 0 / 0 |
+| stress case (BYND) | 6 (1) | 12,012 | 5.22e-05 | -0.008 [n/a, n/a] | -0.006 [n/a, n/a] | -0.011 [n/a, n/a] | -0.005 [n/a, n/a] | 0 / 0 |
 
 **Reading, fixed before it ran (all but the stress case):** an unwind model matters for net PnL only if its Δ net PnL per traded notional has an interval excluding 0. square-root law, Y = 1 (primary): matters (lowers net PnL); square-root law, Y = 0.5: matters (lowers net PnL); square-root law, Y = 2: matters (lowers net PnL); propagator: matters (lowers net PnL). The Stage 3 conclusion is unaffected by construction.
 <!-- /AUTO:stage7_universe -->
@@ -828,13 +846,13 @@ The record's linear charge equals |q_T| × mid_T × 1 bp on 338 of 338 stock-day
 **matters**: each lowers net PnL per traded notional, with an interval
 excluding 0. The effect is small:
 
-- The primary square-root law (Y = 1) changes net PnL by −0.031 bps
-  [−0.060, −0.010] on the 333 non-stress stock-days. That is about 2% of the
+- The primary square-root law (Y = 1) changes net PnL by −0.029 bps
+  [−0.055, −0.011] on the 380 non-stress stock-days. That is about 2% of the
   headline's net PnL of −1.69 bps.
-- The propagator gives −0.036 bps [−0.077, −0.009]; Y = 2 gives −0.052.
+- The propagator gives −0.034 bps [−0.070, −0.011]; Y = 2 gives −0.049.
 
 It is small because the maker ends the day nearly flat. The median final
-inventory is $9,260, about 0.009% of the stock's volume that day, so the
+inventory is $8,853, about 0.009% of the stock's volume that day, so the
 impact of unwinding it is a few dollars against a day's PnL in the
 thousands. The largest charge was $174, for MYL on 2019-07-30 (3,405
 shares, 0.1% of its volume); the flat 1 bp charged it $7.
@@ -904,19 +922,19 @@ Pre-registered in docs/02 (AS-1, 'Then'). Each row is an assumption of the Avell
 
 | paper's assumption | measured on real data | large-tick | small-tick | all but the stress case | stress case (BYND) |
 |---|---|---|---|---|---|
-| fills independent of the next price move (adverse selection 0) | adverse selection / effective half-spread, queue model (mean) | +1.70 [+1.65, +1.76] | +1.91 [+1.80, +2.03] | +1.81 [+1.74, +1.88] | +1.74 [n/a, n/a] |
-| fills independent of the next price move (adverse selection 0) | realized half-spread, bps of price, queue model (mean) | -1.49 [-2.24, -0.93] | -1.95 [-2.56, -1.42] | -1.72 [-2.18, -1.31] | -3.55 [n/a, n/a] |
-| fills independent of the next price move (adverse selection 0) | adverse selection / effective half-spread, IntensityFill (flow-blind, as the paper) | +0.00 [-0.02, +0.02] | +0.00 [-0.02, +0.02] | +0.00 [-0.02, +0.02] | -0.00 [-0.01, +0.01] |
-| fill probability depends only on the distance from the mid | our fills per market order reaching the touch, queue model | 0.231 [0.161, 0.290] | 0.080 [0.052, 0.117] | 0.140 [0.060, 0.273] | 0.097 [0.073, 0.114] |
-| fill probability depends only on the distance from the mid | the same, IntensityFill | 0.646 [0.599, 0.675] | 0.856 [0.717, 1.000] | 0.709 [0.614, 0.956] | 0.982 [0.946, 1.011] |
-| fill probability depends only on the distance from the mid | queue model ÷ IntensityFill | 0.36 [0.25, 0.45] | 0.09 [0.06, 0.15] | 0.20 [0.07, 0.42] | 0.10 [0.08, 0.12] |
-| continuous prices | share of time the spread is one tick | 0.83 [0.64, 0.92] | 0.18 [0.01, 0.44] | 0.48 [0.06, 0.91] | 0.03 [0.01, 0.06] |
-| continuous prices | large-tick stock-days (median spread one tick: the quote sits at the touch) | 164 of 164 | 0 of 169 | 164 of 333 | 0 of 5 |
-| one share per fill | quote size, shares ($20,000 at the open) | 492 [127, 1,930] | 187 [71, 432] | 298 [94, 1,002] | 174 [112, 253] |
-| one share per fill | mean fill as a share of the quote size (partial fills) | 0.22 [0.08, 0.58] | 0.34 [0.16, 0.58] | 0.27 [0.11, 0.58] | 0.33 [0.29, 0.42] |
-| constant sigma (a Brownian mid) | sigma per √s at 1 s ÷ at 30 min (volatility signature) | 1.08 [0.77, 1.57] | 1.04 [0.72, 1.60] | 1.07 [0.75, 1.59] | 0.79 [0.68, 1.13] |
+| fills independent of the next price move (adverse selection 0) | adverse selection / effective half-spread, queue model (mean) | +1.70 [+1.65, +1.75] | +1.91 [+1.81, +2.01] | +1.81 [+1.74, +1.87] | +1.75 [n/a, n/a] |
+| fills independent of the next price move (adverse selection 0) | realized half-spread, bps of price, queue model (mean) | -1.47 [-2.18, -0.93] | -1.96 [-2.53, -1.46] | -1.72 [-2.16, -1.34] | -3.48 [n/a, n/a] |
+| fills independent of the next price move (adverse selection 0) | adverse selection / effective half-spread, IntensityFill (flow-blind, as the paper) | +0.00 [-0.02, +0.02] | +0.00 [-0.02, +0.02] | +0.00 [-0.02, +0.02] | +0.00 [-0.01, +0.01] |
+| fill probability depends only on the distance from the mid | our fills per market order reaching the touch, queue model | 0.231 [0.161, 0.290] | 0.078 [0.052, 0.117] | 0.127 [0.059, 0.270] | 0.095 [0.074, 0.114] |
+| fill probability depends only on the distance from the mid | the same, IntensityFill | 0.645 [0.600, 0.674] | 0.859 [0.719, 1.006] | 0.712 [0.614, 0.973] | 0.990 [0.949, 1.009] |
+| fill probability depends only on the distance from the mid | queue model ÷ IntensityFill | 0.36 [0.25, 0.45] | 0.09 [0.06, 0.15] | 0.18 [0.07, 0.42] | 0.10 [0.08, 0.11] |
+| continuous prices | share of time the spread is one tick | 0.82 [0.64, 0.92] | 0.16 [0.01, 0.42] | 0.47 [0.04, 0.91] | 0.02 [0.01, 0.06] |
+| continuous prices | large-tick stock-days (median spread one tick: the quote sits at the touch) | 183 of 183 | 0 of 197 | 183 of 380 | 0 of 6 |
+| one share per fill | quote size, shares ($20,000 at the open) | 496 [124, 1,933] | 184 [69, 433] | 298 [91, 1,002] | 174 [113, 250] |
+| one share per fill | mean fill as a share of the quote size (partial fills) | 0.22 [0.08, 0.58] | 0.34 [0.16, 0.58] | 0.27 [0.11, 0.58] | 0.34 [0.29, 0.41] |
+| constant sigma (a Brownian mid) | sigma per √s at 1 s ÷ at 30 min (volatility signature) | 1.08 [0.77, 1.56] | 1.04 [0.74, 1.60] | 1.06 [0.77, 1.59] | 0.88 [0.69, 1.24] |
 | constant sigma (a Brownian mid) | 30 min intervals in a day (the 30 min sigma's relative sampling error is about 1/√(2n)) | 12 [12, 12] | 12 [12, 12] | 12 [12, 12] | 12 [12, 12] |
-| constant sigma (a Brownian mid) | sigma, this day ÷ the previous sample day (Stage 6 pairs) | 0.92 [0.49, 1.43] | 1.01 [0.57, 1.89] | 0.94 [0.52, 1.78] | 0.60 [0.33, 0.98] |
+| constant sigma (a Brownian mid) | sigma, this day ÷ the previous sample day (Stage 6 pairs) | 0.93 [0.50, 1.79] | 1.11 [0.63, 2.18] | 0.99 [0.56, 1.95] | 0.85 [0.34, 2.09] |
 <!-- /AUTO:as1_real -->
 
 - **Fills independent of the next price move.** This is the assumption
@@ -931,21 +949,21 @@ Pre-registered in docs/02 (AS-1, 'Then'). Each row is an assumption of the Avell
     comes only after the flow has cleared the queue ahead of us, and
     those are the fills the price then moves against.
 - **Fill probability depends only on the distance.** The queue model takes
-  0.14 of the market orders that reach our touch; IntensityFill takes
-  0.71. The median ratio is 0.20: 0.36 on large-tick stocks and 0.09 on
+  0.13 of the market orders that reach our touch; IntensityFill takes
+  0.71. The median ratio is 0.18: 0.36 on large-tick stocks and 0.09 on
   small-tick ones.
-- **Continuous prices.** On large-tick stocks the spread is one tick 83%
+- **Continuous prices.** On large-tick stocks the spread is one tick 82%
   of the time (median). There, a quote can only sit at the touch, half a
   tick from the mid, whatever the formula says. The formula's spread is
   not something the maker can set.
 - **One share per fill.** Our quotes are $20,000 a side, a median of 298
   shares. The mean fill is 0.27 of the quote, so most fills are partial.
 - **A constant sigma.** Within the day the volatility signature is flat at
-  the median: sigma per √s at 1 s is 1.07 times its value at 30 min. It
-  varies across stock-days (10th to 90th percentile 0.75 to 1.59), but the
+  the median: sigma per √s at 1 s is 1.06 times its value at 30 min. It
+  varies across stock-days (10th to 90th percentile 0.77 to 1.59), but the
   30-min sigma rests on 12 intervals a day, so much of that spread is
   sampling error. Across days sigma does move: against the previous sample
-  day, the 10th to 90th percentile of its ratio is 0.52 to 1.78. Under
+  day, the 10th to 90th percentile of its ratio is 0.56 to 1.95. Under
   calibration sigma cancels out of the posted quotes, so this assumption
   matters less here than the first two.
 
@@ -1166,6 +1184,153 @@ conclusion, and the headline keeps its closed-form, infinite-horizon
 quotes. The paper's simulated world and our real-data results differ
 because of how fills arrive, not because of the quoting formula.
 
+## The informedness map (descriptive; no strategy)
+
+Which market orders carry information? This section measures that across
+the 2019–20 universe without trading on it. Its spec was written into
+docs/02 and committed before it ran.
+
+**No quoting rule may use any of this until that rule is pre-registered and
+tested on held-out December 2025 data.**
+
+<!-- AUTO:informedness_reading -->
+Pre-registered in docs/02 before any run (2026-12-15). Every market order of the 2019–20 top-50 universe on 8 days (2019-01-30, 2019-03-27, 2019-07-30, 2019-08-30, 2019-10-18, 2019-10-30, 2019-12-30, 2020-01-30): 386 stock-days. A market order is the Stage 7 trade (same-timestamp, same-sign executions merged); visible executions are signed by the side they hit, hidden ones by the quote rule. Markout = sign × (mid after every event up to t + h − pre-trade mid) / pre-trade mid, in bps. Each stock-day counts equally (buckets with fewer than 10 orders left out); 95% cluster-bootstrap intervals over stocks (2000 reps, seed 0).
+
+**No quoting rule may use any of this until that rule is pre-registered and tested on held-out December 2025 data.**
+
+Each bucket against its cut's reference, 60 s markout, per tick group: 20 comparisons at the 95% level, so about one false positive is expected; the pattern is read, not single cells. Benjamini–Hochberg at an FDR of 5% over all 20: 14 survive.
+
+| group | comparison (bucket − reference) | Δ 60 s markout (bps) [95% CI] | p | raw reading | survives BH | stock-days |
+|---|---|---|---|---|---|---|
+| large-tick | size:$2k–10k − < $2k | +0.58 [+0.14, +1.22] | 0.0020 | more informed | yes | 183 |
+| large-tick | size:$10k–50k − < $2k | +0.82 [+0.37, +1.45] | 0.0010 | more informed | yes | 183 |
+| large-tick | size:≥ $50k − < $2k | +0.94 [+0.57, +1.42] | 0.0010 | more informed | yes | 142 |
+| large-tick | sweep:the whole touch or more − less than the touch | +1.43 [+0.81, +2.29] | 0.0010 | more informed | yes | 183 |
+| large-tick | time:open 9:30–10:00 − midday 10:00–15:30 | +1.04 [+0.33, +2.19] | 0.0010 | more informed | yes | 183 |
+| large-tick | time:close 15:30–16:00 − midday 10:00–15:30 | -0.07 [-0.32, +0.24] | 0.5907 | no difference | no | 183 |
+| large-tick | vpin:50–90% − < 50% | +0.01 [-0.12, +0.16] | 0.9025 | no difference | no | 183 |
+| large-tick | vpin:≥ 90% − < 50% | -0.22 [-0.38, -0.07] | 0.0100 | less informed | yes | 182 |
+| large-tick | index:with the order − no move | +0.21 [-0.10, +0.49] | 0.1829 | no difference | no | 183 |
+| large-tick | index:against it − no move | +0.12 [-0.15, +0.38] | 0.4078 | no difference | no | 183 |
+| small-tick | size:$2k–10k − < $2k | +0.15 [+0.03, +0.31] | 0.0110 | more informed | yes | 197 |
+| small-tick | size:$10k–50k − < $2k | +0.54 [+0.26, +0.98] | 0.0010 | more informed | yes | 197 |
+| small-tick | size:≥ $50k − < $2k | +0.98 [+0.47, +1.70] | 0.0010 | more informed | yes | 165 |
+| small-tick | sweep:the whole touch or more − less than the touch | +0.66 [+0.48, +0.86] | 0.0010 | more informed | yes | 197 |
+| small-tick | time:open 9:30–10:00 − midday 10:00–15:30 | +2.15 [+1.34, +3.16] | 0.0010 | more informed | yes | 197 |
+| small-tick | time:close 15:30–16:00 − midday 10:00–15:30 | -0.65 [-0.90, -0.45] | 0.0010 | less informed | yes | 197 |
+| small-tick | vpin:50–90% − < 50% | +0.07 [-0.01, +0.17] | 0.0980 | no difference | no | 197 |
+| small-tick | vpin:≥ 90% − < 50% | +0.13 [-0.19, +0.48] | 0.4368 | no difference | no | 196 |
+| small-tick | index:with the order − no move | +0.48 [+0.19, +0.75] | 0.0040 | more informed | yes | 197 |
+| small-tick | index:against it − no move | +0.26 [+0.04, +0.54] | 0.0130 | more informed | yes | 197 |
+<!-- /AUTO:informedness_reading -->
+
+**What it says.**
+- **Market orders are informed on average.** The mid moves their way by
+  +3.07 bps after 60 s on large-tick stocks and +2.02 bps on small-tick
+  ones. Most of it comes within the first second (+2.67 and +1.65). This
+  is the market-wide side of our maker's adverse selection.
+- **14 of the 20 pre-declared comparisons have an interval excluding 0,
+  and all 14 survive Benjamini–Hochberg at an FDR of 5%.** About one false
+  positive was expected at the raw 95% level. The pattern is clear enough
+  that the correction removes none.
+
+Which orders are more informed, within the same stock-day:
+- **Larger orders**, step by step in both tick groups. Orders of $50k or
+  more carry +0.94 bps more than those under $2k on large-tick stocks,
+  and +0.98 on small-tick ones.
+- **Sweeps**: orders that take the whole touch or more, +1.43 bps on
+  large-tick and +0.66 on small-tick stocks.
+- **The open**: 9:30–10:00 against midday, +1.04 bps on large-tick and
+  +2.15 on small-tick stocks.
+  - At the close, small-tick orders are less informed (−0.65); large-tick
+    ones do not differ.
+- **Not high VPIN.**
+  - On large-tick stocks, orders in the day's top 10% of VPIN-style
+    toxicity are slightly *less* informed (−0.22 [−0.38, −0.07]).
+  - On small-tick stocks they do not differ.
+  - This agrees with Stage 4, where widening on this measure did no
+    better than widening at random times.
+- **After an index move, on small-tick stocks only.** Orders after a
+  SPY/QQQ move in the previous 5 s are more informed than after none,
+  whichever way the index moved (with the order +0.48, against it +0.26).
+  Those intervals overlap, so the data do not show that the direction
+  matters. On large-tick stocks neither differs.
+
+**How to read the rankings below.** The ranked lines pool each bucket over
+whichever stock-days have it, so they mix stocks. The paired comparisons
+above are the reading.
+- On large-tick stocks, orders of $50k or more rank below orders under $2k
+  in the pooled list. Within the same stock-day they are +0.94 bps more
+  informed.
+- "VPIN warm-up" ranks near the top because the warm-up is the start of
+  the day (it ends after a median 17 to 19 minutes): it is the open under
+  another name.
+
+### By tick group
+
+<!-- AUTO:informedness_groups -->
+**large-tick.** 183 stock-days of 31 stocks, 2,033,666 market orders; median hidden share of market-order volume 2.6%.
+
+- All market orders: 1 s +2.67 [+1.80, +3.72]; 5 s +2.81 [+1.87, +4.00]; 60 s +3.07 [+1.94, +4.58] bps.
+- Trade types ranked by their 60 s markout (most informed first): vpin warm-up +3.98; sweep the whole touch or more +3.92; time open 9:30–10:00 +3.86; size $10k–50k +3.63; size $2k–10k +3.39; odd_lot 100 sh or more +3.19; index with the order +3.05; index against it +2.96; odd_lot odd lot (< 100 sh) +2.86; vpin 50–90% +2.84; index no move +2.84; vpin < 50% +2.83; time midday 10:00–15:30 +2.82; size < $2k +2.81; time close 15:30–16:00 +2.75; size ≥ $50k +2.68; vpin ≥ 90% +2.54; sweep less than the touch +2.49.
+
+**small-tick.** 197 stock-days of 33 stocks, 2,603,354 market orders; median hidden share of market-order volume 10.2%.
+
+- All market orders: 1 s +1.65 [+1.30, +2.06]; 5 s +1.84 [+1.45, +2.32]; 60 s +2.02 [+1.56, +2.67] bps.
+- Trade types ranked by their 60 s markout (most informed first): vpin warm-up +4.36; time open 9:30–10:00 +4.01; size ≥ $50k +2.64; size $10k–50k +2.40; sweep the whole touch or more +2.36; odd_lot 100 sh or more +2.14; index with the order +2.08; size $2k–10k +2.01; odd_lot odd lot (< 100 sh) +1.90; vpin ≥ 90% +1.88; index against it +1.86; time midday 10:00–15:30 +1.86; size < $2k +1.86; vpin 50–90% +1.83; vpin < 50% +1.76; sweep less than the touch +1.70; index no move +1.61; time close 15:30–16:00 +1.22.
+
+**stress.** 6 stock-days of 1 stocks, 96,599 market orders; median hidden share of market-order volume 24.7%.
+
+- All market orders: 1 s +2.86; 5 s +3.82; 60 s +4.50 bps.
+- Trade types ranked by their 60 s markout (most informed first): vpin ≥ 90% +8.24; size ≥ $50k +7.49; sweep the whole touch or more +6.05; index with the order +5.17; vpin 50–90% +5.15; odd_lot 100 sh or more +4.87; size $10k–50k +4.87; time midday 10:00–15:30 +4.82; index against it +4.54; time open 9:30–10:00 +4.24; vpin < 50% +4.22; odd_lot odd lot (< 100 sh) +4.10; size $2k–10k +4.09; index no move +3.75; size < $2k +3.60; sweep less than the touch +3.53; time close 15:30–16:00 +2.72; vpin warm-up -15.32.
+
+Every bucket at 1, 5 and 60 s, with volume-weighted means: `outputs/informedness/summary.md`.
+<!-- /AUTO:informedness_groups -->
+
+### Per stock-day: Kyle's lambda, PIN, and our adverse selection
+
+<!-- AUTO:informedness_per_stock_day -->
+Kyle's lambda: OLS slope of the 5-s log mid change (bps) on signed market-order dollar volume ($100,000), with an intercept. PIN: EKOP maximum likelihood on the day's 26 15-minute periods (Lin–Ke likelihood, Yan–Zhang starts). **Caveat:** intraday PIN with large counts is weakly identified; descriptive only.
+
+| group | stock-days | lambda quartiles (bps per $100k) | PIN quartiles | PIN at a boundary | PIN fits flagged not converged (BFGS) |
+|---|---|---|---|---|---|
+| large-tick | 183 | 1.194 / 3.443 / 13.399 | 0.130 / 0.168 / 0.208 | 0 | 154 |
+| small-tick | 197 | 0.903 / 2.514 / 7.092 | 0.112 / 0.145 / 0.176 | 0 | 165 |
+| all but the stress case | 380 | 1.080 / 2.990 / 9.988 | 0.120 / 0.151 / 0.191 | 0 | 319 |
+
+'Not converged' is BFGS's flag: it stops with 'precision loss' when the likelihood's scale (thousands of trades a period) leaves its gradient test unmet. **Post-hoc check** (added after the first run): Nelder–Mead restarted from each of the 386 fits raises the log likelihood by at most 5.9e-05 and moves PIN by at most 9.7e-05 (median 7.3e-07), so the fits sit at (local) optima all the same.
+
+Spearman rank correlation with our maker's adverse selection (the universe headline, 60 s), across stock-days, 95% cluster-bootstrap intervals over stocks:
+
+| group | measure | rho [95% CI] | stock-days |
+|---|---|---|---|
+| large-tick | lambda vs adverse_bps | +0.90 [+0.77, +0.96] | 183 |
+| large-tick | lambda vs adverse_over_effective | +0.28 [+0.06, +0.46] | 183 |
+| large-tick | PIN vs adverse_bps | +0.31 [+0.10, +0.49] | 183 |
+| large-tick | PIN vs adverse_over_effective | -0.11 [-0.26, +0.03] | 183 |
+| small-tick | lambda vs adverse_bps | +0.73 [+0.52, +0.84] | 197 |
+| small-tick | lambda vs adverse_over_effective | +0.24 [+0.06, +0.39] | 197 |
+| small-tick | PIN vs adverse_bps | +0.18 [+0.06, +0.32] | 197 |
+| small-tick | PIN vs adverse_over_effective | +0.03 [-0.07, +0.13] | 197 |
+| all but the stress case | lambda vs adverse_bps | +0.78 [+0.65, +0.86] | 380 |
+| all but the stress case | lambda vs adverse_over_effective | +0.21 [+0.06, +0.36] | 380 |
+| all but the stress case | PIN vs adverse_bps | +0.20 [+0.05, +0.33] | 380 |
+| all but the stress case | PIN vs adverse_over_effective | -0.09 [-0.18, -0.01] | 380 |
+<!-- /AUTO:informedness_per_stock_day -->
+
+**What it says.**
+- **Kyle's lambda ranks stock-days much as our maker's adverse selection
+  does.** In bps of price, ρ = +0.78 [+0.65, +0.86]. Both are in bps, so a
+  stock whose price moves more per trade scores high on both. Taken as a
+  share of the effective half-spread, which removes that scale, ρ falls
+  to +0.21 [+0.06, +0.36].
+- **PIN tracks it weakly.** ρ = +0.20 in bps, and −0.09 [−0.18, −0.01] as
+  a share of the effective half-spread.
+- **PIN is a weak measure here.** Intraday PIN on 26 periods of thousands
+  of trades is weakly identified, as declared before the run. BFGS flagged
+  most fits as not converged. The post-hoc check above shows they sit at
+  optima all the same, so the flag is not the weakness.
+
 ## Selection check: a day run with its own top 50
 
 The fixed list was chosen on 2019-07-30. Days before that date therefore carry
@@ -1194,10 +1359,11 @@ Every number in this report should be read with these limitations in mind.
 
 1. **The headline's calibration is in-sample.** Each stock-day is
    calibrated on that same day: the quotes sit at the day's median touch
-   half-spread, with a linear inventory skew. Stage 6 reruns 288
-   stock-days with the previous sample day's parameters, and the
-   conclusion still holds (see Stage 6). Those days are 12 to 125 days
-   apart, so this is not a day-to-day walk-forward.
+   half-spread, with a linear inventory skew. Stage 6 reruns 336
+   stock-days with the previous sample day's parameters. The conclusion
+   still holds on 319 of the 331 non-stress ones, with slightly more
+   adverse selection (see Stage 6). Those days are 12 to 125 days apart,
+   so this is not a day-to-day walk-forward.
 2. **The mid is the venue's own.** Markouts and the mid use Nasdaq's book
    only, not the consolidated best bid and offer across all exchanges.
 3. **No fees or rebates by default.** The headline results carry no exchange

@@ -172,28 +172,30 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
    1 s to 300 s. tau = the queue-model holding time (6.7 s / 9.0 s).
 4. Toxicity-aware quoting + the ON/OFF ablation (`sim.use_toxicity`, OFF by
    default; spec pre-registered in docs/02). ✅ Built, tested, measured on the
-   13-stock basket and 333 top-50 stock-days (7 days); the regression check
+   13-stock basket and 380 top-50 stock-days (8 days); the regression check
    passes. Result: widening in the day's top 10% of VPIN-style toxicity cuts
-   fills by ~3-12% but leaves the per-fill split unchanged (Δ realized
-   +0.006 bps [−0.021, +0.044] across stock-days); dollar PnL and drawdown
-   improve only because fewer losing fills are taken (PnL per traded notional
-   +0.016 bps, n.s.). A random-timing control (added after the results,
-   labelled post-hoc) shuffles the same widening in time: timed − random is
-   0 on every measure (Δ adverse/effective +0.001 [−0.008, +0.008]), so there
+   fills by 7.6% (8.9% large-tick, 4.3% small-tick) but leaves the per-fill
+   split unchanged (Δ realized +0.004 bps [−0.020, +0.038] across
+   stock-days); dollar PnL and drawdown improve only because fewer losing
+   fills are taken (PnL per traded notional +0.006 bps, n.s.). A
+   random-timing control (added after the results, labelled post-hoc)
+   shuffles the same widening in time: timed − random is 0 on every measure
+   (Δ adverse/effective −0.002 [−0.010, +0.005]), so there
    is no evidence the detector's timing matters. See
    `outputs/robustness/universe/summary.md`.
 5. Microstructure signal + reservation-price skew + its ablation
    (`sim.use_signal`, OFF by default; spec pre-registered in docs/02). ✅
-   Built, tested, measured on the 13-stock basket and 333 top-50 stock-days;
-   the regression check passes. Step 1: the microprice predicts the mid
-   (slope 0.16–0.41 at 1–60 s, event-time hit 60.7%; the 10-min lagged
-   placebo is about 0). Step 2: the skew does not improve the fills.
-   Signal − placebo raises adverse/effective by +0.30 [+0.19, +0.43] and
-   lowers the realized half-spread by 0.64 bps, with fills 792k → 391k. The
+   Built, tested, measured on the 13-stock basket and 380 top-50 stock-days
+   (8 days); the regression check passes. Step 1: the microprice predicts
+   the mid (slope 0.17–0.41 at 1–60 s, event-time hit 60.6%; the 10-min
+   lagged placebo is about 0). Step 2: the skew does not improve the fills.
+   Signal − placebo raises adverse/effective by +0.30 [+0.19, +0.42] and
+   lowers the realized half-spread by 0.61 bps, with fills 923k → 470k. The
    skew backs off the side the move is headed to. Its dollar PnL gain on
    large-tick stocks is only from fewer losing fills, and it loses on
    small-tick stocks. A descriptive queue-position diagnostic (after the
-   results, reading pre-declared): on large-tick stocks the skew moves fills
+   results, reading pre-declared, on the 7 declared days): on large-tick
+   stocks the skew moves fills
    to the back of the queue (+15 points), but back fills are not worse
    (back − front −0.46 bps [−3.17, +1.08]), so the "back of the queue"
    explanation stays a hypothesis, partly supported. The shift explains
@@ -201,26 +203,29 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
    fills and is unexplained. Stage 5b (imbalance-timed cancels) was dropped;
    2020-01-30 is an ordinary day.
 6. **Walk-forward validation** (spec pre-registered in docs/02; supersedes
-   `docs/04`'s grid). ✅ Built, tested, measured on 6 test days (each trained
-   on the previous sample day, 12 to 125 days earlier): 288 out-of-sample
-   stock-days, every in-sample run reproducing its record. Reading
-   (pre-declared): the result does not depend on calibrating on the day
-   itself. On the 284 non-stress stock-days, out-of-sample − in-sample is
-   realized −0.024 bps [−0.110, +0.059] and adverse/effective +0.025
-   [−0.001, +0.052]; the conclusion holds in 272 / 284 (278 in sample).
-   Small-tick stocks alone: adverse/effective +0.050 [+0.019, +0.081], with
-   more fills. h is the stable parameter (median ratio 1.000); tau, gamma
-   and sigma drift. VXX (VXXB earlier), LK and BYND were skipped on 07-30
-   (no earlier day); 2020-01-30 is still to come (trained on 12-30).
+   `docs/04`'s grid). ✅ Built, tested, measured on all 7 test days (each
+   trained on the previous sample day, 12 to 125 days earlier): 336
+   out-of-sample stock-days, every in-sample run reproducing its record.
+   Reading (pre-declared): out-of-sample calibration CHANGES the result in
+   one measure, against the maker. On the 331 non-stress stock-days,
+   out-of-sample − in-sample adverse/effective is +0.038 [+0.013, +0.064]
+   (about 2% of its level); realized +0.002 bps [−0.063, +0.067] and net
+   PnL −0.031 bps [−0.137, +0.068] do not move; the conclusion holds in
+   319 / 331 (325 in sample). On the first 6 test days the interval just
+   included 0 (+0.025 [−0.001, +0.052]); 2020-01-30, the seventh (declared
+   in advance), moved it. Small-tick stocks alone: +0.074 [+0.041, +0.107],
+   with more fills; large-tick unchanged. h is the stable parameter (median
+   ratio 1.000); tau, gamma and sigma drift. VXX (VXXB earlier), LK and
+   BYND were skipped on 07-30 (no earlier day).
 7. **Square-root-law + propagator inventory unwind** (`sim.unwind_cost`,
    accounting only, linear by default; spec pre-registered in docs/02). ✅
-   Built, tested, measured on 338 stock-days (7 days). Every linear charge
+   Built, tested, measured on 386 stock-days (8 days). Every linear charge
    matches its record, and the propagator is fitted on every stock-day.
    Reading (pre-declared): every model matters, lowering net PnL with an
    interval excluding 0, but by little. The primary sqrt law (Y = 1) gives
-   −0.031 bps of traded notional [−0.060, −0.010], about 2% of the
-   headline's −1.69; the propagator gives −0.036. The maker ends nearly
-   flat (median $9,260, 0.009% of the day's volume). No sign flips under
+   −0.029 bps of traded notional [−0.055, −0.011], about 2% of the
+   headline's −1.69; the propagator gives −0.034. The maker ends nearly
+   flat (median $8,853, 0.009% of the day's volume). No sign flips under
    Y = 1 or the propagator. The headline stays linear. An RL maker is
    future work.
 - **A–S paper checks** (AS-1 to AS-3, spec pre-registered in docs/02; options
@@ -238,6 +243,16 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
   with more inventory (+$83,673 [+53,590, +111,189] of |q_T|), because
   its skew fades to 0 at the close. The headline keeps the closed-form,
   infinite-horizon quotes.
+- **Informedness map** (descriptive, no strategy; spec pre-registered in
+  docs/02). ✅ Run 2026-12-15 on the 8 days (380 stock-days, 4.6 million
+  market orders). Market orders are informed on average (+3.07 / +2.02 bps
+  at 60 s, large- / small-tick). 14 of the 20 pre-declared comparisons
+  exclude 0 and all 14 survive Benjamini–Hochberg. More informed: larger
+  orders, sweeps, the open. Not high VPIN: on large-tick stocks it is
+  slightly less informed (−0.22 bps). Kyle's lambda ranks stock-days like
+  our adverse selection in bps (ρ +0.78) but weakly as a share of the
+  spread (+0.21); PIN barely. No strategy may use it until pre-registered
+  and tested on held-out December data.
 
 A stage is DONE only when its tests pass AND its result is reproducible from a
 single command. See `docs/06-testing.md`.

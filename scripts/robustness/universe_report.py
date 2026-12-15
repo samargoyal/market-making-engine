@@ -903,13 +903,15 @@ def walk_forward_lines(rows: list[dict]) -> tuple[list[str], dict]:
                if moved else "the result **does not depend** on calibrating on the day itself: "
                "out-of-sample − in-sample includes 0 for adverse selection / effective half-spread and "
                "for the realized half-spread")
+    gaps = sorted({_gap_days(r["wf_previous_date"], r["date"]) for r in wf if r.get("wf_previous_date")})
+    apart = f"{gaps[0]} to {gaps[-1]} days apart" if gaps else "apart by an unknown gap"
     lines = [
         "### Stage 6: walk-forward", "",
         "Pre-registered in docs/02 before any Stage 6 run (`scripts/robustness/walk_forward.py`). Each "
         "test stock-day runs with the calibrated parameters of the previous sample day (sigma, gamma, "
         "kappa, A, tau; read from that day's universe record), unchanged; without one, the median of its "
         "earlier days (listed). Sizing comes from the test day's opening mid. Nothing is chosen by PnL. "
-        "**The sample days are one to two months apart**, so this tests whether parameters fitted in "
+        f"**The train and test days are {apart}**, so this tests whether parameters fitted in "
         "one month's market carry over to another's. Means over stock-days with 95% cluster-bootstrap "
         "intervals over stocks; per stock-day, 'lower / higher' counts its paired block-bootstrap "
         "interval excluding 0 that way.", "",

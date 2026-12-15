@@ -333,6 +333,9 @@ intervals".
   Timed − random is indistinguishable from 0 on adverse selection, realized
   half-spread and PnL. The regression check passed again with it (4 of 4
   identical), and every earlier Stage 4 number re-ran byte-identical.
+- **2026-12-15:** 2020-01-30 added: 8 days, 380 stock-days. Both readings
+  unchanged (Δ realized +0.004 bps [−0.020, +0.038]; timed − random Δ
+  adverse/effective −0.002 [−0.010, +0.005]).
 
 ## Stage 5 — Microstructure signal + skew
 - `signals.microprice_signal` → reservation-price skew; its own ablation.
@@ -355,6 +358,9 @@ intervals".
   side of worse fills. It cuts fills by about half. Dollar PnL improves on
   large-tick stock-days only because fewer losing fills are taken. Numbers:
   `outputs/robustness/report.md` and the universe summary.
+- **2026-12-15:** 2020-01-30 added: 8 days, 380 stock-days. Reading
+  unchanged: signal − placebo adverse/effective +0.30 [+0.19, +0.42]. The
+  queue-position diagnostic stays on its 7 declared days.
 - **Diagnostic (2026-12-14, descriptive, after the results; pre-declared
   reading in docs/02):** the queue position of every OFF and signal fill on
   the 7 days. On large-tick stocks the skew moves fills to the back of the
@@ -377,33 +383,34 @@ intervals".
 - `validation.py` + `scripts/walk_forward.py` per the Stage 6 primary spec
   in docs/02 (pre-registered 2026-12-14; it supersedes docs/04's grid and
   objective), across the top-50 days we have: calibrate on prior days only,
-  test on the next. The days are one to two months apart, so this tests
+  test on the next. The days are 12 to 125 days apart, so this tests
   stability across different markets.
 - **Done when:** per-day out-of-sample table with train−test gap and parameter
   stability, measured and reported (no sign required of test-day PnL).
-- ✅ **Done 2026-12-15** on 6 test days (2019-03-27 … 2019-12-30, each
-  trained on the previous sample day): 288 out-of-sample stock-days, and all
-  291 in-sample runs reproduce their records.
-  - Pre-declared reading: the result does not depend on calibrating on the
-    day itself. All but the stress case: Δ realized −0.024 bps
-    [−0.110, +0.059]; Δ adverse/effective +0.025 [−0.001, +0.052].
-  - Small-tick alone: Δ adverse/effective +0.050 [+0.019, +0.081].
+- ✅ **Done 2026-12-15** on all 7 test days (2019-03-27 … 2020-01-30, each
+  trained on the previous sample day): 336 out-of-sample stock-days, and
+  all 339 in-sample runs reproduce their records.
+  - Pre-declared reading: out-of-sample calibration CHANGES the result in
+    one measure, against the maker. All but the stress case: Δ
+    adverse/effective +0.038 [+0.013, +0.064]; Δ realized +0.002 bps
+    [−0.063, +0.067] and Δ net PnL −0.031 bps [−0.137, +0.068] do not move.
+  - On the first 6 test days the adverse interval just included 0
+    (+0.025 [−0.001, +0.052]); the seventh, 2020-01-30, moved it.
+  - Small-tick alone: Δ adverse/effective +0.074 [+0.041, +0.107].
   - Report: `outputs/robustness/report.md`, Stage 6.
-  - 2020-01-30 is added (trained on 2019-12-30) once its pipeline has run.
 
 ## Stage 7 — Square-root-law + propagator inventory unwind
 - Replace the linear terminal impact (`terminal_impact_bps`) with a
   square-root-law + propagator unwind cost, as an option, compared against the
   linear version. Spec pre-registered in docs/02 ("Phase 4 additions").
-- ✅ **Done 2026-12-15** on 338 stock-days (7 days), accounting only.
+- ✅ **Done 2026-12-15** on 386 stock-days (8 days), accounting only.
   - Every model lowers net PnL with an interval excluding 0 (the
-    pre-declared "matters"), but by little: Y = 1 gives −0.031 bps
-    [−0.060, −0.010] against a headline of −1.69. The propagator gives
-    −0.036.
+    pre-declared "matters"), but by little: Y = 1 gives −0.029 bps
+    [−0.055, −0.011] against a headline of −1.69. The propagator gives
+    −0.034.
   - No sign flips under Y = 1 or the propagator; two under Y = 2.
   - The headline stays linear.
   - Report: `outputs/robustness/report.md`, Stage 7.
-  - 2020-01-30 is added once its pipeline has run.
 
 ## Phase 4 additions (pre-registered 2026-12-14 in docs/02, in this order)
 1. Stage 7 (above).
@@ -442,6 +449,11 @@ intervals".
    Kyle's lambda and PIN per stock-day, and their correlation with our
    maker's adverse selection. No strategy may use it until a rule is
    pre-registered and tested on held-out December data.
+   - ✅ **Done 2026-12-15** on the 8 days (380 stock-days, 4.6 million
+     market orders). 14 of the 20 comparisons exclude 0, and all 14
+     survive Benjamini–Hochberg. More informed: larger orders, sweeps, the
+     open. High VPIN is not (large-tick: slightly less informed).
+   - Report: `outputs/robustness/report.md`, "The informedness map".
 5. **Stage 8: profitability attempt, pure market making, no rebates or fee
    income.** Three components, all fixed in docs/02 and designed on
    2019–20 only:
