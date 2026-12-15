@@ -1847,6 +1847,134 @@ evidence. A bug they reveal is fixed and committed before any December
 - The placebo's inputs are the strategy's inputs shifted by 600 s.
 - PnL reconciles, and the cap holds.
 
+#### Stage 8a: order-flow imbalance (OFI) as the fair value (pre-registered 2026-12-15, before any run; designed on 2019–20 only; evaluated ONLY on the December 2025 block)
+
+**Why:** Stage 8's fair value comes from another instrument (SPY/QQQ). A
+stock's own order flow at the touch is the other standard short-horizon
+predictor. Cont, Kukanov and Stoikov (2014) find that the mid's change over
+a short interval is roughly linear in the order-flow imbalance at the best
+quotes over that interval, divided by the touch depth. Stage 8a asks
+whether that imbalance, taken over the last 5 s and acted on through the
+reservation price, makes Stage 8's maker profitable. It is item 1a of the
+pre-submission plan (2026-12-15). Everything except the fair-value input
+is Stage 8 unchanged.
+
+**Option** (OFF by default): `sim.fair_value: etf` is Stage 8's default
+input. `ofi` replaces it with the OFI input (the primary). `etf+ofi` uses
+both (a variant, reported only). It is read only when `sim.cross_asset`
+is on. Selective quoting, the widening rule, calibration, fills, the
+linear 1 bp unwind and zero fees are Stage 8's.
+
+**OFI (level 1, Cont–Kukanov–Stoikov 2014).**
+- For two consecutive book states, n − 1 → n (consecutive rows of the
+  frame; row t is the book before step t), with best bid b, best ask a and
+  touch sizes qb, qa:
+  `e_n = 1{b_n >= b_{n-1}} qb_n - 1{b_n <= b_{n-1}} qb_{n-1} - 1{a_n <= a_{n-1}} qa_n + 1{a_n >= a_{n-1}} qa_{n-1}`.
+  `e_n = 0` if either state has an empty side or a crossed or locked touch.
+- The cumulative OFI `C(T)` is the sum of `e_n` over the book states up to
+  clock T. That state is the row `schema.mid_asof` uses at T: the first
+  row whose step happens after T.
+- **Input:** `x(T) = (C(T) - C(T - 5 s)) / D(T)`.
+  - `D(T)` is the median touch depth, `(qb + qa) / 2`, over the previous
+    300 s on the 1-s clock, as of each whole second. This is the same
+    clock and window as Stage 8's spread condition.
+  - If `D(T)` is NaN or 0, `x` is NaN and shifts nothing.
+  - The 5-s window and the 300-s depth window are fixed here, not tuned:
+    5 s is Stage 8's `w`, and 300 s its spread window.
+- **Shift:** the reservation price (both quotes) moves by
+  `beta_i * x * mid_i`, Stage 8's form.
+- **beta_i:** Stage 8's estimator unchanged, applied to the OFI input. It
+  is the OLS slope, through 0, of `log mid(s + 5) - log mid(s)` on
+  `x(s)`, on the 1-s clock from 10:00:00 to 15:50:00 of the previous
+  sample day. If that day is missing, it is the median of the stock's
+  earlier days; with none, the stock is excluded and listed.
+  - 2020-01-30 trains 2025-12-08, about six years earlier. That is stated
+    beside the result.
+  - The sign of beta is whatever the training day gives. If the lagged
+    imbalance reverts, the shift leans against it.
+- **ETFs** use their own OFI, like every other stock.
+- **The `etf+ofi` variant:** `(beta_etf * x_etf + beta_ofi * x_ofi) * mid`,
+  with the two betas from one two-regressor OLS through 0 on the same
+  clock and training day.
+
+**Step 1, predictive power (reported first, like Stage 8 step 1).**
+- At horizons 1, 5, 10, 30 and 60 s:
+  - the in-day slope of the forward log mid change on `x`;
+  - the out-of-sample hit rate of `sign(beta_prior * x)` against the
+    forward mid move, over decisions from 10:10 to 15:50 with `x != 0`, a
+    finite non-zero `beta_prior` and a non-zero move.
+- The placebo is `x` taken 10 minutes earlier. There is a cluster
+  bootstrap over stocks (2000 replicates, seed 0).
+- Reading, at `h = 5 s`: the signal predicts out of sample if the hit
+  rate's interval excludes 50% and the per-stock-day difference hit −
+  placebo hit has an interval above 0. Step 2 runs either way.
+- Data: the 2019–20 days as design data (each day's beta from the
+  previous sample day), and the December days as the evaluation.
+
+**Runs on each December 2025 stock-day** (same calibration and fills as
+OFF and Stage 8):
+- Stage 8a (`sim.fair_value: ofi`);
+- **its time-shifted placebo:** Stage 8a with `x` and both selection
+  conditions taken 10 minutes earlier, and the same widening. It stays
+  out before 10:10.
+- The `etf+ofi` variant (reported only).
+- OFF and Stage 8 come from Stage 8's runs on the same stock-days.
+
+**Groups:** ETFs (SPY, QQQ, IWM), large-tick, small-tick; the stress
+case apart. These are Stage 8's groups.
+
+**PASS RULE, fixed now (per group, no rebates or fees): Stage 8's rule
+unchanged.** Stage 8a passes in a group if the group's mean net PnL per
+traded notional (bps) is above 0 with a 95% interval that excludes 0.
+- The mean is over stock-days with at least 30 fills.
+- The interval is the cluster bootstrap over stocks (2000 replicates,
+  seed 0), or Stage 8's ETF rule for a group with fewer than 10 stocks.
+- **Multiple testing:** these three group comparisons join the December
+  family (one Benjamini–Hochberg at q = 0.05 at the freeze, pre-registered
+  above). The `etf+ofi` variant is not in the family.
+
+**Reported beside the pass rule:**
+- Stage 8a − placebo, Stage 8a − Stage 8 and Stage 8a − OFF, each on:
+  - net PnL per traded notional;
+  - the realized half-spread;
+  - adverse selection / effective half-spread;
+  - fills, with paired intervals.
+- The share of time quoting, dollar PnL and maximum drawdown, and the
+  result with Stage 7's `sqrt` unwind.
+- If Stage 8a passes in a group but its placebo also has an interval
+  above 0 there, the report says the profit does not come from the
+  timing of the signal.
+
+**Design data (2019–20 only):**
+- step 1 on the eight 2019–20 days;
+- OFF, Stage 8a and its placebo on the 13-stock basket on 2019-07-30.
+
+These check the mechanics:
+- no look-ahead in `x`;
+- PnL reconciles and the cap holds;
+- it stays out before 10:10.
+
+They are reported as design data, not evidence. A bug they reveal is fixed
+and committed before any December result of Stage 8a.
+
+**Tests:**
+- `e_n` on hand-made book pairs, one per case: bid up, bid unchanged with
+  a size change, bid down, the same three for the ask, and an invalid
+  book.
+- `C(T)` and `x(T)` on a hand-made frame, including events that share a
+  timestamp.
+- No look-ahead: changing the book after T changes neither `x(T)` nor
+  `D(T)`.
+- beta recovers the true slope on a simulated pair.
+- `sim.fair_value: etf` reproduces Stage 8 exactly, and with
+  `sim.cross_asset` off the option changes nothing (OFF exactly).
+- PnL reconciles, and the cap holds.
+
+**Code:** `mm_engine/ofi.py` (pure functions: `e_n`, the cumulative OFI,
+the as-of input `x`, the rolling depth), and the input switch in the
+Stage 8 runner (`scripts/robustness/stage8.py`). The simulator is
+unchanged: the OFI input arrives through Stage 8's existing `shift`.
+
 ## Config (`config.yaml`)
 See `config.yaml.example`. Sections:
 - `data`: source + per-source params. `data.lobster` adds `tick_size`; relative
