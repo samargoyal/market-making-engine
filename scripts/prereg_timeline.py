@@ -51,7 +51,8 @@ ENTRIES = (
     ("December 2025 block (preliminary)", ("0727eee", "795d39b"), (None,), ""),
     ("Data rule: VXXB mapped to VXX on 2019-03-27", ("29ff692", "9891e34"), ("f8b3fd4",),
      "29ff692: the rule (VXXB first not mapped); 9891e34: the mapping decision, before any rerun"),
-    ("Stage 5 signal delay (after the Stage 5 results; descriptive)", ("8ef631e",), (None,), ""),
+    ("Stage 5 signal delay (after the Stage 5 results; descriptive)", ("8ef631e", "2d3935e"), (None,),
+     "2d3935e: approval; the share moved during the delay shown as its own table (reported only)"),
 )
 
 
