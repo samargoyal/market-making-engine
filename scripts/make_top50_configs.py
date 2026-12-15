@@ -172,6 +172,11 @@ def main(argv=None) -> int:
             "  retired:                 # fixed-list names gone by this day: excluded, not replaced\n"
             + "".join(f'    "{k}": "{v}"\n' for k, v in RETIRED.items())
             + "  archive_parquet: true", 1)
+        # Stage 6 within the December block: trained on December days only (docs/02)
+        block = "[" + ", ".join(f'"configs/top50/{d}.yaml"' for d in RECENT_DAYS) + "]"
+        text = re.sub(r"^(  oos_config:.*\n)", lambda m: m.group(1) + f"  walk_forward_configs: {block}"
+                      "   # Stage 6 within the December block: no 2019-20 day trains a December day\n",
+                      text, count=1, flags=re.M)
         path = OUT / f"{date}.yaml"
         write_if_changed(path, text)
         print(f"{path.relative_to(REPO_ROOT)}: recent-era spot check, renames {RENAMES}")

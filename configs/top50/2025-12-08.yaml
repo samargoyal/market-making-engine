@@ -168,6 +168,7 @@ robustness:                # scripts/robustness/*.py (Phase 2); outputs under ou
     afternoon: [50400, 57600]            # 14:00-16:00
   trim_seconds: 900                      # the trimmed run drops the first and last 15 min
   oos_config: null  # out_of_sample.py: the next available day
+  walk_forward_configs: ["configs/top50/2025-12-08.yaml", "configs/top50/2025-12-09.yaml", "configs/top50/2025-12-10.yaml", "configs/top50/2025-12-11.yaml", "configs/top50/2025-12-12.yaml", "configs/top50/2025-12-16.yaml", "configs/top50/2025-12-17.yaml", "configs/top50/2025-12-18.yaml"]   # Stage 6 within the December block: no 2019-20 day trains a December day
   signal:                               # Stage 5 (docs/02, pre-registered)
     horizons: [1, 5, 10, 30, 60]       # s: the signal's predictive power for the mid
     grid_seconds: 1.0                  # clock grid of the predictive regressions
