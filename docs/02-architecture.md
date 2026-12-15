@@ -1094,7 +1094,9 @@ option is added.
 - Each download starts only if 10 GB stays free after it.
 - No raw file is deleted without the user's OK, file by file.
 - Processing starts only after Stage 7 is done. The block is whatever days
-  are processed by the freeze, 2026-12-17.
+  are processed by the freeze, 2026-12-17. (Moved to the end of 2026-12-18
+  on 2026-12-15, before any December result: see "December strategy
+  tests: one multiple-testing correction" below.)
 
 **Stocks:** the 2019 fixed top-50 list (`scripts/make_top50_configs.py`).
 - A renamed stock is mapped to its new ticker (FB → META). Any other
@@ -1146,6 +1148,68 @@ the Stage 4–5 options) and Stage 7.
   test day's open, the same comparisons and the same reading.
 - It is reported as day-to-day persistence, next to the main block's
   month-apart result. No 2019–20 day trains a December day.
+
+#### December strategy tests: one multiple-testing correction (pre-registered 2026-12-15, before any December result)
+
+User decision of 2026-12-15, approved as proposed. It was committed before
+any December result existed: the first December day, 2025-12-08, was
+still downloading.
+
+**Why.** Several strategies are judged on the December block alone, which
+will be one to three days by the freeze. Each pass rule asks for a 95%
+interval that excludes 0. With many such rules, some would pass by chance.
+One correction is fixed now, for all of them together.
+
+**The family:** every pre-declared December pass comparison of every
+strategy evaluated by the freeze.
+- Queue-priority quoting, two comparisons: (a) sticky − placebo of
+  adverse selection / effective half-spread; (b) sticky − OFF of net PnL
+  per traded notional.
+- Stage 8, three comparisons: net PnL per traded notional in each group
+  (ETFs, large-tick, small-tick). The stress case is reported apart and is
+  not in the family.
+- Each new strategy's primary comparisons, as its own spec declares them,
+  if it runs by the freeze: the Stage 8 variants (OFI fair value; Hawkes
+  and resilience stay-out), the taker on extreme imbalance,
+  imbalance-timed cancels and new-level joining, and the cross-entropy
+  policy-search maker.
+- Not in the family: the descriptive readings (the December headline,
+  Stage 6 within the block, Stage 7, Stage 8 step 1), tick-group
+  breakdowns, variants, and everything reported beside a pass rule. A
+  strategy that has not run by the freeze is not in the family.
+
+**p-values:** one-sided, in the direction of the pass rule, from the same
+bootstrap replicates that give the pass rule's interval: the cluster
+bootstrap over stocks (2000 replicates, seed 0), or, for a group under
+the ETF rule, its 300-s block replicates.
+- p = (1 + replicates on the wrong side of 0) / 2001. A replicate exactly
+  at 0 counts as the wrong side.
+- Example: Stage 8's rule asks for a mean above 0, so its wrong side is
+  ≤ 0. Queue-priority (a) asks for a reduction, so its wrong side is ≥ 0.
+
+**Correction:** Benjamini–Hochberg at q = 0.05 over the whole family.
+- It is computed once, at the freeze (the end of 2026-12-18), on the
+  December days processed by then.
+- A strategy passes after correction only if every condition of its pass
+  rule survives: for queue priority both (a) and (b); for Stage 8, per
+  group, its one comparison.
+
+**Reporting.** Beside each raw interval and raw verdict, the report gives
+the p-value, the BH-adjusted p-value and the verdict after correction.
+- The raw verdicts and the pass rules do not change.
+- One table lists the family size m and every member.
+
+**The freeze** moves to the end of 2026-12-18 (user decision of
+2026-12-15, before any December result). 2026-12-19 is write-up only.
+Whatever has not run and been tested by the freeze stays future work.
+
+**Code and tests.** `mm_engine.informedness.benjamini_hochberg` (the step-up
+rule the informedness map uses), plus a one-sided replicate p-value and
+BH-adjusted p-values. Tests:
+- BH on hand-computed examples: step-up, ties, adjusted p-values monotone
+  and at most 1;
+- the one-sided p from replicates, with ties at 0 counted against;
+- the direction taken from each pass rule.
 
 #### Queue-priority-aware quoting (designed on 2019 only; evaluated ONLY on the December 2025 block)
 
