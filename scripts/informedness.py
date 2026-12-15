@@ -86,8 +86,11 @@ def stock_day(cfg: dict, symbol: str, stress: bool, frames: dict) -> dict:
     open_mid = float(rec["backtest"]["sizing"]["open_mid"])
     adverse, effective = ours.get("adverse_selection"), ours.get("effective_half_spread")
     total = float(o["size"].sum())
+    # the fixed-list name (renames mapped, universe.ticker_map), so the cluster
+    # bootstrap keeps one stock across days; the day's ticker beside it
+    name = {str(k): str(v) for k, v in (cfg["universe"].get("ticker_map") or {}).items()}.get(symbol, symbol)
     return {
-        "symbol": symbol, "date": str(cfg["universe"]["date"]), "stress": stress,
+        "symbol": name, "ticker": symbol, "date": str(cfg["universe"]["date"]), "stress": stress,
         "tick_type": rec.get("tick_type"), "n_orders": int(o["size"].size),
         "hidden_volume_share": 1.0 - float(o["visible_size"].sum()) / total if total else math.nan,
         "index_inputs": [s for s in INDEX if s != symbol] if symbol in INDEX else list(INDEX),

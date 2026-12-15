@@ -66,12 +66,15 @@ def record_params(day_cfg: dict, name: str) -> tuple[dict | None, str | None]:
     from its universe record; (None, reason) without an ok one."""
     uni = day_cfg["universe"]
     ticker = {str(v): str(k) for k, v in (uni.get("ticker_map") or {}).items()}.get(name, name)
+    note = {str(k): str(v) for k, v in (uni.get("exclusion_notes") or {}).items()}.get(name)
     path = C.REPO_ROOT / uni["out_dir"] / f"{ticker}.json"
     if not path.is_file():
-        return None, C.run_error(path.with_name(f"{ticker}.run.json")) or "no universe result"
+        why = C.run_error(path.with_name(f"{ticker}.run.json")) or "no universe result"
+        return None, f"excluded: {note} (the run: {why})" if note else why
     rec = json.loads(path.read_text(encoding="utf-8"))
     if rec.get("status") != "ok":
-        return None, f"{rec.get('status')}: {rec.get('skip_reason')}"
+        why = f"{rec.get('status')}: {rec.get('skip_reason')}"
+        return None, f"excluded: {note} (the run: {why})" if note else why
     b = rec["backtest"]
     return {**{k: float(v) for k, v in b["calibration"].items() if k in PARAM_KEYS}, "tau": float(b["tau"])}, None
 

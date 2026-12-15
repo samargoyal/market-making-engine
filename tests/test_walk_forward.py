@@ -77,3 +77,17 @@ def test_renamed_tickers_match_by_their_fixed_list_name(W, tmp_path):
     assert W.fixed_name(days[1][1], "META") == "FB"
     assert W.train_params("2025-12-08", "FB", days)["primary"]["params"]["tau"] == 1.0
     assert W.record_params(days[1][1], "FB")[0]["tau"] == 2.0
+
+
+def test_a_renamed_ticker_trains_the_next_day_and_an_exclusion_note_is_the_reason(W, tmp_path):
+    """VXX traded as VXXB on 2019-03-27 (a rename, docs/02); on 2019-01-30 it
+    is excluded with the day's note."""
+    d0 = day(tmp_path, "2019-01-30", {"VXX": "skipped"})
+    d0[1]["universe"]["exclusion_notes"] = {"VXX": "VXXB not checked"}
+    days = [d0, day(tmp_path, "2019-03-27", {"VXXB": params(2.0)}, ticker_map={"VXXB": "VXX"}),
+            day(tmp_path, "2019-07-30", {"VXX": params(5.0)})]
+    assert W.train_params("2019-07-30", "VXX", days)["primary"]["params"]["tau"] == 2.0
+    skipped = W.train_params("2019-03-27", "VXX", days)["skipped"]
+    assert skipped == ("no saved calibration on any earlier day (previous day 2019-01-30: excluded: "
+                       "VXXB not checked (the run: skipped: export checks failed))")
+    assert W.train_params("2019-08-30", "VXX", days)["expanding"]["dates"] == ["2019-03-27", "2019-07-30"]

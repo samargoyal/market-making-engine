@@ -71,6 +71,50 @@ RETIRED = {
 }
 OWN_DAYS = ("2019-03-27",)  # days run again with their own top 50 (selection check)
 
+# 2019-20 days on which a fixed-list name traded under another ticker. Renames
+# of the SAME security only (docs/02): the Series B VXX note, the list's VXX
+# (picked by 2019-07-30 trades), traded as VXXB until it took the VXX ticker
+# on 2019-05-02. The original VXX note matured on 2019-01-30 and is not in
+# that day's stock directory. User decision 2026-12-15.
+DAY_RENAMES = {"2019-03-27": {"VXX": "VXXB"}}
+# Why a listed name is excluded on a day, where the run's own reason (e.g.
+# "not in the stock directory") does not say enough. Keyed by fixed-list name.
+EXCLUSION_NOTES = {
+    "2019-01-30": {
+        "VXX": "VXXB (the same note) not checked: the raw file was deleted before the mapping "
+               "decision and no stock-directory scan of this day exists; not re-downloaded",
+    },
+}
+
+
+def universe_keys(text: str, ticker_map: dict[str, str], retired: dict[str, str] | None = None,
+                  notes: dict[str, str] | None = None) -> str:
+    """Insert ``ticker_map`` {day ticker: fixed-list name}, ``retired`` and
+    ``exclusion_notes`` into the universe section (before archive_parquet);
+    each only when non-empty."""
+    for v in list((retired or {}).values()) + list((notes or {}).values()):
+        if '"' in v or "\\" in v:
+            raise ValueError(f"a reason must not contain quotes or backslashes: {v!r}")
+    keys = ""
+    if ticker_map:
+        keys += ("  ticker_map: {" + ", ".join(f'"{k}": "{v}"' for k, v in ticker_map.items())
+                 + "}   # day ticker: fixed-list name (renames only)\n")
+    if retired:
+        keys += ("  retired:                 # fixed-list names gone by this day: excluded, not replaced\n"
+                 + "".join(f'    "{k}": "{v}"\n' for k, v in retired.items()))
+    if notes:
+        keys += ("  exclusion_notes:         # why a listed name is excluded on this day (fixed-list name)\n"
+                 + "".join(f'    "{k}": "{v}"\n' for k, v in notes.items()))
+    return text.replace("  archive_parquet: true", keys + "  archive_parquet: true", 1) if keys else text
+
+
+
+def _rel(path: Path) -> Path:
+    """The path relative to the repo, for the log (as is when outside it)."""
+    try:
+        return path.relative_to(REPO_ROOT)
+    except ValueError:
+        return path
 
 
 def write_if_changed(path: Path, text: str) -> None:
@@ -159,19 +203,19 @@ def main(argv=None) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     for date, (itch, reference) in ({} if own_only else DAYS).items():
         path = OUT / f"{date}.yaml"
-        write_if_changed(path, config_text(template, date, itch, reference, symbols,
-                                           date == "2019-07-30"))
-        print(f"{path.relative_to(REPO_ROOT)}: {len(symbols)} symbols + stress {STRESS}")
+        ren = DAY_RENAMES.get(date, {})
+        text = config_text(template, date, itch, reference, [ren.get(s, s) for s in symbols],
+                           date == "2019-07-30", stress=[ren.get(s, s) for s in STRESS])
+        text = universe_keys(text, {new: old for old, new in ren.items()}, notes=EXCLUSION_NOTES.get(date))
+        write_if_changed(path, text)
+        print(f"{_rel(path)}: {len(symbols)} symbols + stress {STRESS}"
+              + (f", renames {ren}" if ren else ""))
     for date, itch in ({} if own_only else RECENT_DAYS).items():
         day = [RENAMES.get(s, s) for s in symbols if s not in RETIRED]
         stress = [RENAMES.get(s, s) for s in STRESS]
         text = config_text(template, date, itch, None, day, False, stress=stress)
-        tmap = {new: old for old, new in RENAMES.items()}
-        text = text.replace("  archive_parquet: true", "  ticker_map: {" + ", ".join(
-            f'"{k}": "{v}"' for k, v in tmap.items()) + "}   # day ticker: fixed-list name (renames only)\n"
-            "  retired:                 # fixed-list names gone by this day: excluded, not replaced\n"
-            + "".join(f'    "{k}": "{v}"\n' for k, v in RETIRED.items())
-            + "  archive_parquet: true", 1)
+        text = universe_keys(text, {new: old for old, new in RENAMES.items()}, retired=RETIRED,
+                             notes=EXCLUSION_NOTES.get(date))
         # Stage 6 within the December block: trained on December days only (docs/02)
         block = "[" + ", ".join(f'"configs/top50/{d}.yaml"' for d in RECENT_DAYS) + "]"
         text = re.sub(r"^(  oos_config:.*\n)", lambda m: m.group(1) + f"  walk_forward_configs: {block}"
@@ -179,7 +223,7 @@ def main(argv=None) -> int:
                       text, count=1, flags=re.M)
         path = OUT / f"{date}.yaml"
         write_if_changed(path, text)
-        print(f"{path.relative_to(REPO_ROOT)}: recent-era spot check, renames {RENAMES}")
+        print(f"{_rel(path)}: recent-era spot check, renames {RENAMES}")
     # The selection check: a day before 2019-07-30 run with its OWN top 50
     # (from that day's itchscan table, when present). No stress case: every
     # name is ranked by that day's own trades.
@@ -194,7 +238,7 @@ def main(argv=None) -> int:
         path.parent.mkdir(parents=True, exist_ok=True)
         write_if_changed(path, config_text(template, date, itch, None, own, False, stress=[],
                                            kind="top50_own", table=f"outputs/{table.name}"))
-        print(f"{path.relative_to(REPO_ROOT)}: that day's own top {len(own)}; "
+        print(f"{_rel(path)}: that day's own top {len(own)}; "
               f"{len(set(own) - set(ranked))} not in the fixed list")
     return 0
 

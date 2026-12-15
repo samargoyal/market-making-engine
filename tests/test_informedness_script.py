@@ -76,3 +76,17 @@ def test_run_day_aggregate_and_report(day, monkeypatch):
     text = "\n".join(mod.report(res, [saved["date"]]))
     assert "Benjamini–Hochberg" in text and "No quoting rule may use any of this" in text
     assert mod.run_day(str(cfg["universe"]["date"])) == path  # a finished day is not redone
+
+
+def test_a_renamed_ticker_is_clustered_under_its_fixed_list_name(day):
+    """universe.ticker_map: the row's symbol is the fixed-list name (one
+    stock across days in the cluster bootstrap), with the day's ticker."""
+    mod, cfg, _ = day
+    frames = {}
+    for s in ("SPY", "QQQ"):
+        df, _ = mod.load_day_frame(cfg, s)
+        frames[s] = (df["time"].to_numpy(dtype=float), df["mid"].to_numpy(dtype=float))
+    renamed = {**cfg, "universe": {**cfg["universe"], "ticker_map": {"AAA": "BBB"}}}
+    r = mod.stock_day(renamed, "AAA", False, frames)
+    assert r["symbol"] == "BBB" and r["ticker"] == "AAA"
+    assert mod.stock_day(cfg, "AAA", False, frames)["symbol"] == "AAA"

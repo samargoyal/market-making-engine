@@ -569,15 +569,22 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
             **queue_priority_fields(qpr_by.get(s["symbol"])),
             **paper_fields(rec),
         })
-    excluded = [{"date": date, "symbol": sym,
-                 "reason": exclusion_reason(
+    notes = {str(k): str(v) for k, v in (uni.get("exclusion_notes") or {}).items()}
+    excluded = [{"date": date, "symbol": listed.get(sym, sym),
+                 "reason": with_note(exclusion_reason(
                      C.run_error(C.REPO_ROOT / uni["out_dir"] / f"{sym}.run.json") or why
                      if why.startswith("no universe result") else why,
-                     _read(C.REPO_ROOT / uni["out_dir"] / f"{sym}.json"))}
+                     _read(C.REPO_ROOT / uni["out_dir"] / f"{sym}.json")), notes.get(listed.get(sym, sym)))}
                 for sym, why in boot.get("excluded", [])]
     excluded += [{"date": date, "symbol": sym, "reason": f"not run: {why}"}
                  for sym, why in (uni.get("retired") or {}).items()]
     return info, rows, excluded
+
+
+def with_note(reason: str, note: str | None) -> str:
+    """The day's exclusion note (``universe.exclusion_notes``) first, then the
+    run's own reason."""
+    return f"excluded: {note} (the run: {reason})" if note else reason
 
 
 def exclusion_reason(why: str, rec: dict | None) -> str:

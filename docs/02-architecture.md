@@ -987,11 +987,22 @@ option is added.
 - A renamed stock is mapped to its new ticker (FB → META). Any other
   rename is mapped only if that day's own stock directory shows the same
   company.
-- The ticker map (`universe.ticker_map`, `RENAMES`) is only for renames of
-  the same security, on every day. VXXB is not mapped to VXX (user decision,
-  2026-12-15). On a day whose stock directory has no VXX (2019-01-30,
-  2019-03-27), VXX is excluded with that reason, as WP is after its
-  acquisition.
+- The ticker map (`universe.ticker_map`; `RENAMES`, `DAY_RENAMES` in
+  `scripts/make_top50_configs.py`) is only for renames of the same
+  security, on every day, 2019–20 included. A name that is gone, merged or
+  acquired is excluded with its reason (WP after its acquisition).
+- **VXX (user decision 2026-12-15, from the record, not from results):**
+  - The list's VXX, picked by 2019-07-30 trades, is the Series B note. It
+    traded as VXXB until it took the VXX ticker on 2019-05-02. The original
+    VXX note matured on 2019-01-30 and is not in that day's stock directory.
+  - So on 2019-03-27, VXXB is mapped to VXX (`ticker_map: {VXXB: VXX}`),
+    converted from that day's raw file and run through the same checks.
+  - On 2019-01-30, VXX is excluded with a note
+    (`universe.exclusion_notes`). VXXB was not checked: the raw file was
+    deleted before the mapping decision, and no stock-directory scan of that
+    day exists. It is not re-downloaded.
+  - The 2019–20 numbers that move are regenerated. The report shows old
+    against new.
 - Names gone by then are excluded and listed with the reason (`RETIRED`).
 - A split keeps the ticker and needs no mapping, because quote size and
   cap are set in dollars at the day's open. Splits are listed for

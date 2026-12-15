@@ -60,6 +60,12 @@ def test_exclusion_reason_carries_the_evidence(U):
     assert U.exclusion_reason("skipped: x", None) == "skipped: x"
 
 
+def test_an_exclusion_note_comes_first_and_keeps_the_run_reason(U):
+    assert U.with_note("skipped: not in the file", None) == "skipped: not in the file"
+    assert U.with_note("skipped: not in the file", "VXXB not checked") == \
+        "excluded: VXXB not checked (the run: skipped: not in the file)"
+
+
 def test_a_miss_is_inconclusive_unless_its_intervals_contradict(U):
     base = {"conclusion_holds": False, "n_fills": 400, "realized": 0.001,
             "realized_ci": [-0.01, 0.02], "adverse": 0.01, "adverse_ci": [-0.001, 0.03]}
