@@ -1975,6 +1975,26 @@ the as-of input `x`, the rolling depth), and the input switch in the
 Stage 8 runner (`scripts/robustness/stage8.py`). The simulator is
 unchanged: the OFI input arrives through Stage 8's existing `shift`.
 
+**Implementation notes (2026-12-16, with the code, before any Stage 8a
+run):**
+- The switch is a separate runner, `scripts/robustness/stage8a.py`, that
+  imports Stage 8's runner and does not change it. The queued December
+  Stage 8 runs therefore execute an unchanged file. It reuses Stage 8's
+  mask, widening, evaluation, pass rule and step-1 pooling.
+- `sim.fair_value` is in `config.yaml.example`. The per-day configs gain
+  it at their next regeneration; their default `etf` is Stage 8's input.
+  They are not regenerated while runs read them.
+- Stage 8a's runs are Stage 8a, its placebo and the `etf+ofi` variant.
+  OFF and Stage 8 are read from Stage 8's runs on the same stock-days and
+  joined by date and stock.
+- The training day's spread in ticks, for the widening rule, is computed
+  in the Stage 8a day pass exactly as in Stage 8's (twice the calibrated
+  half-spread, in ticks).
+- The pool also writes each group's one-sided p-value for the December
+  family. It comes from the replicates that give the pass rule's interval:
+  `pass_rule_p`, with `multiple_testing.cluster_replicates`, or the ETF
+  rule's averaged block replicates.
+
 ## Config (`config.yaml`)
 See `config.yaml.example`. Sections:
 - `data`: source + per-source params. `data.lobster` adds `tick_size`; relative
