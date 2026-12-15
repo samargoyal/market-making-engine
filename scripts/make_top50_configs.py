@@ -49,10 +49,9 @@ DAYS = {
 # done in time. RENAMES maps a fixed-list name to the ticker it trades under on
 # those days; a name that merged, was acquired or delisted is NOT mapped (a
 # successor company is not the same stock) and is excluded with its reason.
-RECENT_DAYS = {
-    "2025-12-08": "data/raw/itch/S120825-v50/S120825-v50.txt.gz",
-    "2025-12-09": "data/raw/itch/S120925-v50/S120925-v50.txt.gz",
-    "2025-12-11": "data/raw/itch/S121125-v50/S121125-v50.txt.gz",
+RECENT_DAYS = {  # the 8 days approved for the block (docs/02); 2025-11-28, a half-day, skipped
+    f"2025-12-{d}": f"data/raw/itch/S12{d}25-v50/S12{d}25-v50.txt.gz"
+    for d in ("08", "09", "10", "11", "12", "16", "17", "18")
 }
 RENAMES = {"FB": "META"}  # Meta Platforms, ticker change of 2022-06-09
 # Not mapped, pending the day's own stock directory: FISV (Fiserv traded as FI

@@ -1,0 +1,169 @@
+# Phase 3 universe day 2025-12-18: the FIXED top-50 list by 2019-07-30 trades
+# (written by scripts/make_top50_configs.py from nasdaq_2019-07-30.yaml; edit that, not this).
+#   .venv/Scripts/python scripts/run_universe.py --config configs/top50/2025-12-18.yaml --itch-python PATH
+data:
+  source: synth            # synth | lobster (Stage 1) | databento | crypto
+  synth:                   # SYNTHETIC generator, not market data: label results as such
+    n: 20000
+    seed: 0
+    sigma: 0.001           # latent per-step price vol (price units). The touch then moves on
+                           # ~8% of steps (main-venue AAPL: ~6% of events), so queues can drain;
+                           # at 0.01 it moves on 63% and a queue model never fills
+    info_strength: 0.3     # 0 => uninformed flow (no adverse selection); 1 => fully informed
+    mo_rate: 2.0           # market orders per step, both sides together
+    s0: 100.0              # initial price
+    tick_size: 0.01        # the synthetic spread is always exactly one tick
+    depth_mean: 10.0       # mean resting size per side of the touch (lots)
+    mo_size_mean: 1.0      # mean market-order size (lots)
+  lobster:                 # set source: lobster and point these at your files
+    message_path: data/raw/lobster/SYMBOL_message_10.csv
+    orderbook_path: data/raw/lobster/SYMBOL_orderbook_10.csv
+    levels: 10             # must match the orderbook file (4*levels columns)
+    bin_events: 1          # messages per step; 1 = event time (exact queue flows)
+    tick_size: 0.01        # US equities >= $1; touch prices are checked against it
+  databento:
+    path: data/raw/databento/SYMBOL_mbo.dbn
+    symbol: AAPL
+
+quoter:                    # gamma, kappa, sigma are overwritten when calibration.enabled
+  gamma: 0.07              # per (price unit * inventory unit); see calibration
+  kappa: 250.0             # AS half-spread ~ 1/kappa = 0.004: just inside a half-cent touch, so
+                           # passive rounding lands on the touch (200 gives 0.005003: a tick behind)
+  sigma: 0.01              # price per sqrt(time unit), measured over `horizon`
+  # tau = the maker's measured inventory holding time (run_backtest prints it).
+  # With the queue model: ~9 steps on synth; 6.7 s AAPL / 9.0 s MSFT on the
+  # 2019-07-30 Nasdaq book (IntensityFill held 1 step / 1.5 s / 2.2 s).
+  # Under calibration only gamma depends on it (gamma*sigma^2*tau is pinned).
+  horizon: 9.0             # tau, in time units
+  mode: infinite           # infinite (all-day maker) | finite (horizon = session length)
+  model: as_approx         # AS-2 (docs/02): as_approx (our closed form) | glft_exact (needs quoter.glft)
+  signal_coef: 1.0         # Stage 5 primary spec (docs/02): the reservation price is centred on
+                           # the microprice; used only when sim.use_signal is on
+  min_half_spread: 0.002
+
+calibration:               # Stage 2: fit quoter + intensity fill to the loaded data (in-sample)
+  enabled: true
+  skew_spreads_at_half_cap: 1.0  # at |q| = max_inventory/2 the reservation price moves this many spreads
+  finite_reference: none   # AS-3 (docs/02): none | half_session (finite mode equal to the headline at mid-session)
+
+fill:
+  fill_model: queue        # queue (QueueCarryFill, Stage 3) | intensity (IntensityFill, the flow-blind baseline)
+  queue_mode: auto         # auto: order ids when the data has them (LOBSTER), else proportional | orders | proportional
+  seed: 1                  # seed for the fill model's RNG
+  intensity_A: 2.8         # fill intensity per step at zero distance (calibrated when enabled)
+  intensity_kappa: 250.0   # intensity decay per price unit (calibrated: = quoter.kappa)
+  intensity_probability: poisson  # AS-1 (docs/02): poisson 1-exp(-lambda dt) | linear min(1, lambda dt), the paper's
+  dt: 1.0                  # one step
+  # Realism options for the queue model's order mode, all off by default: best case for
+  # the maker on latency and post-only, hidden fills off (conservative). Measured on
+  # 2019-07-30 (outputs/robustness/realism/): latency and a requote interval hurt the
+  # maker on most stocks, the post-only share has a small mixed effect, and hidden
+  # fills HELP the maker on most stocks.
+  post_only_share: 1.0     # share of incoming limit orders at/through our price that are post-only (never trade with us); 1 = all
+  hidden_fills: false      # true: a hidden execution that would have reached our displayed price first fills us
+
+sim:
+  quote_size: 1.0
+  max_inventory: 50        # hard risk cap; null to disable (calibration needs it)
+  round_to_tick: true      # passive tick rounding + post-only quotes (the data's tick_size)
+  freeze_within_timestamp: true  # no re-quoting inside one matching event (same timestamp)
+  latency: 0.0             # seconds from seeing a state to our new quotes taking effect; 0 = instant (needs the freeze)
+  requote_interval: 0.0    # at most one quote decision per this many seconds; 0 = instant (needs the freeze)
+  open_hold: 40.0          # s after the first row with no resting quote: skips the opening release (docs/03)
+  use_signal: false        # Stage 5, OFF by default. ON = the pre-registered PRIMARY SPEC
+                           # (docs/02): never switched on results (scripts/robustness/microprice.py)
+  signal_threshold: 0.0    # zero the signal while |touch imbalance| < this; 0 = none (variant: 0.5)
+  signal_lag: 0.0          # >0 = the placebo: the signal of the book this long before; 0 = none
+  use_toxicity: false      # Stage 4, OFF by default. ON = the pre-registered PRIMARY SPEC
+                           # (docs/02): never switched on results (scripts/robustness/toxicity.py)
+  toxicity_window: 50      # trades in the VPIN-style imbalance window
+  toxicity_trigger: 0.9    # widen while toxicity is in the day's top 10% so far
+  toxicity_min_values: 1000  # warm-up: no trigger before 1,000 values that day (~20 windows)
+  toxicity_scale: 1.0      # half-spread x (1 + scale * toxicity) while triggered
+  toxicity_side: both      # both | hit (the pre-declared one-sided variant)
+  terminal_impact_bps: 1.0 # flat exit cost on the notional of |final inventory|
+  unwind_cost: linear       # Stage 7 (docs/02): linear (the flat charge above) | sqrt | propagator; accounting only
+
+fees:                      # ASSUMED exchange fees, per share; 0 = off. Not in the reconciliation identity
+  maker_rebate_per_share: 0.0  # earned on every share we fill (all our fills add liquidity), e.g. 0.0015-0.0030
+  taker_fee_per_share: 0.0     # paid on the terminal unwind of |final inventory|, e.g. 0.0030
+
+eval:
+  markout_horizon: 60      # Harris effective/realized markout, in time units; fixed, not tied to tau
+  markout_curve: [1, 5, 15, 60, 300]  # the same split at several horizons, for the table
+  acceptance:              # the Stage 2 bar (docs/07)
+    fill_rate_band: [0.05, 0.20]        # reported against, not gated: per-step rate depends on step size
+    max_abs_clock_mean_inventory: 0.1   # |time-weighted mean q| as a fraction of max_inventory
+    max_share_at_cap: 0.05              # share of steps on which the cap binds (a side is pulled)
+    max_half_life: 1800                 # inventory half-life on a quoter.horizon clock grid, time units
+    max_holding_tau_ratio: 2.0          # holding time vs tau, reported (not gated); outside -> re-estimate sigma there
+    stage3_min_z: 2.0                   # queue AS must beat IntensityFill's by this many combined s.e. (docs/03)
+
+stylized_facts:            # scripts/stylized_facts.py
+  max_lag: 1000            # order-sign autocorrelation computed up to this lag
+  fit_lag_min: 5           # power-law fit window C(l) ~ l^-gamma: 1.6 decades; longer
+  fit_lag_max: 200         # windows bias gamma up (finite-sample ACF bias at long lags)
+  signature_intervals: [1, 10, 60, 300, 1800]  # clock intervals for the volatility signature
+  plot_path: outputs/stylized_facts.png   # git-ignored
+
+universe:                  # scripts/run_universe.py: many stocks from one ITCH day (real data only)
+  itch_path: data/raw/itch/S121825-v50/S121825-v50.txt.gz   # the Nasdaq main-venue sample day (docs/05)
+  date: "2025-12-18"
+  window: [34200, 57600]   # seconds after midnight: 9:30-16:00, the export's file window
+  symbols: ["SPY", "AAPL", "PFE", "META", "AMD", "BABA", "SSNC", "MSFT", "PYPL", "MU", "TSLA", "AMZN", "FISV", "IWM", "NFLX", "FIS", "UAA", "INTC", "QCOM", "VXX", "COF", "QQQ", "PG", "NOV", "MO", "GILD", "UVXY", "EA", "V", "NXPI", "TXN", "OXY", "CGNX", "CNX", "GLW", "TMUS", "NVDA", "AOS", "BMY", "JPM", "PTEN"]
+  stress_symbols: ["BYND"]   # reported separately
+  notes: []
+  ticker_map: {"META": "FB"}   # day ticker: fixed-list name (renames only)
+  retired:                 # fixed-list names gone by this day: excluded, not replaced
+    "MYL": "merged with Upjohn into Viatris (VTRS), 2020-11"
+    "TVIX": "ETN delisted, 2020-07"
+    "GRUB": "acquired by Just Eat Takeaway, 2021-06"
+    "LK": "delisted from Nasdaq, 2020-06"
+    "MDR": "delisted after Chapter 11, 2020"
+    "WP": "acquired by FIS, 2019-07"
+    "DISH": "merged into EchoStar, 2023-12"
+    "BERY": "acquired by Amcor, 2025-04"
+  archive_parquet: true   # pack each converted pair as Parquet after its run
+  lobster_dir: D:/mmdata/2025-12-18   # converted files (git-ignored, untrusted data)
+  reference_lobster_dir: D:/mmdata/2025-12-18/_no_reference  # earlier conversions, compared byte for byte
+  out_dir: outputs/top50/2025-12-18
+  symbol_table: outputs/nasdaq_symbols_2019-07-30_rows.csv  # trades and row counts per symbol (ITCH scan)
+  quote_notional: 20000    # $ per quote at the opening mid, rounded to whole shares
+  inventory_cap_notional: 200000  # $ at the opening mid; a whole number of quotes (here 10)
+  tau_start: 6.7           # s, first pass; then tau = that run's mean holding time
+  large_tick_max_median_spread: 1  # ticks: a median spread of one tick = large-tick
+  table_markouts: [1, 5, 60]       # s: our realized half-spread in the summary table
+  extrapolate_top: [100, 300]      # time and disk estimate for the top N stocks by trades
+  convert_memory_budget_gb: [4, 8] # RAM per batched conversion pass (GB), assumptions of the estimate
+
+robustness:                # scripts/robustness/*.py (Phase 2); outputs under out_dir/<test>/
+  out_dir: outputs/top50/2025-12-18/robustness
+  block_seconds: 300       # bootstrap clock block (5 min), or the markout horizon if longer
+  bootstrap_reps: 2000
+  bootstrap_seed: 0
+  ci_level: 0.95
+  se_blocks: [60, 300, 900, 1800]        # block lengths compared in bootstrap_ci.py (s)
+  sensitivity_factors: [0.5, 1.5, 2.0]   # x0.5, +50%, x2 on each parameter
+  latencies: [0.001, 0.01]               # s; the headline is 0
+  requote_intervals: [0.1, 1.0]          # s; the headline is 0
+  post_only_shares: [0.5, 0.0]           # the headline is 1.0 (no crossing add trades with us)
+  maker_rebates: [0.0015, 0.0020, 0.0030]  # ASSUMED $/share earned on every fill
+  taker_fee: 0.0030                        # ASSUMED $/share paid on the exit of the final inventory
+  unwind:                  # Stage 7 (docs/02): unwind cost models, accounting only
+    Y: [0.5, 1.0, 2.0]     # square-root-law coefficients; 1.0 is the primary
+    participation: 0.1     # propagator unwind: one child order every 10 market trades
+    max_lag: 1000          # propagator lags in trades: min(max_lag, trades // trades_per_lag)
+    trades_per_lag: 20
+    min_lag: 10            # fewer lags: the propagator is not fitted that stock-day
+  placebo_seeds: [0, 1, 2]               # random-side placebo; it redraws its side every tau
+  windows:                               # time of day, seconds after midnight
+    morning: [34200, 41400]              # 9:30-11:30
+    midday: [41400, 50400]               # 11:30-14:00
+    afternoon: [50400, 57600]            # 14:00-16:00
+  trim_seconds: 900                      # the trimmed run drops the first and last 15 min
+  oos_config: null  # out_of_sample.py: the next available day
+  signal:                               # Stage 5 (docs/02, pre-registered)
+    horizons: [1, 5, 10, 30, 60]       # s: the signal's predictive power for the mid
+    grid_seconds: 1.0                  # clock grid of the predictive regressions
+    placebo_lag: 600                   # s: the lagged-signal placebo
+    variant_threshold: 0.5             # |imbalance| of the thresholded variant
