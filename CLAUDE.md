@@ -19,7 +19,7 @@ of those fills, and attributes its PnL honestly.
 **Scope (2026-12-13):** every stage is built, in order, each only after the
 previous one is finished, tested and committed: 4 toxicity-aware quoting,
 5 microprice skew, 6 walk-forward, 7 a square-root-law + propagator inventory
-unwind (an RL maker is future work). Every new feature is a config option,
+unwind (deep RL is future work; a cross-entropy linear-policy maker is pre-submission item 3). Every new feature is a config option,
 OFF by default; after each stage `scripts/regression_check.py` proves the
 Stage 3 results unchanged. No profitability gates, no tuning to make results
 look good. (From 2026-12-05 to 12-13 the scope was frozen at Stages 0–3 for
@@ -279,6 +279,21 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
   rate and slope (next mid change, 1 s, 5 s) when acted on 0, 1, 10 or
   100 ms after the book changes, on the 2019–20 universe. It runs under
   the lock after the December chain. No strategy changes on its result.
+- **Pre-submission plan (2026-12-15, user decision; `docs/07-roadmap.md`):**
+  future-work items built before submission, order 0 → 1a → 1b → 2 → 4 → 3,
+  each spec in docs/02 before any run, OFF by default, designed on 2019–20
+  only, evaluated ONLY on December 2025; rebates stay out. Runs freeze at
+  the end of 2026-12-18; 2026-12-19 is write-up only.
+  - 0: one Benjamini–Hochberg (q = 0.05) over every December pass
+    comparison, computed once at the freeze (`mm_engine/multiple_testing.py`).
+  - 1a Stage 8a (OFI fair value, `sim.fair_value`), 1b Stage 8b (Hawkes and
+    book-shock stay-out, `sim.stay_out`), 2 a taker on extreme imbalance
+    (`mm_engine/taker.py`), 4 imbalance-timed cancels and new-level joins
+    (`sim.imbalance_cancel`, `sim.join_new_levels`; per-side `active` and
+    `join` in `simulator.run`), 3 a cross-entropy policy search over a
+    six-parameter linear quoting policy (`mm_engine/cem.py`; never called
+    deep RL).
+  - 🔶 All built and tested; none run on data; each spec waits for approval.
 - **Report additions (2026-12-15):** a Related work section (VisualHFT
   R-002 on imbalance; Stage 5 as the passive test), Andersen–Bondarenko
   (2014, 2015) and VisualHFT R-003 on VPIN in Stage 4, and a

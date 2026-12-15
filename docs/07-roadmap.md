@@ -524,9 +524,40 @@ intervals".
      of the four), so a December group can rest on few stock-days with 30
      fills. Design data, not evidence. Regression check passes.
 6. An RL market maker only if 1–5 are done with time to spare.
+   (Superseded on 2026-12-15 by the pre-submission plan below, item 3.)
 
 The Phase 4 write-up starts by 2026-12-17 regardless. Anything unfinished
-stays in future work.
+stays in future work. (Superseded on 2026-12-15: runs freeze at the end of
+2026-12-18, and 2026-12-19 is write-up only.)
+
+## Pre-submission plan (user decision of 2026-12-15)
+
+Future-work items built before submission, in the order 0 → 1a → 1b → 2 →
+4 → 3. Each: spec committed to docs/02 before any run, OFF by default,
+designed on 2019–20 data only, evaluated ONLY on the December 2025 block,
+regression check after, tests per docs/06, a commit after each. Rebates
+stay out. The December chain and the signal-delay run keep their place in
+the queue; these runs queue after them. Runs freeze at the end of
+2026-12-18; 2026-12-19 is write-up only (README, report, cleanup, tag
+v1.0). Whatever has not run and been tested by the freeze stays future
+work.
+0. **One multiple-testing correction** over every December pass
+   comparison: Benjamini–Hochberg at q = 0.05, computed once at the
+   freeze. Spec `64978d6` (before any December result); code `e290473`.
+1a. **Stage 8a, OFI as the fair value.** Spec `143578e`; code `399d6f9`.
+1b. **Stage 8b, Hawkes and book-shock stay-out.** Spec `db8a2c1`; code
+   `622b2ea`.
+2. **A taker on extreme imbalance** (a separate strategy). Spec
+   `3d3752a`; code `7dc5433`.
+4. **Imbalance-timed cancels and joining newly formed levels.** Spec
+   `3d3752a`; code on the branch `item4-book-rules` (simulator options),
+   merged into main after the queued runs that import the simulator end.
+3. **A cross-entropy policy search over a six-parameter linear quoting
+   policy** (user decision: CEM, described as exactly that, not deep RL).
+   Spec `d1546e6`; code `87216bf`.
+
+🔶 All built and tested, none run on data yet. Each spec waits for the
+user's approval before its design run.
 
 ## Final title (decided 2026-12-14, after Stage 5, from what landed)
 *Avellaneda–Stoikov Market Making on Nasdaq Order-Book Data: Queue-Position
@@ -540,7 +571,7 @@ that they do.
 Ideas that Stages 4–5 point to. None is built or scheduled here. Each would
 need its own pre-registered spec in docs/02, and an evaluation on data not
 used to design it.
-- **Imbalance-timed cancels.** Use the order-book imbalance to decide when to
+- **Imbalance-timed cancels.** (Now pre-submission item 4, docs/02.) Use the order-book imbalance to decide when to
   CANCEL a resting order (its level is about to break), instead of which side
   to quote. Stage 5's skew moved the quote away from the thin side and kept
   the fills it should have avoided. A cancel acts on the order already in the
@@ -562,7 +593,7 @@ used to design it.
   small-tick stocks. Being first at a new level buys priority on fills that
   are worse, not better. On large-tick stocks alone the difference is not
   significant, so the data there do not favour joining early either.
-- **Taking on extreme imbalance.** Cross the spread only when the imbalance
+- **Taking on extreme imbalance.** (Now pre-submission item 2, docs/02.) Cross the spread only when the imbalance
   is extreme: a taker strategy, different from market making, and kept
   separate from it. Step 1's predictive power is the input it would use.
 - **Maker rebates.** Treat exchange rebates as a core part of large-tick
