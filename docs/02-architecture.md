@@ -440,6 +440,107 @@ If one holds it is "partly supported". If neither holds it is "not
 supported". Small-tick and all-but-the-stress-case are reported beside it,
 and every direction is reported either way.
 
+#### Stage 5 signal delay: the signal acted on late (pre-registered 2026-12-15, before any run; descriptive, report only)
+
+**Why.** Step 1 reads the signal from the book with no delay. A real
+participant sees each change of the book some time after it happens. This
+test measures how much of the signal's predictive power is left when it
+is acted on 0, 1, 10 or 100 ms after the book changes.
+- It was added at the user's request on 2026-12-15, after the Stage 5
+  results had been seen, and is labelled that way.
+- It is descriptive only. No quoting rule, parameter or strategy changes
+  on its result. The engine's default of zero latency stays. It is not run
+  on the December 2025 block.
+
+**Data.**
+- Every stock-day of the 8 2019–20 top-50 days whose universe record is
+  `ok`. BYND is reported apart as the stress case.
+- The frame from the converted files (`lob.load_lobster`,
+  `bin_events = 1`), 9:30–16:00, with ITCH's nanosecond timestamps.
+- It reads data only and runs no backtest.
+
+**The signal** is step 1's: microprice − mid (`signals.signal_series`).
+
+**Decision points.** Each distinct timestamp `u` at which the signal
+changes:
+- the book after every event at `u` (the row in effect at `u`, by
+  `schema.mid_asof`'s convention) has a different signal from the book
+  before `u`;
+- the signal used is `x(u)`, the signal of the book after `u`. A
+  participant with a delay acts on this view. Changes inside the delay
+  are not seen.
+- Timestamps with no row after them are not decision points.
+
+**Delays and targets.** For each delay `d` in **0, 1, 10, 100 ms**, the
+action is at `a = u + d`. Let `m_a` be the mid in effect at `a`. Every
+target uses only events strictly after `a`:
+1. **Next mid change:** `y = m_next − m_a`, where `m_next` is the first mid
+   after `a` that differs from `m_a`. A point with no later change is
+   dropped.
+2. **H = 1 s and 5 s:** `y = mid(a + H) − m_a`, the mid in effect at
+   `a + H`. A point whose `a + H` is at or after the last event is dropped.
+
+**Statistics,** per stock-day, delay and target, defined as in step 1:
+- the OLS slope of `y` on `x` with an intercept;
+- the sign hit rate on points where `x` and `y` are both non-zero;
+- the number of points used for each.
+
+**Placebo.** The same statistics at the same decision points and action
+times, with `x` replaced by step 1's 10-minute lag: the signal of the book
+in effect at `u − 600 s`.
+- Points with `u − 600 s` before the first event have no placebo.
+- **Edge** = signal hit rate − placebo hit rate, both on the points that
+  have a placebo. Slope edge is defined the same way.
+
+**Context, reported but not read:**
+- the number of decision points;
+- the median time from `u` to the next mid change after `u`;
+- for each delay, the share of decision points whose next mid change came
+  at or before `u + d`. In those cases the move had already happened when
+  the participant acts.
+
+**Aggregation:**
+- Groups: large-tick, small-tick and all but the stress case; BYND apart.
+- Means over stock-days, each counting equally, with 95% cluster-bootstrap
+  intervals over stocks (2000 reps, seed 0; `informedness.cluster_bootstrap`).
+- The change from 0 ms, `hit(d) − hit(0)` and `slope(d) − slope(0)`, is
+  taken per stock-day and pooled the same way.
+- Step 1's event-time hit rate counts every step with a non-zero signal.
+  Here only the timestamps where the signal changes count, and each after
+  its whole same-timestamp batch. So the 0 ms row is not expected to equal
+  step 1's figure.
+
+**Reading, fixed now (descriptive):** for each group, target and delay the
+report gives the hit rate and slope, the placebo's, the edge, and the
+change from 0 ms, each with its interval.
+- At delay `d` the signal **still predicts** the target if the hit-rate
+  edge's interval lies above 0.
+- The delay **costs predictive power** if the interval of `hit(d) − hit(0)`
+  lies below 0.
+- The share of the 0 ms edge left, `mean edge(d) / mean edge(0)`, is given
+  as a point value.
+- That is many intervals at the 95% level, so a few may cross by chance.
+  The report reads the pattern across delays, not single cells.
+- No strategy, quoting rule or parameter is changed on this result.
+
+**Command and outputs:**
+- `scripts/signal_delay.py` writes `outputs/signal_delay/`: one file per day
+  in `days/<date>.json`, then `results.json` and `summary.md`.
+- The pure functions are in `mm_engine/signal_delay.py`.
+- It runs one stock-day at a time under the lock, after the December
+  processing.
+
+**Tests:**
+- Decision points are exactly the timestamps where the signal changes,
+  taken after same-timestamp batches.
+- The mid at the action time and every target on a hand-made frame at each
+  delay, including a move inside the delay.
+- No look-ahead: `x(u)` is unchanged when every row after `u` is replaced,
+  and no target uses an event at or before `a`.
+- The statistics equal step 1's (`signal_power`) on the same points.
+- The placebo reads the book at `u − 600 s`, and a point before the first
+  event + 600 s has none.
+
 ### `adverse_selection`
 ```
 order_flow_imbalance(mo_buy, mo_sell) -> float                  # Stage 4; in [-1,1]

@@ -28,6 +28,11 @@ outputs/robustness/**
 outputs/informedness/*
 !outputs/informedness/summary.md
 !outputs/informedness/results.json
+# the Stage 5 signal-delay test (descriptive): the same
+!outputs/signal_delay/
+outputs/signal_delay/*
+!outputs/signal_delay/summary.md
+!outputs/signal_delay/results.json
 outputs/robustness/fixes/
 outputs/robustness/phase1_evidence/
 # review notes for the author (they discuss the private-notes cleanup): local only
