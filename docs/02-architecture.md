@@ -1636,6 +1636,21 @@ evidence. A bug they reveal is fixed and committed before any December
   over decisions with `x != 0`, a finite non-zero `beta_prior` and a
   non-zero forward move; groups pool stock-days by the cluster bootstrap
   over stocks (2000 replicates, seed 0).
+- **Step 1 reading:** at `h = 5 s`, beta's own horizon (the other
+  horizons are reported beside it). "Exceeds the placebo's" means the
+  per-stock-day difference hit − placebo hit has an interval above 0.
+- **The runner:** `scripts/robustness/stage8.py`. `--day-pass` writes a
+  day's beta table (each stock on its own data, for use as a training
+  day) and step 1; days run in date order. The default mode runs OFF,
+  Stage 8 and the placebo per stock with the headline's calibration
+  (in-sample, as in the headline); `--pool` applies the pass rule.
+- **A group with fewer than 10 stocks** (the ETFs, and any other) uses the
+  ETF rule: each stock-day's 300-s block replicates of its net PnL per
+  traded notional (2000, seed 0), averaged over the group's stock-days
+  with at least 30 fills, replicate by replicate.
+- **Mechanics checks reported with every run:** PnL reconciles, the cap
+  holds, and Stage 8 and the placebo hold no quote and take no fill on any
+  step stamped at or before 10:10.
 - The placebo's inputs are the strategy's inputs shifted by 600 s.
 - PnL reconciles, and the cap holds.
 
