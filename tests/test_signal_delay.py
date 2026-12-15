@@ -184,6 +184,16 @@ def test_run_day_aggregate_and_report(day, monkeypatch):
     text = "\n".join(mod.report(res, [str(cfg["universe"]["date"])]))
     assert "No strategy, quoting rule or parameter changes on this result" in text
     assert "still predicts" in text and "| next mid change | 100 ms |" in text
+    # the share moved during the delay: its own table, one row per group, one column per delay
+    head = "| group | stock-days | " + " | ".join(f"{d} ms" for d in mod.DELAYS_MS) + " |"
+    assert "not part of any reading" in text and head in text
+    for g in res["groups"]:
+        gd = res["groups"][g]
+        row = f"| {g} | {gd['stock_days']} | " + " | ".join(mod._ci(c, ".1%") for c in gd["moved_before_action"]) + " |"
+        assert row in text
+        assert gd["moved_before_action"][0]["mean"] == 0.0  # 0 ms: 0 by construction
+        means = [c["mean"] for c in gd["moved_before_action"]]
+        assert means == sorted(means)  # a longer delay can only add moves
     assert mod.run_day(str(cfg["universe"]["date"])) == path  # a finished day is not redone
 
 

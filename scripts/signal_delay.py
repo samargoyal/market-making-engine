@@ -217,14 +217,22 @@ def report(res: dict, days: list[str]) -> list[str]:
         lines.append(f"| {r['group']} | {r['target']} | {r['delay_ms']} ms | {_ci(r['edge_hit'])} "
                      f"| {'yes' if r['still_predicts'] else 'no'} | {_pct(_num(r['edge_left']))} "
                      f"| {change} | {costs} |")
+    lines += ["", "## The mid had already changed during the delay (reported only; not part of any reading)", "",
+              "Share of decision points whose first mid change after u came in (u, u + d]: the move happened "
+              "before the participant could act (counted even if the mid moved back by u + d; 0 at 0 ms by "
+              "construction). Means over stock-days with 95% cluster-bootstrap intervals over stocks. Added at "
+              "spec approval (docs/02).", "",
+              "| group | stock-days | " + " | ".join(f"{d} ms" for d in DELAYS_MS) + " |",
+              "|---|---|" + "---|" * len(DELAYS_MS)]
+    for g, gd in res["groups"].items():
+        lines.append(f"| {g} | {gd['stock_days']} | "
+                     + " | ".join(_ci(c, '.1%') for c in gd["moved_before_action"]) + " |")
     lines.append("")
     for g, gd in res["groups"].items():
-        mba = "; ".join(f"{d} ms {_ci(c, '.1%')}" for d, c in zip(DELAYS_MS, gd["moved_before_action"]))
         lines += [f"## {g}", "",
                   f"{gd['stock_days']} stock-days of {gd['stocks']} stocks, {gd['decision_points']:,} decision "
                   f"points. Median time from a decision point to the next mid change: "
-                  f"{_ci(gd['median_wait'], '.3f')} s (mean of the stock-days' medians). Share of decision points "
-                  f"whose next mid change came at or before the action: {mba}.", ""]
+                  f"{_ci(gd['median_wait'], '.3f')} s (mean of the stock-days' medians).", ""]
         for t in TARGETS:
             lines += [f"**{t}**", "",
                       "| delay | hit rate [95% CI] | slope [95% CI] | placebo hit rate | placebo slope "

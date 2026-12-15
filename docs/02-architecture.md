@@ -499,6 +499,18 @@ in effect at `u − 600 s`.
   at or before `u + d`. In those cases the move had already happened when
   the participant acts.
 
+**Approved 2026-12-15 as committed (8ef631e), before any run.** At
+approval the user asked for the share of decision points where the mid had
+already changed during the delay window, for each delay and by tick group,
+reported only and not part of any reading.
+- It is the share in the last context bullet above: the first mid change
+  after `u` came in `(u, u + d]`, so the move happened before the
+  participant could act.
+- It counts even if the mid has moved back by `u + d`. At 0 ms it is 0 by
+  construction.
+- The summary shows it as its own table: tick groups by delay, means over
+  stock-days with cluster-bootstrap intervals over stocks.
+
 **Aggregation:**
 - Groups: large-tick, small-tick and all but the stress case; BYND apart.
 - Means over stock-days, each counting equally, with 95% cluster-bootstrap
