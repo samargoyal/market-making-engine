@@ -6,10 +6,18 @@ Fills, Adverse Selection, and the Limits of Toxicity and Microprice Signals.**
 An equity market-making engine that quotes a two-sided market on real Nasdaq
 limit-order-book data with Avellaneda–Stoikov inventory control, fills its
 quotes against true queue position, measures the adverse selection of those
-fills, and attributes its PnL honestly. Stages 0–3 are the core result below;
+fills, and attributes its PnL honestly. Stages 0–3 are the core result below.
 Stages 4–7 (toxicity-aware quoting, a microprice skew, walk-forward
-validation, a nonlinear inventory unwind) are being added as options, each
-OFF by default and each measured against the Stage 3 headline.
+validation, a nonlinear inventory unwind) and checks against the
+Avellaneda–Stoikov paper are built as options, each OFF by default and each
+measured against the headline. A further set of strategies was designed on
+2019–20 data only and is tested on held-out December 2025 data, with one
+multiple-testing correction fixed in advance. PLACEHOLDER (one line on the
+December results, after the freeze on 2026-12-18).
+
+Every spec was written into `docs/02-architecture.md` and committed before
+its results; the order is checked from git
+(`outputs/robustness/prereg_timeline/summary.md`).
 
 ## The result
 
@@ -56,6 +64,23 @@ reaches our price, as if we were first in line) tells the opposite story:
 The full robustness report, with every limitation, is
 [`outputs/robustness/report.md`](outputs/robustness/report.md).
 
+## What was tested
+
+Each option is OFF in the headline and was specified before it ran. The
+numbers are in the report.
+
+| test | data | answer |
+|---|---|---|
+| Queue model vs a flow-blind fill model (Stage 3) | 2019–20, top 50 | The queue changes the sign of the result. |
+| Robustness: parameters, latency, post-only, hidden fills, time of day, baselines | 13-stock basket | The conclusion holds. |
+| Toxicity-aware widening (Stage 4) | 2019–20, top 50 | Fewer fills, the same split per fill; random timing does as well. |
+| Microprice skew (Stage 5) | 2019–20, top 50 | The signal predicts the mid; the skew raises adverse selection. |
+| Walk-forward calibration (Stage 6) | 2019–20, top 50 | Slightly more adverse selection; the conclusion holds. |
+| Square-root-law and propagator unwind (Stage 7) | 2019–20, top 50 | Net PnL lower, by little. |
+| The Avellaneda–Stoikov paper's own tests (AS-1 to AS-3) | the paper's world, then real data | Reproduced; on real data its fill assumption fails. |
+| Informedness of market orders (descriptive) | 2019–20, top 50 | Larger orders, sweeps and the open are more informed. |
+| Queue priority, Stage 8 (cross-asset fair value, selective quoting), Stage 8a (OFI), Stage 8b (Hawkes and shock stay-out), a taker on extreme imbalance, imbalance-timed cancels and new-level joins, a cross-entropy policy-search maker (not deep RL) | December 2025 only (held out) | PLACEHOLDER (after the freeze) |
+
 **Modelling choices that shape every result** (details in `docs/03`):
 - **No quotes in the first 40 s after the open** (`sim.open_hold: 40`). Orders
   released at the open trade with priority from their pre-open order numbers,
@@ -65,7 +90,7 @@ The full robustness report, with every limitation, is
   conservative on hidden fills** (off; turning them on helps the maker). The
   robustness tables show each option switched on, hidden fills ON included.
 
-**AI assistance:** _(note to be written by the author)_
+**AI assistance:** PLACEHOLDER (note to be written by the author).
 
 ## Quick start
 ```
@@ -87,6 +112,7 @@ so. Real data: see `data/README.md` and `docs/05-spec-data.md`.
 ```
 CLAUDE.md                    project context and rules
 README.md                    this file
+LICENSE                      MIT (the code; no market data is in the repo)
 config.yaml.example          config template (copy to config.yaml)
 configs/                     one config per headline run (real-data universe days, synthetic)
 requirements.txt             Python dependencies
@@ -106,8 +132,15 @@ mm_engine/                   the engine package
 scripts/                     run scripts (run_backtest.py, run_universe.py, ...)
   robustness/                Phase 2 robustness tests, one script each, and run_all.py
 tests/                       pytest suite; `pytest -q` is the gate
+outputs/robustness/          report.md and each test's summary.md and results.json
 ```
 
 ## Reference books
 Cartea–Jaimungal–Penalva (*Algorithmic and High-Frequency Trading*);
 Harris (*Trading and Exchanges*); Bouchaud–Bonart–Donier (*Trades, Quotes and Prices*).
+
+## License
+
+The code is under the MIT license (`LICENSE`). No market data is in the
+repository: the Nasdaq ITCH sample files are downloaded separately (see
+`data/README.md`), under Nasdaq's own terms.

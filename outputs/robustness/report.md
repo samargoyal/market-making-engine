@@ -1,9 +1,102 @@
 # Robustness report: an Avellaneda–Stoikov market maker on real Nasdaq order-book data
 
-> **Draft for review.** The prose is written by hand. Every number sits in a
-> generated block (`<!-- AUTO:... -->`), which `scripts/make_report.py` rebuilds
-> from the saved results. Results freeze on 2026-12-18. Until then, the blocks
-> show whatever days have finished.
+> **Draft for review (2026-12-16).** The prose is written by hand. Every
+> result number sits in a generated block (`<!-- AUTO:... -->`), which
+> `scripts/make_report.py` rebuilds from the saved results. Runs freeze at
+> the end of 2026-12-18; until then the blocks show whatever has finished.
+> Text still to be written after a result is marked **PLACEHOLDER**.
+
+## In plain language
+
+A market maker posts a price to buy just below the market and a price to
+sell just above it, hoping to earn the difference, the spread. It loses
+when the price moves against it right after it trades: when someone sells
+to it just before the price falls. This project builds such a maker,
+following the Avellaneda–Stoikov model, a standard design that also
+controls how much stock the maker holds. It tests the maker on real
+Nasdaq order-book data, message by message.
+
+The key modelling choice is how the maker's orders get filled. Here our
+order waits in line behind the orders already posted at its price, and
+it trades only when the recorded orders ahead of it have traded or been
+cancelled. Many simple backtests assume instead that the maker is first
+in line.
+
+**The result:** with a realistic place in the queue, the maker does not
+earn the spread. The trades it gets are mostly the ones the market then
+moves against, and within a minute the move takes back more than the
+spread it earned. This holds on almost every stock and day tested. Under
+the "first in line" assumption, the same maker looks profitable on every
+stock-day. What separates a winning backtest from a losing one is the
+fill model, not the strategy.
+
+Several extensions were each fixed in advance, then measured. Widening
+the quotes when order flow looks toxic, and leaning them towards a
+short-term price signal, both cut the number of trades, but neither
+improved the trades the maker kept; the signal made them worse. Fitting
+the parameters on an earlier day, or charging a realistic cost to unwind
+the final position, changes the numbers only a little.
+
+A last set of strategies was designed on 2019–20 data only and is tested
+on December 2025 data that none of them has seen: PLACEHOLDER (the
+December results, in one or two sentences, after the freeze).
+
+## Results at a glance
+
+| question | answer | where |
+|---|---|---|
+| Does the Avellaneda–Stoikov maker earn the spread with true queue position? | No. Its realized half-spread is ≤ 0 and its adverse selection > 0 on nearly every stock-day. | [Headline](#headline-the-top-50-universe) |
+| Is that the fill model's doing? | Yes. A flow-blind fill model makes the same maker profitable on every stock-day. | [Headline](#headline-the-top-50-universe) |
+| Does it survive other parameters, latency, the time of day and baselines? | Yes. The realism options mostly hurt the maker further. | [Robustness](#robustness-of-the-conclusion-13-stock-basket-2019-07-30) |
+| Stage 4: widen the quotes when flow is toxic? | Fewer fills, the same split per fill; random timing does as well. | [Stage 4](#stage-4-toxicity-aware-quoting-an-option-off-in-the-headline) |
+| Stage 5: skew the quotes to the microprice? | The signal predicts the mid, but the skew raises adverse selection. | [Stage 5](#stage-5-the-microprice-skew-an-option-off-in-the-headline) |
+| Stage 6: parameters fixed on an earlier day? | Slightly more adverse selection; the conclusion holds. | [Stage 6](#stage-6-walk-forward-parameters-fixed-in-advance-from-an-earlier-day) |
+| Stage 7: a nonlinear unwind cost? | Net PnL lower, by little; no sign flips. | [Stage 7](#stage-7-the-unwind-cost-an-accounting-option-the-headline-stays-linear) |
+| The Avellaneda–Stoikov paper's own tests? | Reproduced in the paper's world; on real data its fill assumption is what fails. | [A–S checks](#the-avellanedastoikov-paper-checks-as-1-to-as-3) |
+| Which market orders are informed? | Larger orders, sweeps and the open; not high VPIN. | [Informedness](#the-informedness-map-descriptive-no-strategy) |
+| December 2025: queue priority, Stage 8, 8a, 8b, the taker, cancels and joins, the learned maker | PLACEHOLDER (after the freeze) | [Part III](#recent-era-december-2025-preliminary) |
+| The signal acted on 1 to 100 ms late | PLACEHOLDER (after the run) | [Stage 5](#the-signal-acted-on-late-signal-delay-descriptive-added-after-the-stage-5-results) |
+
+
+## Contents
+
+- [In plain language](#in-plain-language)
+- [Results at a glance](#results-at-a-glance)
+- **Part I. The question and the headline**
+  - [The question](#the-question)
+  - [Setup](#setup)
+  - [Headline: the top-50 universe](#headline-the-top-50-universe)
+  - [Robustness of the conclusion (13-stock basket, 2019-07-30)](#robustness-of-the-conclusion-13-stock-basket-2019-07-30)
+  - [Selection check: a day run with its own top 50](#selection-check-a-day-run-with-its-own-top-50)
+- **Part II. Options measured on 2019–20 (each OFF in the headline)**
+  - [Stage 4: toxicity-aware quoting (an option, OFF in the headline)](#stage-4-toxicity-aware-quoting-an-option-off-in-the-headline)
+  - [Stage 5: the microprice skew (an option, OFF in the headline)](#stage-5-the-microprice-skew-an-option-off-in-the-headline)
+  - [Stage 6: walk-forward (parameters fixed in advance from an earlier day)](#stage-6-walk-forward-parameters-fixed-in-advance-from-an-earlier-day)
+  - [Stage 7: the unwind cost (an accounting option; the headline stays linear)](#stage-7-the-unwind-cost-an-accounting-option-the-headline-stays-linear)
+  - [The Avellaneda–Stoikov paper checks (AS-1 to AS-3)](#the-avellanedastoikov-paper-checks-as-1-to-as-3)
+  - [The informedness map (descriptive; no strategy)](#the-informedness-map-descriptive-no-strategy)
+- **Part III. The December 2025 block: held-out tests (preliminary)**
+  - [Recent era (December 2025): preliminary](#recent-era-december-2025-preliminary)
+  - [The December strategy tests and one multiple-testing correction](#the-december-strategy-tests-and-one-multiple-testing-correction)
+  - [Queue-priority-aware quoting (designed on 2019, evaluated on December only)](#queue-priority-aware-quoting-designed-on-2019-evaluated-on-december-only)
+  - [Stage 8: one attempt at a profitable pure maker (designed on 2019–20, evaluated on December only)](#stage-8-one-attempt-at-a-profitable-pure-maker-designed-on-201920-evaluated-on-december-only)
+  - [Stage 8a: order-flow imbalance as the fair value (designed on 2019–20, evaluated on December only)](#stage-8a-order-flow-imbalance-as-the-fair-value-designed-on-201920-evaluated-on-december-only)
+  - [Stage 8b: staying out when order flow self-excites or the book is shocked (designed on 2019–20, evaluated on December only)](#stage-8b-staying-out-when-order-flow-self-excites-or-the-book-is-shocked-designed-on-201920-evaluated-on-december-only)
+  - [A taker on extreme imbalance (a separate strategy, not market making; evaluated on December only)](#a-taker-on-extreme-imbalance-a-separate-strategy-not-market-making-evaluated-on-december-only)
+  - [Imbalance-timed cancels and joining newly formed levels (designed on 2019–20, evaluated on December only)](#imbalance-timed-cancels-and-joining-newly-formed-levels-designed-on-201920-evaluated-on-december-only)
+  - [A learned maker: cross-entropy policy search over a linear quoting policy (trained on 2019–20, evaluated on December only)](#a-learned-maker-cross-entropy-policy-search-over-a-linear-quoting-policy-trained-on-201920-evaluated-on-december-only)
+- **Part IV. Context and limits**
+  - [Related work](#related-work)
+  - [Limitations](#limitations)
+  - [Future work](#future-work)
+  - [Reproducing every number](#reproducing-every-number)
+- **Appendices**
+  - [Appendix A: data correction (2026-12-15): VXXB mapped to VXX on 2019-03-27](#appendix-a-data-correction-2026-12-15-vxxb-mapped-to-vxx-on-2019-03-27)
+  - [Appendix B: pre-registration timeline](#appendix-b-pre-registration-timeline)
+
+---
+
+**Part I. The question and the headline**
 
 ## The question
 
@@ -144,77 +237,12 @@ renames of the same security (docs/02).
 | 2020-01-30 | WP | skipped: conversion wrote no files (is the symbol in this ITCH file?) |
 <!-- /AUTO:excluded -->
 
-### Data correction (2026-12-15): VXXB mapped to VXX on 2019-03-27
+### Data correction
 
-The 2019–20 numbers in this report changed on 2026-12-15 because of a
-rule-based mapping, not because of any result.
-- **What happened to VXX.** The list's VXX, picked by 2019-07-30 trades,
-  is the iPath Series B note. It traded as VXXB until it took the VXX
-  ticker on 2019-05-02. The original VXX note matured on 2019-01-30.
-- **Before the fix.** VXX was excluded on 2019-03-27 because its ticker
-  was not in that day's file.
-- **The rule.** The ticker map covers renames of the same security only,
-  so VXXB is VXX on that day.
-- **What was redone.**
-  - VXXB was run through the same checks: export checks clean and 0
-    depth-audit violations on 4.37 million steps.
-  - It was converted from the 2019-03-27 raw file. A fresh conversion
-    equals, content for content, the archive of the same file that the
-    selection check wrote on 2026-12-13.
-  - It was then added to every per-day test, to Stage 6, Stage 8 step 1
-    and the informedness map.
-  - VXX on 2019-07-30 now trains on 2019-03-27 in Stage 6 and Stage 8.
-- **What stayed the same.**
-  - Every other stock's per-day results are byte-for-byte the same.
-  - So are VXX's previous-day Stage 6 runs on the later days; only its
-    expanding window gained a day.
-- **2019-01-30.** VXX stays excluded there: VXXB was not checked, because
-  that day's raw file had been deleted before the mapping decision. It
-  was not re-downloaded.
-
-Old against new, for the numbers this report quotes:
-
-<!-- AUTO:mapping_change -->
-| number | old | new |
-|---|---|---|
-| stock-days run; excluded | 386; excluded: 14 | 387; excluded: 13 **(changed)** |
-| stock-days (stocks), all but the stress case | 380 (49) | 381 (49) **(changed)** |
-| key conclusion holds | 373 / 380 | 374 / 381 **(changed)** |
-| realized half-spread (bps) | -1.72 [-2.16, -1.34] | -1.72 [-2.15, -1.34] **(changed)** |
-| adverse selection / effective half-spread | +1.81 [+1.74, +1.87] | +1.81 [+1.74, +1.87] |
-| net PnL (bps of traded notional) | -1.69 [-2.13, -1.32] | -1.69 [-2.13, -1.32] |
-| Stage 4: Δ realized (bps), primary | +0.004 [-0.020, +0.038] | +0.004 [-0.020, +0.038] |
-| Stage 4: Δ net PnL (bps), primary | +0.006 [-0.022, +0.039] | +0.006 [-0.022, +0.039] |
-| Stage 4: timed − random, Δ adverse / effective | -0.002 [-0.010, +0.005] | -0.002 [-0.010, +0.005] |
-| Stage 5: signal − placebo, fills | 923,320 → 470,165 | 928,461 → 470,959 **(changed)** |
-| Stage 5: signal − placebo, Δ adverse / effective | +0.300 [+0.191, +0.415] | +0.296 [+0.184, +0.413] **(changed)** |
-| Stage 5: signal − placebo, Δ realized (bps) | -0.605 [-1.235, -0.258] | -0.599 [-1.226, -0.249] **(changed)** |
-| Stage 6: out-of-sample stock-days (stocks) | 331 (49) | 332 (49) **(changed)** |
-| Stage 6: OOS − IS, Δ realized (bps) | +0.002 [-0.063, +0.067] | +0.002 [-0.063, +0.067] |
-| Stage 6: OOS − IS, Δ adverse / effective | +0.038 [+0.013, +0.064] | +0.038 [+0.013, +0.064] |
-| Stage 6: OOS − IS, Δ net PnL (bps) | -0.031 [-0.137, +0.068] | -0.031 [-0.137, +0.068] |
-| Stage 6: conclusion holds, in → out of sample | 325 / 331 → 319 / 331 | 326 / 332 → 320 / 332 **(changed)** |
-| Stage 6: small-tick OOS − IS, Δ adverse / effective | +0.074 [+0.041, +0.107] | +0.074 [+0.041, +0.107] |
-| Stage 7: stock-days (stocks) | 380 (49) | 381 (49) **(changed)** |
-| Stage 7: linear charge matches its record | 386 of 386 | 387 of 387 **(changed)** |
-| Stage 7: median final inventory ($) | 8,853 | 8,808 **(changed)** |
-| Stage 7: Δ net PnL, square-root law Y = 1 (bps) | -0.029 [-0.055, -0.011] | -0.029 [-0.055, -0.011] |
-| Stage 7: Δ net PnL, propagator (bps) | -0.034 [-0.070, -0.011] | -0.034 [-0.070, -0.010] **(changed)** |
-| informedness: stock-days | 386 | 387 **(changed)** |
-| informedness: comparisons surviving BH (of 20) | 14 | 14 |
-| informedness: large-tick market orders, 60 s (bps) | +3.07 [+1.94, +4.58] | +3.07 [+1.94, +4.57] **(changed)** |
-| informedness: small-tick market orders, 60 s (bps) | +2.02 [+1.56, +2.67] | +2.02 [+1.56, +2.67] |
-| informedness: large-tick, VPIN ≥ 90% − < 50% (bps) | -0.22 [-0.38, -0.07] | -0.23 [-0.39, -0.07] **(changed)** |
-| informedness: Kyle's lambda vs our adverse (bps), rho | +0.78 [+0.65, +0.86] | +0.78 [+0.65, +0.86] |
-| informedness: Kyle's lambda vs our adverse / effective, rho | +0.21 [+0.06, +0.36] | +0.21 [+0.06, +0.36] |
-| Stage 8 step 1: 5 s hit rate | 0.5409 [0.5350, 0.5470] | 0.5409 [0.5350, 0.5471] **(changed)** |
-| Stage 8 step 1: 5 s placebo hit rate | 0.4990 [0.4975, 0.5003] | 0.4990 [0.4976, 0.5003] **(changed)** |
-| Stage 8 step 1: 5 s hit − placebo | +0.0419 [+0.0357, +0.0482] | +0.0419 [+0.0357, +0.0482] |
-<!-- /AUTO:mapping_change -->
-
-Every changed line of the summaries, old and new, is in
-`outputs/robustness/mapping_change/summary.md`
-(`scripts/robustness/mapping_change.py`). No reading changes.
+A rule-based data correction on 2026-12-15 (VXXB mapped to VXX on
+2019-03-27, a rename of the same security) moved some 2019–20 numbers
+slightly. No reading changed. Old against new:
+[Appendix A](#appendix-a-data-correction-2026-12-15-vxxb-mapped-to-vxx-on-2019-03-27).
 
 ## Robustness of the conclusion (13-stock basket, 2019-07-30)
 
@@ -315,6 +343,26 @@ Adverse selection is above 0 at the point estimate in 39 of 39 placebo runs. It 
 | FB | 2 | 3,511 → 4,142 | +0.266 [-0.547, +1.132] | +0.520 [-0.299, +1.320] | 1.3 | realized > 0 (its interval includes 0); adverse-selection interval reaches 0 |
 | AMZN | 2 | 2,119 → 621 | -11.392 [-45.235, +13.589] | +24.490 [-0.989, +60.393] | 1.5 | adverse-selection interval reaches 0 |
 <!-- /AUTO:placebo -->
+
+## Selection check: a day run with its own top 50
+
+The fixed list was chosen on 2019-07-30. Days before that date therefore carry
+a mild selection look-ahead: their names were chosen partly for later
+activity. One earlier day, 2019-03-27, is run again with that day's own top 50
+by trades.
+
+<!-- AUTO:selection -->
+| list | day | stock-days | holds | inconclusive | contradicted | realized (bps) | adverse / half-spread | net PnL (bps) |
+|---|---|---|---|---|---|---|---|---|
+| fixed top 50 (chosen on 2019-07-30) | 2019-03-27 | 48 | 46 / 48 | 2 | 0 | -1.32 [-1.72, -0.99] | +1.69 [+1.60, +1.78] | -1.48 [-1.94, -1.11] |
+| that day's own top 50 | 2019-03-27 | 49 | 49 / 49 | 0 | 0 | -1.00 [-1.25, -0.79] | +1.66 [+1.61, +1.72] | -1.13 [-1.41, -0.88] |
+
+Names in that day's own top 50 but not in the fixed list: 29.
+<!-- /AUTO:selection -->
+
+---
+
+**Part II. Options measured on 2019–20 (each OFF in the headline)**
 
 ## Stage 4: toxicity-aware quoting (an option, OFF in the headline)
 
@@ -779,6 +827,23 @@ Each run reproduces the saved Stage 5 run of its stock-day (fill count and net P
 | stress case (BYND) | signal | middle | 11 | -5.640 [n/a, n/a] | 29 | +7.438 [n/a, n/a] |
 | stress case (BYND) | signal | back | 82 | +3.864 [n/a, n/a] | 112 | +8.822 [n/a, n/a] |
 <!-- /AUTO:stage5_queue -->
+
+
+### The signal acted on late (signal delay; descriptive, added after the Stage 5 results)
+
+Specified in docs/02 on 2026-12-15, after the Stage 5 results, at the
+user's request, and committed before it ran. It changes no strategy. It
+asks how much of the microprice signal's predictive power survives when
+the maker acts on it 0, 1, 10 or 100 ms after the book changes, on the
+2019–20 universe: the hit rate and slope against the next mid change and
+the mid change 1 s and 5 s ahead.
+
+<!-- AUTO:signal_delay -->
+_Pending._
+<!-- /AUTO:signal_delay -->
+
+**Reading:** PLACEHOLDER (signal-delay results: write after the run;
+descriptive only).
 
 ## Stage 6: walk-forward (parameters fixed in advance from an earlier day)
 
@@ -1443,21 +1508,9 @@ Spearman rank correlation with our maker's adverse selection (the universe headl
   most fits as not converged. The post-hoc check above shows they sit at
   optima all the same, so the flag is not the weakness.
 
-## Selection check: a day run with its own top 50
+---
 
-The fixed list was chosen on 2019-07-30. Days before that date therefore carry
-a mild selection look-ahead: their names were chosen partly for later
-activity. One earlier day, 2019-03-27, is run again with that day's own top 50
-by trades.
-
-<!-- AUTO:selection -->
-| list | day | stock-days | holds | inconclusive | contradicted | realized (bps) | adverse / half-spread | net PnL (bps) |
-|---|---|---|---|---|---|---|---|---|
-| fixed top 50 (chosen on 2019-07-30) | 2019-03-27 | 48 | 46 / 48 | 2 | 0 | -1.32 [-1.72, -0.99] | +1.69 [+1.60, +1.78] | -1.48 [-1.94, -1.11] |
-| that day's own top 50 | 2019-03-27 | 49 | 49 / 49 | 0 | 0 | -1.00 [-1.25, -0.79] | +1.66 [+1.61, +1.72] | -1.13 [-1.41, -0.88] |
-
-Names in that day's own top 50 but not in the fixed list: 29.
-<!-- /AUTO:selection -->
+**Part III. The December 2025 block: held-out tests (preliminary)**
 
 ## Recent era (December 2025): preliminary
 
@@ -1486,6 +1539,30 @@ _Pending._
 <!-- AUTO:stage7_december -->
 _Pending._
 <!-- /AUTO:stage7_december -->
+
+## The December strategy tests and one multiple-testing correction
+
+Several strategies are judged on the December block alone, which is one
+to three days by the freeze. Each was designed on 2019–20 data only, and
+each pass rule was fixed in docs/02 before any December result. Each rule
+asks for a 95% interval that excludes 0. With many such rules, some would
+pass by chance. So one correction was also fixed in advance (docs/02,
+2026-12-15, before any December result): Benjamini–Hochberg at q = 0.05
+over every December pass comparison of every strategy run by the freeze,
+computed once at the freeze.
+- The p-values are one-sided, in the direction of each pass rule, from
+  the same bootstrap replicates as its interval.
+- A strategy passes after correction only if every condition of its rule
+  survives.
+- The raw intervals and raw verdicts are reported beside the corrected
+  ones and do not change.
+
+<!-- AUTO:bh_family -->
+_Pending._
+<!-- /AUTO:bh_family -->
+
+**Reading:** PLACEHOLDER (the family at the freeze: which raw passes
+survive the correction).
 
 ## Queue-priority-aware quoting (designed on 2019, evaluated on December only)
 
@@ -1606,6 +1683,169 @@ Full tables: `outputs/robustness/stage8_design/summary.md`.
 _Pending._
 <!-- /AUTO:stage8_december -->
 
+## Stage 8a: order-flow imbalance as the fair value (designed on 2019–20, evaluated on December only)
+
+Stage 8 unchanged except its fair-value input: the stock's own order-flow
+imbalance at the touch (Cont, Kukanov and Stoikov 2014) replaces the
+SPY/QQQ move.
+- The input is the level-1 OFI over the last 5 s, divided by the median
+  touch depth over the previous 300 s.
+- The reservation price moves by `beta · x · mid`, with `beta` fitted on
+  the previous sample day, as in Stage 8.
+- The placebo takes `x` and Stage 8's two selection conditions from 10
+  minutes earlier. A variant uses both inputs (reported only).
+
+The pass rule is Stage 8's, per group (ETFs, large-tick, small-tick):
+mean net PnL per traded notional above 0 with an interval excluding 0,
+over stock-days with at least 30 fills. The three group comparisons join
+the December family. As in Stage 8, step 1 first asks whether the input
+predicts the mid out of sample.
+
+### Design data (2019–20; checks the mechanics, not evidence)
+
+<!-- AUTO:stage8a_design -->
+_Pending._
+<!-- /AUTO:stage8a_design -->
+
+### Evaluation on the December block
+
+<!-- AUTO:stage8a_december -->
+_Pending._
+<!-- /AUTO:stage8a_december -->
+
+**Reading:** PLACEHOLDER (Stage 8a on December: write after the results).
+
+## Stage 8b: staying out when order flow self-excites or the book is shocked (designed on 2019–20, evaluated on December only)
+
+Stage 8 plus two stay-out conditions, both fixed in advance:
+- **self-exciting order flow:** the branching ratio of a Hawkes process
+  (exponential kernel) fitted to market-order arrivals over the last
+  300 s at every whole minute. The maker stays out while it is in the
+  day's top 10% so far.
+- **a book shock:** the spread at least twice, or the touch depth at most
+  half, its median over the previous 5 minutes. The maker stays out until
+  30 s after the last shocked second.
+
+The placebo takes every input 10 minutes earlier. Each condition alone is
+a variant, reported only. The pass rule is Stage 8's, per group; the
+three group comparisons join the December family.
+
+### Design data (2019–20; checks the mechanics, not evidence)
+
+<!-- AUTO:stage8b_design -->
+_Pending._
+<!-- /AUTO:stage8b_design -->
+
+### Evaluation on the December block
+
+<!-- AUTO:stage8b_december -->
+_Pending._
+<!-- /AUTO:stage8b_december -->
+
+**Reading:** PLACEHOLDER (Stage 8b on December: write after the results).
+
+## A taker on extreme imbalance (a separate strategy, not market making; evaluated on December only)
+
+The touch imbalance predicts the next mid change (Stage 5, step 1), but a
+maker in the queue could not profit from it. This strategy takes instead.
+- When flat and `|I| ≥ 0.8` at a decision from 10:10 to 15:50, it crosses
+  the spread at the touch: $20,000, capped at the displayed size.
+- It holds 5 s and crosses back, paying the full spread both ways, with
+  zero latency and no fees or rebates.
+- The placebo enters on the imbalance 10 minutes earlier. A variant exits
+  at the first mid change (reported only).
+
+It passes in a tick group if the mean net PnL per traded notional is
+above 0 with an interval excluding 0, over stock-days with at least 30
+round trips. The two group comparisons join the December family.
+
+### Design data (2019–20; checks the mechanics, not evidence)
+
+<!-- AUTO:taker_design -->
+_Pending._
+<!-- /AUTO:taker_design -->
+
+### Evaluation on the December block
+
+<!-- AUTO:taker_december -->
+_Pending._
+<!-- /AUTO:taker_december -->
+
+**Reading:** PLACEHOLDER (the taker on December: write after the results).
+
+## Imbalance-timed cancels and joining newly formed levels (designed on 2019–20, evaluated on December only)
+
+Two passive uses of the book, each starting from the headline maker
+(OFF). Our own exploratory data did not support either one, and the spec
+says so before any run.
+- **Cancels:** pull the quote on the side the touch imbalance leans
+  against (`|I| ≥ 0.8`) and re-post when it eases. The placebo reads the
+  imbalance 10 minutes earlier.
+- **Joins:** when a new best price forms on a side, join it at once, near
+  the front of its queue, if OFF's quote is within one tick of it. The
+  placebo joins the existing touch, as often, at random decisions where
+  the level is not new.
+
+Each passes only if both hold, as for queue priority: (a) it lowers
+adverse selection / effective half-spread against its placebo, and (b)
+it raises net PnL per traded notional against OFF, each with an interval
+excluding 0. The four conditions join the December family.
+
+### Design data (2019–20; checks the mechanics, not evidence)
+
+<!-- AUTO:book_rules_design -->
+_Pending._
+<!-- /AUTO:book_rules_design -->
+
+### Evaluation on the December block
+
+<!-- AUTO:book_rules_december -->
+_Pending._
+<!-- /AUTO:book_rules_december -->
+
+**Reading:** PLACEHOLDER (cancels and joins on December: write after the
+results).
+
+## A learned maker: cross-entropy policy search over a linear quoting policy (trained on 2019–20, evaluated on December only)
+
+This is a cross-entropy policy search over a six-parameter linear
+quoting policy. It is not deep RL: there is no neural network and no
+value function.
+- **State:** the inventory as a share of the cap, and the touch
+  imbalance.
+- **Policy:** the quotes' centre and half-width, in units of the
+  calibrated half-spread, each linear in the state. Plain A–S is one
+  point of the family, and the search starts there.
+- **Reward:** net dollar PnL per stock-day, with the headline accounting.
+- **Training:** AAPL, MSFT, FB and TSLA on three 2019 days; 10 iterations
+  of 16 candidates; the learned policy is the final mean. It is committed
+  before any December run.
+- **Placebo:** the learned policy with the imbalance read 10 minutes
+  earlier.
+
+It passes only if it raises net dollar PnL per stock-day against both
+plain A–S (OFF) and the placebo, each with an interval excluding 0. The
+two conditions join the December family.
+
+### Training (2019–20; design data, not evidence)
+
+<!-- AUTO:cem_training -->
+_Pending._
+<!-- /AUTO:cem_training -->
+
+### Evaluation on the December block
+
+<!-- AUTO:cem_december -->
+_Pending._
+<!-- /AUTO:cem_december -->
+
+**Reading:** PLACEHOLDER (the learned maker on December: write after the
+results, or move it to future work if it did not run by the freeze).
+
+---
+
+**Part IV. Context and limits**
+
 ## Related work
 
 **Book imbalance and the next mid change.** VisualHFT's working paper
@@ -1720,6 +1960,42 @@ Every number in this report should be read with these limitations in mind.
     `outputs/robustness/baselines/summary.md` lists each run that misses and
     why.
 
+11. **The December block is short.** It is one to three days by the
+    freeze, so every December result is preliminary and says how many
+    days it uses. Many strategies are judged on it; one Benjamini–Hochberg
+    correction, fixed in advance, is reported beside the raw intervals.
+12. **The December strategies were designed after the 2019–20 results.**
+    Each was designed on 2019–20 data only and committed before any
+    December result. But the ideas came from findings on the same 2019–20
+    days, so only the December block is data none of them has seen.
+13. **The learned maker is small.** It searches six parameters of a
+    linear policy on 12 training stock-days. Its result says nothing
+    about deep RL in general.
+14. **The taker's trades are optimistic.** It trades at the displayed
+    touch with zero latency, never walks the book, pays no taker fee, and
+    its exit is not capped by the displayed size.
+
+## Future work
+
+- **Strategies not run by the freeze.** PLACEHOLDER (list any December
+  strategy that did not run and test by the end of 2026-12-18).
+- **Learning beyond a linear policy.** A deep-RL maker (for example PPO)
+  in this simulator, under the same discipline: trained on earlier days
+  only, evaluated on held-out days against plain A–S and a placebo.
+- **The consolidated market.** Markouts against the consolidated best bid
+  and offer, and queues on more than one exchange.
+- **Traders who react to us.** An agent-based or reactive simulator in
+  which other orders respond to our quotes (limitation 8).
+- **Measured latency.** Per-stock latency distributions in place of zero
+  latency or a fixed delay.
+- **Fees and rebates.** The exchanges' fee and rebate schedules; rebates
+  were kept out of every strategy test by decision.
+- **More and contiguous data.** A contiguous sample of trading days, and
+  more December days, in place of the free sample days.
+- **The informedness map as an input.** Larger orders, sweeps and the
+  open are more informed; a strategy could use that, once pre-registered
+  and tested on held-out data.
+
 ## Reproducing every number
 
 _(One command, written at the freeze: it reruns each universe day and test
@@ -1730,7 +2006,83 @@ from the committed configs, then `scripts/robustness/universe_report.py` and
 The old-against-new table is `scripts/robustness/mapping_change.py --old
 29ff692`.)_
 
-## Appendix: pre-registration timeline
+---
+
+**Appendices**
+
+## Appendix A: data correction (2026-12-15): VXXB mapped to VXX on 2019-03-27
+
+The 2019–20 numbers in this report changed on 2026-12-15 because of a
+rule-based mapping, not because of any result.
+- **What happened to VXX.** The list's VXX, picked by 2019-07-30 trades,
+  is the iPath Series B note. It traded as VXXB until it took the VXX
+  ticker on 2019-05-02. The original VXX note matured on 2019-01-30.
+- **Before the fix.** VXX was excluded on 2019-03-27 because its ticker
+  was not in that day's file.
+- **The rule.** The ticker map covers renames of the same security only,
+  so VXXB is VXX on that day.
+- **What was redone.**
+  - VXXB was run through the same checks: export checks clean and 0
+    depth-audit violations on 4.37 million steps.
+  - It was converted from the 2019-03-27 raw file. A fresh conversion
+    equals, content for content, the archive of the same file that the
+    selection check wrote on 2026-12-13.
+  - It was then added to every per-day test, to Stage 6, Stage 8 step 1
+    and the informedness map.
+  - VXX on 2019-07-30 now trains on 2019-03-27 in Stage 6 and Stage 8.
+- **What stayed the same.**
+  - Every other stock's per-day results are byte-for-byte the same.
+  - So are VXX's previous-day Stage 6 runs on the later days; only its
+    expanding window gained a day.
+- **2019-01-30.** VXX stays excluded there: VXXB was not checked, because
+  that day's raw file had been deleted before the mapping decision. It
+  was not re-downloaded.
+
+Old against new, for the numbers this report quotes:
+
+<!-- AUTO:mapping_change -->
+| number | old | new |
+|---|---|---|
+| stock-days run; excluded | 386; excluded: 14 | 387; excluded: 13 **(changed)** |
+| stock-days (stocks), all but the stress case | 380 (49) | 381 (49) **(changed)** |
+| key conclusion holds | 373 / 380 | 374 / 381 **(changed)** |
+| realized half-spread (bps) | -1.72 [-2.16, -1.34] | -1.72 [-2.15, -1.34] **(changed)** |
+| adverse selection / effective half-spread | +1.81 [+1.74, +1.87] | +1.81 [+1.74, +1.87] |
+| net PnL (bps of traded notional) | -1.69 [-2.13, -1.32] | -1.69 [-2.13, -1.32] |
+| Stage 4: Δ realized (bps), primary | +0.004 [-0.020, +0.038] | +0.004 [-0.020, +0.038] |
+| Stage 4: Δ net PnL (bps), primary | +0.006 [-0.022, +0.039] | +0.006 [-0.022, +0.039] |
+| Stage 4: timed − random, Δ adverse / effective | -0.002 [-0.010, +0.005] | -0.002 [-0.010, +0.005] |
+| Stage 5: signal − placebo, fills | 923,320 → 470,165 | 928,461 → 470,959 **(changed)** |
+| Stage 5: signal − placebo, Δ adverse / effective | +0.300 [+0.191, +0.415] | +0.296 [+0.184, +0.413] **(changed)** |
+| Stage 5: signal − placebo, Δ realized (bps) | -0.605 [-1.235, -0.258] | -0.599 [-1.226, -0.249] **(changed)** |
+| Stage 6: out-of-sample stock-days (stocks) | 331 (49) | 332 (49) **(changed)** |
+| Stage 6: OOS − IS, Δ realized (bps) | +0.002 [-0.063, +0.067] | +0.002 [-0.063, +0.067] |
+| Stage 6: OOS − IS, Δ adverse / effective | +0.038 [+0.013, +0.064] | +0.038 [+0.013, +0.064] |
+| Stage 6: OOS − IS, Δ net PnL (bps) | -0.031 [-0.137, +0.068] | -0.031 [-0.137, +0.068] |
+| Stage 6: conclusion holds, in → out of sample | 325 / 331 → 319 / 331 | 326 / 332 → 320 / 332 **(changed)** |
+| Stage 6: small-tick OOS − IS, Δ adverse / effective | +0.074 [+0.041, +0.107] | +0.074 [+0.041, +0.107] |
+| Stage 7: stock-days (stocks) | 380 (49) | 381 (49) **(changed)** |
+| Stage 7: linear charge matches its record | 386 of 386 | 387 of 387 **(changed)** |
+| Stage 7: median final inventory ($) | 8,853 | 8,808 **(changed)** |
+| Stage 7: Δ net PnL, square-root law Y = 1 (bps) | -0.029 [-0.055, -0.011] | -0.029 [-0.055, -0.011] |
+| Stage 7: Δ net PnL, propagator (bps) | -0.034 [-0.070, -0.011] | -0.034 [-0.070, -0.010] **(changed)** |
+| informedness: stock-days | 386 | 387 **(changed)** |
+| informedness: comparisons surviving BH (of 20) | 14 | 14 |
+| informedness: large-tick market orders, 60 s (bps) | +3.07 [+1.94, +4.58] | +3.07 [+1.94, +4.57] **(changed)** |
+| informedness: small-tick market orders, 60 s (bps) | +2.02 [+1.56, +2.67] | +2.02 [+1.56, +2.67] |
+| informedness: large-tick, VPIN ≥ 90% − < 50% (bps) | -0.22 [-0.38, -0.07] | -0.23 [-0.39, -0.07] **(changed)** |
+| informedness: Kyle's lambda vs our adverse (bps), rho | +0.78 [+0.65, +0.86] | +0.78 [+0.65, +0.86] |
+| informedness: Kyle's lambda vs our adverse / effective, rho | +0.21 [+0.06, +0.36] | +0.21 [+0.06, +0.36] |
+| Stage 8 step 1: 5 s hit rate | 0.5409 [0.5350, 0.5470] | 0.5409 [0.5350, 0.5471] **(changed)** |
+| Stage 8 step 1: 5 s placebo hit rate | 0.4990 [0.4975, 0.5003] | 0.4990 [0.4976, 0.5003] **(changed)** |
+| Stage 8 step 1: 5 s hit − placebo | +0.0419 [+0.0357, +0.0482] | +0.0419 [+0.0357, +0.0482] |
+<!-- /AUTO:mapping_change -->
+
+Every changed line of the summaries, old and new, is in
+`outputs/robustness/mapping_change/summary.md`
+(`scripts/robustness/mapping_change.py`). No reading changes.
+
+## Appendix B: pre-registration timeline
 
 Each spec below was written into docs/02 and committed before its results.
 The table is built from git by `scripts/prereg_timeline.py`, which also
