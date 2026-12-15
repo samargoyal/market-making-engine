@@ -2,6 +2,7 @@
 import importlib.util
 from pathlib import Path
 
+import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +39,8 @@ def test_committed_configs_equal_the_generator_output(tmp_path, monkeypatch):
     """Every fixed-list and own-list config is what the generator writes now
     (renames, exclusion notes and retired names included)."""
     m = load()
+    if not m.TABLE.is_file():  # trade counts scanned from the licensed ITCH file: local only
+        pytest.skip(f"outputs/{m.TABLE.name} (scanned from the licensed ITCH file) not present locally")
     monkeypatch.setattr(m, "OUT", tmp_path / "top50")
     m.main([])
     for path in sorted((tmp_path).glob("*/*.yaml")):
