@@ -158,6 +158,43 @@ def keep_resting(side: str, p_old: float, p_new: float, best_bid: float, best_as
     return p_old < best_ask - eps if side == "bid" else p_old > best_bid + eps
 
 
+def join_price(side: str, p_off: float, best_bid: float, best_ask: float,
+               tick: float) -> float | None:
+    """Join rule (item 4b, docs/02): the touch price to post in place of OFF's
+    ``p_off``, or None to keep OFF's quote.
+
+    The touch is the decision's pre-state best price on ``side``, put on the
+    tick grid. It is joined when ``p_off`` is quoted and at most one tick LESS
+    aggressive than it, never more aggressive (bid: ``touch - tick <= p_off
+    <= touch``; ask: ``touch <= p_off <= touch + tick``), and the touch is
+    still passive (bid < best ask, ask > best bid). So a join is never more
+    than one tick more aggressive than OFF's quote, and never fills a pulled
+    side.
+    """
+    if side not in ("bid", "ask"):
+        raise ValueError("side must be 'bid' or 'ask'")
+    if tick <= 0:
+        raise ValueError("tick must be > 0")
+    touch = best_bid if side == "bid" else best_ask
+    if not (is_quoted(p_off) and math.isfinite(touch) and touch > 0):
+        return None
+    eps = _GRID_EPS * tick
+    px = round(touch / tick) * tick
+    gap = (px - p_off) if side == "bid" else (p_off - px)  # how much less aggressive OFF is
+    if gap < -eps or gap > tick + eps:
+        return None
+    passive = px < best_ask - eps if side == "bid" else px > best_bid + eps
+    return px if passive else None
+
+
+def apply_active(bid_px: float, ask_px: float, mask) -> tuple[float, float]:
+    """The quoting mask at one step: a scalar False pulls both sides; a
+    ``(bid, ask)`` pair pulls each side whose entry is False."""
+    if np.ndim(mask) == 0:
+        return (bid_px, ask_px) if mask else (math.nan, math.nan)
+    return (bid_px if mask[0] else math.nan), (ask_px if mask[1] else math.nan)
+
+
 def _decide(quoter, state: dict, q: float, t_frac: float, signal: float,
             toxicity: tuple[float, float], tick: float | None, seen: float,
             shift: float = 0.0) -> tuple[float, float]:
@@ -199,7 +236,7 @@ def _check_fill(qty: float, px: float, quote_size: float, side: str) -> None:
 
 
 def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None, shift=None,
-        active=None) -> pd.DataFrame:
+        active=None, join=None) -> pd.DataFrame:
     """Run one backtest over the market-state frame ``df``.
 
     Args:
@@ -286,7 +323,19 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None, shift=No
             information up to ``time[t-1]`` only.
         active: optional per-step bool mask (Stage 8's selective quoting): a
             decision made at a step where it is False pulls both sides (the
-            maker stays out; inventory is carried). Same timing rule.
+            maker stays out; inventory is carried). Same timing rule. A
+            ``(len(df), 2)`` mask (item 4a's imbalance-timed cancels) pulls
+            each side whose ``(bid, ask)`` entry is False, that side only.
+        join: optional per-step ``(len(df), 2)`` bool array (item 4b, docs/02):
+            at a decision where a side's entry is True, that side posts the
+            touch price of the decision's pre-state in place of OFF's quote
+            when ``join_price`` allows it (OFF's quote quoted, at most one tick
+            less aggressive than the touch). Applied after ``active`` and
+            before the opening hold and the inventory cap. Needs
+            ``tick_size``, the freeze and ``latency`` 0; refused with
+            ``queue_priority``. The result's ``attrs["join"]`` counts the
+            decision sides flagged, those joined (``made``) and those whose
+            price moved from OFF's (``moved``).
 
     Returns:
         DataFrame with ``schema.RESULT_COLUMNS``; ``bid``/``ask`` are NaN on
@@ -332,8 +381,12 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None, shift=No
             raise ValueError("shift must be a finite (len(df),) array")
     if active is not None:
         active = np.asarray(active)
-        if active.shape != (len(df),) or active.dtype != bool:
-            raise ValueError("active must be a (len(df),) bool array")
+        if active.shape not in ((len(df),), (len(df), 2)) or active.dtype != bool:
+            raise ValueError("active must be a (len(df),) or (len(df), 2) bool array")
+    if join is not None:
+        join = np.asarray(join)
+        if join.shape != (len(df), 2) or join.dtype != bool:
+            raise ValueError("join must be a (len(df), 2) bool array")
     quote_size = float(cfg["quote_size"])
     max_inventory = cfg["max_inventory"]
     if quote_size <= 0:
@@ -362,6 +415,12 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None, shift=No
     if placebo and getattr(fill_model, "requeue", None) is None:
         raise ValueError("queue_priority_placebo needs a fill model with requeue (QueueCarryFill)")
     qp = {"decision_sides": 0, "resting_sides": 0, "kept_sides": 0}
+    if join is not None:
+        if tick is None or not freeze or latency > 0:
+            raise ValueError("join needs tick_size, freeze_within_timestamp and latency 0")
+        if sticky:
+            raise ValueError("join is refused together with queue_priority")
+    joins = {"flagged_sides": 0, "made": 0, "moved": 0}
 
     cols = list(MARKET_STATE_COLUMNS)
     rows = df[cols].to_numpy(dtype=float).tolist()
@@ -393,13 +452,25 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None, shift=No
         if not freeze:
             decided = True
             bid, ask = _decide(quoter, state, q, float(t_frac[t]), signal, toxicity, tick, seen, move)
-            if active is not None and not active[t]:
-                bid, ask = math.nan, math.nan
+            if active is not None:
+                bid, ask = apply_active(bid, ask, active[t])
         else:
             if (t == 0 or time[t] != time[t - 1]) and seen >= last_decision + requote:
                 quotes = _decide(quoter, state, q, float(t_frac[t]), signal, toxicity, tick, seen, move)
-                if active is not None and not active[t]:
-                    quotes = (math.nan, math.nan)
+                if active is not None:
+                    quotes = apply_active(*quotes, active[t])
+                if join is not None and join[t].any():
+                    quotes = list(quotes)
+                    for i, side in enumerate(("bid", "ask")):
+                        if not join[t, i]:
+                            continue
+                        joins["flagged_sides"] += 1
+                        px = join_price(side, quotes[i], state["best_bid"], state["best_ask"], tick)
+                        if px is not None:
+                            joins["made"] += 1
+                            joins["moved"] += px != quotes[i]
+                            quotes[i] = px
+                    quotes = tuple(quotes)
                 in_flight.append((seen + latency, quotes))
                 last_decision = seen
             decided = False
@@ -473,4 +544,6 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None, shift=No
     )
     if sticky:
         results.attrs["queue_priority"] = dict(qp)
+    if join is not None:
+        results.attrs["join"] = {k: int(v) for k, v in joins.items()}
     return results

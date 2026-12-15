@@ -686,7 +686,8 @@ any widening of the same amount would have done the same.
 
 ### `simulator`
 ```
-run(df, quoter, fill_model, cfg: dict, widening=None, shift=None, active=None) -> results_df
+run(df, quoter, fill_model, cfg: dict, widening=None, shift=None, active=None,
+    join=None) -> results_df                    # active (n,) or (n, 2); join (n, 2): item 4
   # results columns: time, mid, q, cash, bid, ask, fill_buy, fill_sell,
   #                  signal, toxicity, equity
   # cfg flags: quote_size, max_inventory, use_signal, use_toxicity,
@@ -701,6 +702,8 @@ quote_clock_fraction(time) -> array                                           # 
 track_open_orders(open_qty, previous, posted, quote_size) -> open_qty         # Stage 3
 frozen_quotes(bid_px, ask_px, open_qty) -> (bid_px, ask_px)                   # Stage 3
 keep_resting(side, p_old, p_new, best_bid, best_ask, tick) -> bool           # queue priority
+join_price(side, p_off, best_bid, best_ask, tick) -> price | None            # item 4b
+apply_active(bid_px, ask_px, mask) -> (bid_px, ask_px)                        # Stage 8, item 4a
 ```
 - `cfg` is the `sim` section; `quote_size`, `max_inventory` (null = no cap),
   `use_signal` and `use_toxicity` are required.
@@ -2368,6 +2371,48 @@ reproduces Stage 3 exactly.
 **Code:** the two simulator options, `mm_engine/book_rules.py` (new
 levels, the cancel mask, the placebo flags) and
 `scripts/robustness/book_rules.py`.
+
+**Implementation notes (2026-12-16, with the code, before any item 4
+run):**
+- Decisions are the first step of each timestamp (the freeze, latency 0,
+  no requote interval): `book_rules.decision_rows`. The masks are read
+  only there.
+- The cancel placebo reads nothing where `time[t-1] - 600 s` is before the
+  first event, the session's first 10 minutes. This is Stage 5's
+  lagged-signal convention (`signals.lagged_signal`). There the placebo
+  pulls nothing, while the cancel rule already acts.
+- A level is new, or a placebo candidate, only where row `t`'s book and
+  the previous decision's are both valid (both sides present, bid <
+  ask). Prices are compared in whole ticks. The first decision is
+  neither.
+- The placebo draws its flags with one seeded generator (seed 0) per
+  stock-day, the bid side first, without replacement. It takes every
+  candidate if there are fewer than the new levels (not expected).
+- The join price is the touch on the tick grid
+  (`simulator.join_price`). It is applied at the decision, after
+  `active`, then the opening hold and the cap. The result's
+  `attrs["join"]` counts the flagged decision sides, those joined
+  (`made`: the flag set and OFF's quote within a tick, counted before the
+  cap) and those whose price moved from OFF's (`moved`).
+- The runner names its runs with sim flags: `imbalance_cancel` and
+  `join_new_levels`, and for the placebos `imbalance_cancel_placebo` and
+  `join_new_levels_placebo`. It builds the arrays from them;
+  `simulator.run` never reads these keys.
+- Every run uses the Stage 5 diagnostic's `QueueTrace`, whose fills are
+  tested identical to the queue model's. "Front of the queue" is the
+  volume share, over fills with a full markout and a known position, of
+  those with less than 1/3 of the level ahead at the last decision before
+  the fill. "Placed alone" is the share placed with nothing ahead.
+- The mechanics check recomputes OFF's quote at every decision from the
+  quoter's own output (`quote_on_grid` on the decision's book). It counts
+  three kinds of violation: a pulled side holding an order; a flagged
+  side at neither OFF's price nor the touch with OFF's quote at most one
+  tick behind it; any other side not at OFF's price.
+- The pool (`--pool`) applies the queue-priority pass rule to the
+  non-stress stock-days. A condition needs at least 2 stocks; its
+  interval comes from the cluster bootstrap with the config's
+  replications and seed. It writes each condition's one-sided p
+  ((a) below 0, (b) above 0) for the December family.
 
 #### Cross-entropy policy-search maker: a learned linear quoting policy (pre-registered 2026-12-16, before any code or run; trained on 2019–20 only; evaluated ONLY on the December 2025 block)
 
