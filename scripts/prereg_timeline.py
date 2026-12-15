@@ -57,6 +57,16 @@ ENTRIES = (
      ("64978d6",), (None,),
      "before any December result; covers queue priority, Stage 8 and each new December strategy; "
      "computed once at the freeze (end of 2026-12-18)"),
+    ("Stage 8a: order-flow imbalance (OFI) as the fair value (evaluated on December 2025 only)", ("143578e",),
+     (None,), "code 399d6f9; design data on 2019–20 checks the mechanics only"),
+    ("Stage 8b: Hawkes and book-shock stay-out (evaluated on December 2025 only)", ("db8a2c1",), (None,),
+     "code 622b2ea; design data on 2019–20 checks the mechanics only"),
+    ("Taker on extreme imbalance, a separate strategy (evaluated on December 2025 only)", ("3d3752a",), (None,),
+     "code 7dc5433; not market making"),
+    ("Imbalance-timed cancels and joining newly formed levels (evaluated on December 2025 only)", ("3d3752a",),
+     (None,), "our exploratory data against both, stated in the spec before any run"),
+    ("Cross-entropy policy-search maker, not deep RL (trained on 2019–20; evaluated on December 2025 only)",
+     ("d1546e6",), (None,), "code 87216bf; the learned policy is committed before any December run"),
 )
 
 

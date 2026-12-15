@@ -22,3 +22,8 @@ For each pre-registered stage or test: the commits that fixed its spec in docs/0
 | Data rule: VXXB mapped to VXX on 2019-03-27 | `29ff692` 2026-12-15 13:23; `9891e34` 2026-12-15 13:32 | `f8b3fd4` 2026-12-15 13:56 | 29ff692: the rule (VXXB first not mapped); 9891e34: the mapping decision, before any rerun |
 | Stage 5 signal delay (after the Stage 5 results; descriptive) | `8ef631e` 2026-12-15 17:17; `2d3935e` 2026-12-15 17:58 | pending | 2d3935e: approval; the share moved during the delay shown as its own table (reported only) |
 | December strategy tests: one Benjamini–Hochberg correction over every December pass comparison | `64978d6` 2026-12-15 23:53 | pending | before any December result; covers queue priority, Stage 8 and each new December strategy; computed once at the freeze (end of 2026-12-18) |
+| Stage 8a: order-flow imbalance (OFI) as the fair value (evaluated on December 2025 only) | `143578e` 2026-12-15 23:56 | pending | code 399d6f9; design data on 2019–20 checks the mechanics only |
+| Stage 8b: Hawkes and book-shock stay-out (evaluated on December 2025 only) | `db8a2c1` 2026-12-16 00:06 | pending | code 622b2ea; design data on 2019–20 checks the mechanics only |
+| Taker on extreme imbalance, a separate strategy (evaluated on December 2025 only) | `3d3752a` 2026-12-16 00:19 | pending | code 7dc5433; not market making |
+| Imbalance-timed cancels and joining newly formed levels (evaluated on December 2025 only) | `3d3752a` 2026-12-16 00:19 | pending | our exploratory data against both, stated in the spec before any run |
+| Cross-entropy policy-search maker, not deep RL (trained on 2019–20; evaluated on December 2025 only) | `d1546e6` 2026-12-16 00:38 | pending | code 87216bf; the learned policy is committed before any December run |
