@@ -1,6 +1,6 @@
-# Stage 8: profitability attempt, pure market making (design data: 2019-07-30 basket runs, step 1 on the 2019-20 days)
+# Stage 8: profitability attempt, pure market making (design data: 2019-07-30 basket runs, step 1 on the 2019-20 days (runs on 1 day, step 1 on 8 days))
 
-Pre-registered in docs/02 ("Stage 8 PRIMARY SPEC"); `scripts/robustness/stage8.py`. Stage 8 = the cross-asset fair value + selective quoting + h × 2 on stocks ≥ 3 ticks wide on the training day; the placebo takes x and both conditions from 10 minutes earlier. No rebates or fees. Days: 2019-07-30.
+Pre-registered in docs/02 ("Stage 8 PRIMARY SPEC"); `scripts/robustness/stage8.py`. Stage 8 = the cross-asset fair value + selective quoting + h × 2 on stocks ≥ 3 ticks wide on the training day; the placebo takes x and both conditions from 10 minutes earlier. No rebates or fees. Runs: 2019-07-30. Step 1: 2019-01-30, 2019-03-27, 2019-07-30, 2019-08-30, 2019-10-18, 2019-10-30, 2019-12-30, 2020-01-30.
 
 ## Pass rule (per group; net PnL per traded notional > 0 with an interval excluding 0)
 
@@ -49,11 +49,11 @@ Per stock-day over decisions from 10:10 to 15:50; beta from the training day. Hi
 
 | horizon (s) | in-day slope | hit rate | placebo hit rate | hit − placebo |
 |---|---|---|---|---|
-| 1 | +0.074 [+0.042, +0.102] | 0.5574 [0.5499, 0.5654] | 0.5015 [0.4999, 0.5029] | +0.0559 [+0.0482, +0.0641] |
-| 5 | +0.127 [+0.082, +0.167] | 0.5409 [0.5350, 0.5470] | 0.4990 [0.4975, 0.5003] | +0.0419 [+0.0357, +0.0482] |
-| 10 | +0.141 [+0.090, +0.190] | 0.5303 [0.5250, 0.5358] | 0.4995 [0.4983, 0.5007] | +0.0308 [+0.0251, +0.0366] |
-| 30 | +0.108 [+0.046, +0.170] | 0.5144 [0.5109, 0.5181] | 0.5017 [0.5006, 0.5028] | +0.0127 [+0.0089, +0.0166] |
-| 60 | +0.152 [+0.050, +0.244] | 0.5121 [0.5096, 0.5145] | 0.5006 [0.4993, 0.5018] | +0.0115 [+0.0088, +0.0145] |
+| 1 | +0.074 [+0.042, +0.101] | 0.5577 [0.5499, 0.5658] | 0.5014 [0.4999, 0.5028] | +0.0562 [+0.0483, +0.0646] |
+| 5 | +0.126 [+0.081, +0.167] | 0.5409 [0.5350, 0.5471] | 0.4990 [0.4976, 0.5003] | +0.0419 [+0.0357, +0.0482] |
+| 10 | +0.140 [+0.089, +0.190] | 0.5303 [0.5250, 0.5358] | 0.4996 [0.4984, 0.5007] | +0.0307 [+0.0250, +0.0365] |
+| 30 | +0.107 [+0.045, +0.170] | 0.5145 [0.5109, 0.5181] | 0.5017 [0.5006, 0.5028] | +0.0128 [+0.0090, +0.0167] |
+| 60 | +0.150 [+0.048, +0.242] | 0.5122 [0.5097, 0.5146] | 0.5006 [0.4993, 0.5018] | +0.0115 [+0.0088, +0.0145] |
 
 **Reading (h = 5 s, beta's horizon):** the signal PREDICTS out of sample (hit-rate interval excluding 50% and above the placebo's).
 

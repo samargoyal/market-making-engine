@@ -388,14 +388,16 @@ intervals".
 - **Done when:** per-day out-of-sample table with train−test gap and parameter
   stability, measured and reported (no sign required of test-day PnL).
 - ✅ **Done 2026-12-15** on all 7 test days (2019-03-27 … 2020-01-30, each
-  trained on the previous sample day): 336 out-of-sample stock-days, and
-  all 339 in-sample runs reproduce their records.
+  trained on the previous sample day): 337 out-of-sample stock-days, and
+  all 340 in-sample runs reproduce their records (336 and 339 before the
+  VXXB mapping, see "Data correction" below).
   - Pre-declared reading: out-of-sample calibration CHANGES the result in
     one measure, against the maker. All but the stress case: Δ
     adverse/effective +0.038 [+0.013, +0.064]; Δ realized +0.002 bps
     [−0.063, +0.067] and Δ net PnL −0.031 bps [−0.137, +0.068] do not move.
   - On the first 6 test days the adverse interval just included 0
-    (+0.025 [−0.001, +0.052]); the seventh, 2020-01-30, moved it.
+    (+0.025 [−0.001, +0.052], computed before the VXXB mapping); the
+    seventh, 2020-01-30, moved it.
   - Small-tick alone: Δ adverse/effective +0.074 [+0.041, +0.107].
   - Report: `outputs/robustness/report.md`, Stage 6.
 
@@ -403,7 +405,7 @@ intervals".
 - Replace the linear terminal impact (`terminal_impact_bps`) with a
   square-root-law + propagator unwind cost, as an option, compared against the
   linear version. Spec pre-registered in docs/02 ("Phase 4 additions").
-- ✅ **Done 2026-12-15** on 386 stock-days (8 days), accounting only.
+- ✅ **Done 2026-12-15** on 387 stock-days (8 days), accounting only.
   - Every model lowers net PnL with an interval excluding 0 (the
     pre-declared "matters"), but by little: Y = 1 gives −0.029 bps
     [−0.055, −0.011] against a headline of −1.69. The propagator gives
@@ -411,6 +413,34 @@ intervals".
   - No sign flips under Y = 1 or the propagator; two under Y = 2.
   - The headline stays linear.
   - Report: `outputs/robustness/report.md`, Stage 7.
+
+## Data correction (2026-12-15): VXXB mapped to VXX on 2019-03-27
+- **The rule.** The ticker map is only for renames of the same security
+  (docs/02). The list's VXX is the Series B note, which traded as VXXB
+  until it took the VXX ticker on 2019-05-02. So on 2019-03-27 VXXB is
+  mapped to VXX. The user decided this from the record, before any rerun.
+- **Code first.** The rule and its code were committed first (9891e34):
+  `DAY_RENAMES` and `EXCLUSION_NOTES` in `make_top50_configs.py`, with the
+  informedness map clustering on the fixed-list name.
+- **The checks.**
+  - VXXB on 2019-03-27 passes the same checks: export checks clean and 0
+    depth-audit violations on 4,374,050 steps.
+  - A fresh conversion from the raw file equals the archive, content for
+    content.
+- **What was added.** The stock-day went into every per-day test of the
+  day, Stage 6 and Stage 8 step 1. In both, VXX on 2019-07-30 now trains
+  on 2019-03-27. It also went into the informedness map.
+- **What did not change.**
+  - Every other stock's rows are identical to before.
+  - VXX's previous-day Stage 6 runs on the later days are identical too;
+    only its expanding window gained a day.
+- **The new figures.** 387 stock-days (381 non-stress); Stage 6 has 337
+  out-of-sample stock-days. No pre-declared reading changed. Old against
+  new: `outputs/robustness/mapping_change/summary.md`, and the report's
+  "Data correction" section.
+- **2019-01-30.** VXX stays excluded there, with a note: VXXB was not
+  checked, because the raw file had been deleted before the decision. It
+  is not re-downloaded.
 
 ## Phase 4 additions (pre-registered 2026-12-14 in docs/02, in this order)
 1. Stage 7 (above).
@@ -456,7 +486,7 @@ intervals".
    Kyle's lambda and PIN per stock-day, and their correlation with our
    maker's adverse selection. No strategy may use it until a rule is
    pre-registered and tested on held-out December data.
-   - ✅ **Done 2026-12-15** on the 8 days (380 stock-days, 4.6 million
+   - ✅ **Done 2026-12-15** on the 8 days (381 stock-days, 4.7 million
      market orders). 14 of the 20 comparisons exclude 0, and all 14
      survive Benjamini–Hochberg. More informed: larger orders, sweeps, the
      open. High VPIN is not (large-tick: slightly less informed).

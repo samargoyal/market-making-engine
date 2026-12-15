@@ -325,6 +325,16 @@ DIFF_KEYS = (("pnl_bps_of_notional", "net PnL (bps of notional)", "+.3f"),
              ("n_fills", "fills", "+,.0f"))
 
 
+def day_count(days: list[str], step_days: list[str]) -> str:
+    """'N days' when the runs and step 1 cover the same days (December);
+    both counts when they differ (the design data: runs on the basket day,
+    step 1 on every 2019-20 day)."""
+    def n(k: int) -> str:
+        return f"{k} day{'s' if k != 1 else ''}"
+    return n(len(days)) if not step_days or step_days == days else \
+        f"runs on {n(len(days))}, step 1 on {n(len(step_days))}"
+
+
 def pool(cfgs: list[Path], out: Path, label: str) -> dict:
     from universe_report import cluster_bootstrap  # noqa: E402 (same folder)
     rows, step1_rows, skipped = [], [], []
@@ -343,12 +353,14 @@ def pool(cfgs: list[Path], out: Path, label: str) -> dict:
     reps, seed, level = int(rb["bootstrap_reps"]), int(rb["bootstrap_seed"]), float(rb["ci_level"])
     days = sorted({r["date"] for r in rows})
     res = {"label": label, "days": days, "groups": {}, "skipped": [(r["date"], r["symbol"], r["skipped"]) for r in skipped]}
-    n = len(days)
-    lines = [f"# Stage 8: profitability attempt, pure market making ({label} ({n} day{'s' if n != 1 else ''}))", "",
+    step_days = sorted({r["date"] for r in step1_rows})
+    res["step1_days"] = step_days
+    lines = [f"# Stage 8: profitability attempt, pure market making ({label} ({day_count(days, step_days)}))", "",
              "Pre-registered in docs/02 (\"Stage 8 PRIMARY SPEC\"); `scripts/robustness/stage8.py`. Stage 8 = the "
              "cross-asset fair value + selective quoting + h × 2 on stocks ≥ 3 ticks wide on the training day; "
-             "the placebo takes x and both conditions from 10 minutes earlier. No rebates or fees. Days: "
-             f"{', '.join(days) or 'none'}.", ""]
+             "the placebo takes x and both conditions from 10 minutes earlier. No rebates or fees. "
+             + (f"Days: {', '.join(days) or 'none'}." if not step_days or step_days == days else
+                f"Runs: {', '.join(days) or 'none'}. Step 1: {', '.join(step_days)}."), ""]
     lines += ["## Pass rule (per group; net PnL per traded notional > 0 with an interval excluding 0)", "",
               "| group | stock-days (stocks) | run | mean, stock-days with ≥ 30 fills [95% CI] | interval | "
               "ratio of sums (bps) | passes |", "|---|---|---|---|---|---|---|"]

@@ -315,6 +315,7 @@ def blocks() -> dict[str, list[str]]:
         "qprio_december": _from_universe_summary("### Queue-priority-aware quoting", RECENT, prefix=True)
         or ["_Pending._"],
         "stage8_december": block_stage8(ROB / "stage8_december" / "summary.md"),
+        "mapping_change": block_lifted(ROB / "mapping_change" / "summary.md", "## The headline numbers"),
     }
 
 

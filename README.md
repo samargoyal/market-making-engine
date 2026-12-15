@@ -20,15 +20,15 @@ after a fill) is ≤ 0 and our adverse selection is significantly above 0, on
 nearly every stock-day tested:
 
 <!-- AUTO:headline -->
-Nasdaq main venue, the fixed top-50 list, 8 of 8 sample days (2019-01-30, 2019-03-27, 2019-07-30, 2019-08-30, 2019-10-18, 2019-10-30, 2019-12-30, 2020-01-30): **380 stock-days** of 49 stocks, plus the BYND stress case reported apart.
+Nasdaq main venue, the fixed top-50 list, 8 of 8 sample days (2019-01-30, 2019-03-27, 2019-07-30, 2019-08-30, 2019-10-18, 2019-10-30, 2019-12-30, 2020-01-30): **381 stock-days** of 49 stocks, plus the BYND stress case reported apart.
 
 | | all stocks but BYND |
 |---|---|
-| key conclusion holds (per stock-day) | 373 of 380 |
+| key conclusion holds (per stock-day) | 374 of 381 |
 | inconclusive (an interval includes 0) | 7 |
 | contradicted (significantly against) | 0 |
-| adverse selection > 0 (point estimate) | 380 of 380 |
-| realized half-spread, bps of price | -1.72 [-2.16, -1.34] |
+| adverse selection > 0 (point estimate) | 381 of 381 |
+| realized half-spread, bps of price | -1.72 [-2.15, -1.34] |
 | adverse selection / effective half-spread | +1.81 [+1.74, +1.87] |
 | net PnL, bps of traded notional | -1.69 [-2.13, -1.32] |
 | stock-days with realized or net PnL significantly > 0 | 0 / 0 |
@@ -45,10 +45,10 @@ reaches our price, as if we were first in line) tells the opposite story:
 <!-- AUTO:intensity -->
 | same stock-days (all but BYND) | queue model (true queue position) | IntensityFill (flow-blind) |
 |---|---|---|
-| stock-days | 380 | 380 |
-| key conclusion holds | 373 | 0 |
-| net PnL > 0 | 13 | 380 |
-| median fills per stock-day | 1,929 | 10,113 |
+| stock-days | 381 | 381 |
+| key conclusion holds | 374 | 0 |
+| net PnL > 0 | 13 | 381 |
+| median fills per stock-day | 1,942 | 10,131 |
 | median adverse selection / half-spread | 1.73 | 0.00 |
 | median net PnL, bps of traded notional | -1.06 | +1.52 |
 <!-- /AUTO:intensity -->

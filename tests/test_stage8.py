@@ -121,3 +121,19 @@ def test_quoting_share_is_clock_weighted(S):
     st = SimpleNamespace(df=pd.DataFrame({"time": [0.0, 1.0, 4.0, 5.0]}))
     res = pd.DataFrame({"bid": [1.0, np.nan, np.nan, 1.0], "ask": [np.nan, np.nan, 2.0, 2.0]})
     assert S.quoting_share(st, res) == pytest.approx((1 + 1) / 5)
+
+
+def test_the_pool_title_counts_run_days_and_step1_days():
+    """December: runs and step 1 on the same days, 'N days'. Design data: the
+    runs on the basket day and step 1 on every 2019-20 day, both stated."""
+    import importlib.util
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    import sys
+    sys.path.insert(0, str(root / "scripts" / "robustness"))
+    spec = importlib.util.spec_from_file_location("stage8_title", root / "scripts" / "robustness" / "stage8.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    assert m.day_count(["2025-12-08"], ["2025-12-08"]) == "1 day"
+    assert m.day_count(["2025-12-08", "2025-12-09"], []) == "2 days"
+    assert m.day_count(["2019-07-30"], ["2019-01-30", "2019-03-27"]) == "runs on 1 day, step 1 on 2 days"
