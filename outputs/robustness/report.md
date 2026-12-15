@@ -1347,11 +1347,152 @@ by trades.
 Names in that day's own top 50 but not in the fixed list: 29.
 <!-- /AUTO:selection -->
 
-## Recent-era spot check
+## Recent era (December 2025): preliminary
+
+The December 2025 days are a separate block, never pooled with 2019–20.
+They use the same fixed top-50 list (FB is META there), the same checks
+and the same headline run, plus a half-cent flag: displayed orders at $1
+or above off the one-cent grid exclude a stock-day. Every result here uses
+December days only and says how many ("preliminary (N days)"). Each
+December day after the first is trained on the previous December day, one
+to four trading days earlier. No 2019–20 day trains a December day.
+
+### The headline on December days
 
 <!-- AUTO:recent -->
 _Not run._
 <!-- /AUTO:recent -->
+
+### Stage 6 within the block: day-to-day
+
+<!-- AUTO:stage6_december -->
+_Pending._
+<!-- /AUTO:stage6_december -->
+
+### Stage 7 on December days
+
+<!-- AUTO:stage7_december -->
+_Pending._
+<!-- /AUTO:stage7_december -->
+
+## Queue-priority-aware quoting (designed on 2019, evaluated on December only)
+
+On a one-tick book a quote's value is mostly its place in the queue.
+Re-posting whenever the target moves by a tick throws that place away.
+The option `sim.queue_priority` keeps a resting order when OFF's new quote
+is at most one tick more aggressive than it, and the order is still
+passive. A kept quote is never more aggressive than OFF's, so inventory
+control is never weakened. The placebo posts the same prices but sends
+each kept order to the back of its level, so only the priority differs.
+The pass rule was fixed in docs/02 before any run. Sticky passes only if
+(a) sticky − placebo lowers adverse selection / effective half-spread and
+(b) sticky − OFF raises net PnL per traded notional, each with an
+interval excluding 0.
+
+### Design data (2019-07-30 basket; checks the mechanics, not evidence)
+
+<!-- AUTO:qprio_design -->
+| group | run | fills | adverse / effective | realized (bps) | net PnL (bps) | kept where OFF moved | time at the touch |
+|---|---|---|---|---|---|---|---|
+| large-tick (8 stocks, mean) | off | 5,780 | 1.56 | -0.43 | -0.47 |  | 0.564 |
+| large-tick (8 stocks, mean) | sticky | 3,331 | 1.57 | -0.44 | -0.51 | 0.355 | 0.311 |
+| large-tick (8 stocks, mean) | placebo | 2,770 | 1.63 | -0.50 | -0.55 | 0.355 | 0.315 |
+| small-tick (4 stocks, mean) | off | 2,454 | 1.99 | -1.02 | -1.10 |  | 0.500 |
+| small-tick (4 stocks, mean) | sticky | 2,256 | 1.89 | -0.99 | -1.09 | 0.250 | 0.431 |
+| small-tick (4 stocks, mean) | placebo | 2,058 | 1.91 | -0.97 | -1.08 | 0.250 | 0.430 |
+
+**Mechanics checks:** PnL reconciles in 39 of 39 runs; |q| within the cap in 39 of 39; placebo re-entries at the back of their level (ahead = the displayed size, placed before the step's first message): 7,874,667 of 7,874,667. Priority anomalies (executions behind us with volume ahead) over all stocks: off 0, sticky 0, placebo 0.
+
+Per stock: `outputs/robustness/queue_priority/summary.md`.
+<!-- /AUTO:qprio_design -->
+
+### Evaluation on the December block
+
+<!-- AUTO:qprio_december -->
+_Pending._
+<!-- /AUTO:qprio_december -->
+
+## Stage 8: one attempt at a profitable pure maker (designed on 2019–20, evaluated on December only)
+
+Three components, fixed in docs/02 before any run, all on together:
+- a cross-asset fair value: the reservation price moves by
+  `beta · x · mid`, with `x` the last 5 s of SPY/QQQ and `beta` from the
+  previous sample day;
+- selective quoting: quote only while the spread is at or above its
+  5-minute median and the 60-s volatility at or below its 30-minute
+  median, never before 10:10;
+- quotes twice as wide, only on stocks at least 3 ticks wide on the
+  training day.
+
+The placebo takes `x` and both conditions from 10 minutes earlier. No
+rebates, no fees. Stage 8 passes in a group (ETFs, large-tick,
+small-tick) only if its mean net PnL per traded notional is above 0 with
+an interval excluding 0.
+
+### Design data (2019–20; checks the mechanics, not evidence)
+
+The pass-rule table here is the 2019-07-30 basket only (12 stocks). On
+the widened small-tick stocks Stage 8 fills only a handful of times, so
+its small-tick row rests on one stock-day with 30 fills or more.
+
+<!-- AUTO:stage8_design -->
+**Step 1: does sign(beta_prior · x) predict the mid?**
+
+Per stock-day over decisions from 10:10 to 15:50; beta from the training day. Hit rate: sign(beta_prior · x) against the forward mid move (decisions with x ≠ 0 and a move); the placebo uses x from 10 minutes earlier. Means over stock-days, cluster bootstrap over stocks.
+
+| horizon (s) | in-day slope | hit rate | placebo hit rate | hit − placebo |
+|---|---|---|---|---|
+| 1 | +0.074 [+0.042, +0.102] | 0.5574 [0.5499, 0.5654] | 0.5015 [0.4999, 0.5029] | +0.0559 [+0.0482, +0.0641] |
+| 5 | +0.127 [+0.082, +0.167] | 0.5409 [0.5350, 0.5470] | 0.4990 [0.4975, 0.5003] | +0.0419 [+0.0357, +0.0482] |
+| 10 | +0.141 [+0.090, +0.190] | 0.5303 [0.5250, 0.5358] | 0.4995 [0.4983, 0.5007] | +0.0308 [+0.0251, +0.0366] |
+| 30 | +0.108 [+0.046, +0.170] | 0.5144 [0.5109, 0.5181] | 0.5017 [0.5006, 0.5028] | +0.0127 [+0.0089, +0.0166] |
+| 60 | +0.152 [+0.050, +0.244] | 0.5121 [0.5096, 0.5145] | 0.5006 [0.4993, 0.5018] | +0.0115 [+0.0088, +0.0145] |
+
+**Reading (h = 5 s, beta's horizon):** the signal PREDICTS out of sample (hit-rate interval excluding 50% and above the placebo's).
+
+**Pass rule (per group; net PnL per traded notional > 0 with an interval excluding 0)**
+
+| group | stock-days (stocks) | run | mean, stock-days with ≥ 30 fills [95% CI] | interval | ratio of sums (bps) | passes |
+|---|---|---|---|---|---|---|
+| ETFs (SPY, QQQ, IWM) | 2 (2) | off | -0.096 [-0.120, -0.076] | 300-s blocks within each stock-day | -0.087 | no |
+| ETFs (SPY, QQQ, IWM) | 2 (2) | stage8 | -0.145 [-0.186, -0.107] | 300-s blocks within each stock-day | -0.131 | no |
+| ETFs (SPY, QQQ, IWM) | 2 (2) | placebo | -0.125 [-0.193, -0.062] | 300-s blocks within each stock-day | -0.110 | no |
+| large-tick stocks | 6 (6) | off | -0.596 [-0.860, -0.429] | 300-s blocks within each stock-day | -0.503 | no |
+| large-tick stocks | 6 (6) | stage8 | -0.556 [-0.705, -0.410] | 300-s blocks within each stock-day | -0.535 | no |
+| large-tick stocks | 6 (6) | placebo | -0.484 [-0.591, -0.381] | 300-s blocks within each stock-day | -0.473 | no |
+| small-tick stocks | 4 (4) | off | -1.101 [-1.850, -0.534] | 300-s blocks within each stock-day | -1.036 | no |
+| small-tick stocks | 4 (4) | stage8 | +6.071 [+1.653, +10.614] | 300-s blocks within each stock-day | +4.924 | PASSES |
+| small-tick stocks | 4 (4) | placebo | -1.537 [-8.882, +4.828] | 300-s blocks within each stock-day | -0.303 | no |
+
+**Verdicts:** ETFs (SPY, QQQ, IWM): does not pass; large-tick stocks: does not pass; small-tick stocks: PASSES.
+
+**Stage 8 − OFF and Stage 8 − placebo (paired per stock-day; cluster bootstrap over stocks)**
+
+| group | comparison | net PnL (bps of notional) | realized (bps) | adverse / effective | fills |
+|---|---|---|---|---|---|
+| ETFs (SPY, QQQ, IWM) | Stage 8 − off | -0.049 [-0.075, -0.023] | -0.040 [-0.078, -0.002] | +0.160 [+0.017, +0.303] | -3,706 [-5,609, -1,803] |
+| ETFs (SPY, QQQ, IWM) | Stage 8 − placebo | -0.020 [-0.026, -0.014] | +0.010 [-0.014, +0.034] | -0.074 [-0.200, +0.052] | -310 [-512, -107] |
+| large-tick stocks | Stage 8 − off | +0.040 [-0.040, +0.123] | -0.006 [-0.085, +0.050] | -0.002 [-0.087, +0.095] | -4,457 [-5,622, -3,379] |
+| large-tick stocks | Stage 8 − placebo | -0.072 [-0.220, +0.046] | -0.103 [-0.175, -0.040] | +0.118 [+0.060, +0.167] | -306 [-409, -199] |
+| small-tick stocks | Stage 8 − off | +2.647 [-8.542, +10.183] | +2.084 [+0.782, +3.378] | -2.018 [-3.257, -0.778] | -2,432 [-3,126, -2,022] |
+| small-tick stocks | Stage 8 − placebo | +1.619 [-9.337, +8.236] | +0.881 [-0.125, +2.274] | -0.636 [-1.576, +0.072] | +6 [-2, +12] |
+
+**Mechanics checks**
+
+PnL reconciles in 36 of 36 runs; |q| within the cap in 36 of 36; Stage 8 and the placebo hold no quote and take no fill up to 10:10 in 24 of 24 runs. Stock-days without a beta: 2019-07-30 BYND (none: no earlier day).
+
+Training days used for beta: 2019-03-27: 12 stock-days. Widened (h × 2): AMZN, FB, NFLX, TSLA.
+
+Stage 8 stock-days with fewer than 30 fills (left out of the mean, in the ratio of sums): 2019-07-30 AMZN (6 fills); 2019-07-30 NFLX (7 fills); 2019-07-30 TSLA (29 fills).
+
+Full tables: `outputs/robustness/stage8_design/summary.md`.
+<!-- /AUTO:stage8_design -->
+
+### Evaluation on the December block
+
+<!-- AUTO:stage8_december -->
+_Pending._
+<!-- /AUTO:stage8_december -->
 
 ## Limitations
 

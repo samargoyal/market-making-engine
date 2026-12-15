@@ -183,8 +183,9 @@ def block_groups(u: dict, name: str = MAIN) -> list[str]:
     return out
 
 
-def _from_universe_summary(heading: str, block: str = MAIN) -> list[str]:
-    """A section of one block in universe/summary.md."""
+def _from_universe_summary(heading: str, block: str = MAIN, prefix: bool = False) -> list[str]:
+    """A section of one block in universe/summary.md (``prefix``: the first
+    heading starting with ``heading``, e.g. one that carries a day count)."""
     path = ROB / "universe" / "summary.md"
     if not path.is_file():
         return []
@@ -195,11 +196,11 @@ def _from_universe_summary(heading: str, block: str = MAIN) -> list[str]:
         return []
     end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
     tmp = lines[start:end]
-    try:
-        i = tmp.index(heading)
-    except ValueError:
+    hits = [k for k, x in enumerate(tmp) if x == heading or (prefix and x.startswith(heading))]
+    if not hits:
         return []
-    out = []
+    i = hits[0]
+    out = [f"**{tmp[i].lstrip('#').strip()}**", ""] if prefix else []
     for line in tmp[i + 1:]:
         if line.startswith("### "):
             break
@@ -304,7 +305,59 @@ def blocks() -> dict[str, list[str]]:
         "informedness_reading": block_informedness_reading(),
         "informedness_groups": block_informedness_groups(),
         "informedness_per_stock_day": block_informedness_per_stock_day(),
+        "qprio_design": block_qprio_design(),
+        "stage8_design": block_stage8(ROB / "stage8_design" / "summary.md"),
+        "stage6_december": _from_universe_summary("### Stage 6: walk-forward", RECENT) or ["_Pending._"],
+        "stage7_december": _from_universe_summary("### Stage 7: the unwind cost", RECENT) or ["_Pending._"],
+        "qprio_december": _from_universe_summary("### Queue-priority-aware quoting", RECENT, prefix=True)
+        or ["_Pending._"],
+        "stage8_december": block_stage8(ROB / "stage8_december" / "summary.md"),
     }
+
+
+QPRIO = ROB / "queue_priority" / "results.json"
+QPRIO_KEYS = (("n_fills", "fills", ",.0f"), ("adverse_over_half_spread", "adverse / effective", ".2f"),
+              ("realized_bps", "realized (bps)", "+.2f"), ("pnl_bps_of_notional", "net PnL (bps)", "+.2f"),
+              ("kept_share", "kept where OFF moved", ".3f"), ("time_at_touch", "time at the touch", ".3f"))
+
+
+def block_qprio_design() -> list[str]:
+    """The queue-priority design runs (2019-07-30 basket): per tick group, the
+    stocks' mean of each measure by run, and the mechanics checks."""
+    if not QPRIO.is_file():
+        return ["_Pending._"]
+    rows = json.loads(QPRIO.read_text(encoding="utf-8"))["stocks"]
+    out = ["| group | run | " + " | ".join(lbl for _, lbl, _ in QPRIO_KEYS) + " |",
+           "|---|---|" + "---|" * len(QPRIO_KEYS)]
+    for g, rs in (("large-tick", [r for r in rows if not r["stress"] and r["tick_type"] == "large-tick"]),
+                  ("small-tick", [r for r in rows if not r["stress"] and r["tick_type"] != "large-tick"])):
+        for run in ("off", "sticky", "placebo"):
+            cells = []
+            for k, _, spec in QPRIO_KEYS:
+                v = [r[run][k] for r in rs if r[run].get(k) is not None]
+                cells.append(format(statistics.mean(v), spec) if v and not (k == "kept_share" and run == "off")
+                             else "")
+            out.append(f"| {g} ({len(rs)} stocks, mean) | {run} | " + " | ".join(cells) + " |")
+    check = [x for x in (ROB / "queue_priority" / "summary.md").read_text(encoding="utf-8").splitlines()
+             if x.startswith("**Mechanics checks:**")]
+    return out + [""] + check + ["", "Per stock: `outputs/robustness/queue_priority/summary.md`."]
+
+
+def block_stage8(path: Path) -> list[str]:
+    """A Stage 8 pool: step 1, the pass rule, the paired comparisons, the
+    mechanics checks."""
+    if not path.is_file():
+        return ["_Pending._"]
+    out = []
+    for heading in ("## Step 1: does sign(beta_prior · x) predict the mid?",
+                    "## Pass rule (per group; net PnL per traded notional > 0 with an interval excluding 0)",
+                    "## Stage 8 − OFF and Stage 8 − placebo (paired per stock-day; cluster bootstrap over stocks)",
+                    "## Mechanics checks"):
+        body = section(path, heading)
+        if body:
+            out += [f"**{heading.lstrip('#').strip()}**", ""] + body + [""]
+    rel = path.relative_to(REPO_ROOT).as_posix()
+    return _trim(out) + ["", f"Full tables: `{rel}`."] if out else ["_Pending._"]
 
 
 AS_PAPER = ROB / "as_paper" / "summary.md"

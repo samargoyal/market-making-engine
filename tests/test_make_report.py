@@ -61,3 +61,15 @@ def test_as3_hours_pool_the_non_stress_stocks(M):
     out = M._as3_hours(rows)
     # fills summed over A and B; inventory std ratio median of 0.5 and 1.0; Δ PnL median of +0.5 and 0
     assert out[-1] == "| 9:30-10:30 | 15 | 16 | 0.75 | +0.25 |"
+
+
+def test_universe_summary_section_by_prefix_keeps_its_heading(M, tmp_path, monkeypatch):
+    (tmp_path / "universe").mkdir()
+    (tmp_path / "universe" / "summary.md").write_text(
+        "## Block: A\n\n### Queue-priority (preliminary (1 day))\n\nbody A\n\n### Next\n\nx\n"
+        "## Block: B\n\n### Queue-priority (preliminary (2 days))\n\nbody B\n", encoding="utf-8")
+    monkeypatch.setattr(M, "ROB", tmp_path)
+    assert M._from_universe_summary("### Queue-priority", "B", prefix=True) == [
+        "**Queue-priority (preliminary (2 days))**", "", "body B"]
+    assert M._from_universe_summary("### Queue-priority", "A", prefix=True)[-1] == "body A"
+    assert M._from_universe_summary("### Queue-priority", "A") == []  # exact match only by default
