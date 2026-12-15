@@ -159,7 +159,8 @@ def keep_resting(side: str, p_old: float, p_new: float, best_bid: float, best_as
 
 
 def _decide(quoter, state: dict, q: float, t_frac: float, signal: float,
-            toxicity: tuple[float, float], tick: float | None, seen: float) -> tuple[float, float]:
+            toxicity: tuple[float, float], tick: float | None, seen: float,
+            shift: float = 0.0) -> tuple[float, float]:
     """The maker's quotes for a pre-state: the quoter's, on the grid when ``tick`` is set.
 
     ``toxicity`` is the ``(bid, ask)`` widening; when they differ (the
@@ -170,6 +171,9 @@ def _decide(quoter, state: dict, q: float, t_frac: float, signal: float,
     gets the pre-state book (``QUOTER_BOOK_FIELDS``) and ``seen``, the time of
     the last event already seen (``time[t-1]``; -inf at the first step),
     instead of ``quotes(mid, q, t_frac, signal, toxicity)``.
+
+    ``shift`` (Stage 8's cross-asset fair value) moves both quotes, i.e. the
+    reservation price, before tick rounding.
     """
     hook = getattr(quoter, "quotes_for_book", None)
     if hook is not None:
@@ -179,6 +183,8 @@ def _decide(quoter, state: dict, q: float, t_frac: float, signal: float,
         bid, ask = quoter.quotes(state["mid"], q, t_frac, signal, bid_w)
         if ask_w != bid_w:
             ask = quoter.quotes(state["mid"], q, t_frac, signal, ask_w)[1]
+    if shift:
+        bid, ask = bid + shift, ask + shift
     if tick is not None:
         bid, ask = quote_on_grid(bid, ask, state["best_bid"], state["best_ask"], tick)
     return bid, ask
@@ -192,7 +198,8 @@ def _check_fill(qty: float, px: float, quote_size: float, side: str) -> None:
         raise RuntimeError(f"fill model filled the pulled {side} side")
 
 
-def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None) -> pd.DataFrame:
+def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None, shift=None,
+        active=None) -> pd.DataFrame:
     """Run one backtest over the market-state frame ``df``.
 
     Args:
@@ -272,6 +279,14 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None) -> pd.Da
             Stage 4 random-timing control, docs/02); it needs
             ``use_toxicity`` off and an A-S quoter. The caller answers for
             what the schedule was built from.
+        shift: optional per-step fair-value shift (price units, shape
+            ``(len(df),)``, finite), added to both quotes of the decision
+            made at step ``t`` before tick rounding (Stage 8's cross-asset
+            fair value, ``mm_engine.cross_asset``). The caller builds it from
+            information up to ``time[t-1]`` only.
+        active: optional per-step bool mask (Stage 8's selective quoting): a
+            decision made at a step where it is False pulls both sides (the
+            maker stays out; inventory is carried). Same timing rule.
 
     Returns:
         DataFrame with ``schema.RESULT_COLUMNS``; ``bid``/``ask`` are NaN on
@@ -311,6 +326,14 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None) -> pd.Da
         widening = np.asarray(widening, dtype=float)
         if widening.shape != (len(df), 2) or not np.isfinite(widening).all() or (widening < 0).any():
             raise ValueError("widening must be a finite, non-negative (len(df), 2) array")
+    if shift is not None:
+        shift = np.asarray(shift, dtype=float)
+        if shift.shape != (len(df),) or not np.isfinite(shift).all():
+            raise ValueError("shift must be a finite (len(df),) array")
+    if active is not None:
+        active = np.asarray(active)
+        if active.shape != (len(df),) or active.dtype != bool:
+            raise ValueError("active must be a (len(df),) bool array")
     quote_size = float(cfg["quote_size"])
     max_inventory = cfg["max_inventory"]
     if quote_size <= 0:
@@ -366,12 +389,17 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None) -> pd.Da
         elif widening is not None:
             toxicity = (float(widening[t, 0]), float(widening[t, 1]))
         seen = time[t - 1] if t > 0 else -math.inf  # when this pre-state appeared
+        move = float(shift[t]) if shift is not None else 0.0
         if not freeze:
             decided = True
-            bid, ask = _decide(quoter, state, q, float(t_frac[t]), signal, toxicity, tick, seen)
+            bid, ask = _decide(quoter, state, q, float(t_frac[t]), signal, toxicity, tick, seen, move)
+            if active is not None and not active[t]:
+                bid, ask = math.nan, math.nan
         else:
             if (t == 0 or time[t] != time[t - 1]) and seen >= last_decision + requote:
-                quotes = _decide(quoter, state, q, float(t_frac[t]), signal, toxicity, tick, seen)
+                quotes = _decide(quoter, state, q, float(t_frac[t]), signal, toxicity, tick, seen, move)
+                if active is not None and not active[t]:
+                    quotes = (math.nan, math.nan)
                 in_flight.append((seen + latency, quotes))
                 last_decision = seen
             decided = False

@@ -573,7 +573,7 @@ any widening of the same amount would have done the same.
 
 ### `simulator`
 ```
-run(df, quoter, fill_model, cfg: dict, widening=None) -> results_df
+run(df, quoter, fill_model, cfg: dict, widening=None, shift=None, active=None) -> results_df
   # results columns: time, mid, q, cash, bid, ask, fill_buy, fill_sell,
   #                  signal, toxicity, equity
   # cfg flags: quote_size, max_inventory, use_signal, use_toxicity,
@@ -1594,6 +1594,48 @@ evidence. A bug they reveal is fixed and committed before any December
 - `beta` on a simulated lead-lag pair recovers the true slope.
 - The selection mask on hand-made spread and volatility paths.
 - `widen_factor = 1`, with the other two OFF, reproduces OFF exactly.
+
+**Implementation notes (2026-12-15, with the code, before any Stage 8 run):**
+- Code: `mm_engine/cross_asset.py` (pure functions: the as-of join,
+  `x`, `beta`, the 1-s conditions, the selection mask, the widening rule)
+  and two optional inputs of `simulator.run`: `shift` (a per-step price
+  added to both quotes of the decision made at that step, before tick
+  rounding: the reservation price moves) and `active` (a per-step mask; a
+  decision where it is False pulls both sides). The runner builds them
+  per stock-day when `sim.cross_asset` / `sim.selective` are on; the
+  widening is the simulator's existing per-step widening schedule at
+  `widen_factor - 1` (the A-S half-spread times `1 + w`, so the calibrated
+  `h` times the factor; `k` unchanged).
+- **Information time:** the decision at step `t` sees the state at
+  `time[t-1]`. Every input is read as of that time with `schema.mid_asof`
+  (the book of the first row whose step happens after it).
+- **`x`:** `log mid(T) - log mid(T - 5 s)` of each ETF, both as of their
+  clock times. The shift is `beta_i * x * mid_i`, with `mid_i` the stock's
+  mid at the decision; NaN `x` (no ETF quote yet) shifts nothing.
+- **`beta`:** on the training day, the 1-s clock runs from 10:00:00 to
+  15:50:00 inclusive; `x` at each second as above, `y = log mid(s + 5) -
+  log mid(s)`. The training day is the previous sample day in date order
+  over all sample days (2019–20, then December), so 2020-01-30 trains
+  2025-12-08. Without that day, the median of the stock's betas on its
+  earlier days.
+- **The conditions:** a 1-s clock of the stock's touch spread and mid, as
+  of each whole second from the first. At second `k`: the spread's median
+  over seconds `k-299..k`; `rv_k` = the root mean square of the 60 1-s mid
+  changes ending at `k`; its median over `rv_{k-1799..k}`. A decision at
+  time `T` reads them at the last whole second `<= T` and compares the
+  touch spread in effect at `T` with that median. A condition with too
+  little history (a NaN median) keeps the maker out. Before 10:10 by `T`
+  it stays out.
+- **The placebo:** `x`, the spread and both conditions read at `T - 600 s`
+  instead of `T`; the same widening; it also stays out while `T` is before
+  10:10.
+- **Step 1, "decisions":** the steps of the day where the clock advances
+  (one decision per new timestamp, as in the simulator), with `T` from
+  10:10 to 15:50. Forward moves are `log mid(T + h) - log mid(T)`. The
+  in-day slope is through 0, like `beta`. The hit rate is per stock-day
+  over decisions with `x != 0`, a finite non-zero `beta_prior` and a
+  non-zero forward move; groups pool stock-days by the cluster bootstrap
+  over stocks (2000 replicates, seed 0).
 - The placebo's inputs are the strategy's inputs shifted by 600 s.
 - PnL reconciles, and the cap holds.
 

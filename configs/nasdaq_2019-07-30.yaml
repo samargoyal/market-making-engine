@@ -91,6 +91,9 @@ sim:
   queue_priority: false    # OFF by default (docs/02): keep a resting order at most one tick less
                            # aggressive than the new quote, so it keeps its time priority
   queue_priority_placebo: false  # needs queue_priority: same prices, but kept orders re-enter at the back
+  cross_asset: false       # Stage 8, OFF (docs/02): reservation price + beta * ETF 5-s move * mid
+  selective: false         # Stage 8, OFF: quote only while spread >= 5-min median and 60-s vol <= 30-min median
+  widen_factor: 1.0        # Stage 8: x h for stocks >= 3 ticks wide on the training day (2 in Stage 8)
   terminal_impact_bps: 1.0 # flat exit cost on the notional of |final inventory|
   unwind_cost: linear       # Stage 7 (docs/02): linear (the flat charge above) | sqrt | propagator; accounting only
 
