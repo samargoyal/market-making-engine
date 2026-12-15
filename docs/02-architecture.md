@@ -2143,6 +2143,225 @@ run):**
 - The pool is Stage 8a's generic pool (`stage8a.pool` with Stage 8b's
   names). It writes each group's one-sided p for the December family.
 
+#### Taker on extreme imbalance: a separate strategy, not market making (pre-registered 2026-12-16, before any run; designed on 2019–20 only; evaluated ONLY on the December 2025 block)
+
+**Why:** Stage 5 shows the touch imbalance predicts the next mid change
+(60.6% of steps), yet a maker cannot profit from it from the queue.
+VisualHFT's R-002 finds that a taker who crosses on every reading pays
+more than the reading predicts. This test asks whether a taker who
+crosses only at extreme readings, paying the full spread both ways, makes
+money. It is item 2 of the pre-submission plan (2026-12-15). It is a
+separate strategy. It never quotes, and it uses neither the simulator nor
+the queue model.
+
+**Signal:** the touch imbalance `I = (qb - qa) / (qb + qa)` of the book in
+effect at the decision time (`schema.mid_asof`'s row). A book with an
+empty side, or a locked or crossed touch, gives no signal.
+
+**Decisions:** every distinct timestamp `u` of the stock-day from 10:10
+to 15:50. This is Stage 8 step 1's window, so the placebo has 10 minutes
+of history.
+
+**Trades** (one position at a time, fixed in advance):
+- **Entry:** when flat at decision `u` and `|I(u)| >= 0.8`, buy at the
+  best ask in effect at `u` if `I > 0`, or sell at the best bid if
+  `I < 0`. Execution is at `u`'s touch with zero latency, the best case
+  for the taker, as in the headline.
+- **Size:** $20,000 at the decision's mid (the maker's quote size),
+  rounded down to whole shares, and capped at the displayed size on the
+  touch side that is taken. The frame is level 1, so the taker never
+  walks the book.
+- **Exit:** 5 s later (Stage 8's horizon). It crosses back at the touch
+  in effect at `u + 5 s`: sell at the bid, or buy at the ask. The
+  position is the same size, with no cap at the exit; that is a
+  limitation, stated. If `u + 5 s` is past the frame's last step, there
+  is no entry.
+- The next entry can come at the first decision after the exit.
+- **Costs:** the full spread, both ways, as above. No rebates. No fees: a
+  typical taker fee of about 0.3 cents a share would make the result
+  worse, so the test favors the taker.
+- 0.8, $20,000 and 5 s are fixed here, not tuned.
+
+**Placebo:** the same taker, but the entry decision and its direction
+come from `I(u - 600 s)`, the reading 10 minutes earlier. The execution
+prices are `u`'s and `u + 5 s`'s, as for the strategy.
+
+**A variant (reported only):** exit at the first mid change after the
+entry, or at 5 s if the mid has not changed by then.
+
+**Per stock-day:**
+- the number of round trips;
+- net PnL per traded notional, in bps of the entry notional (a ratio of
+  sums within the stock-day);
+- its two parts: the mid's move in the trade's direction, and the
+  half-spreads paid at entry and exit;
+- the hit rate (share of round trips where the mid moved the trade's
+  way).
+
+**Groups:** large-tick and small-tick (the ETFs by their tick type); the
+stress case apart.
+
+**PASS RULE, fixed now (per group, no rebates or fees):** the taker passes
+in a group if the group's mean net PnL per traded notional is above 0
+with a 95% interval that excludes 0.
+- The mean is over stock-days with at least 30 round trips.
+- The interval is the cluster bootstrap over stocks (2000 replicates,
+  seed 0).
+- **Multiple testing:** these two group comparisons join the December
+  Benjamini–Hochberg family. The variant is not in it.
+
+**Reported beside the pass rule:**
+- taker − placebo, paired per stock-day, on net PnL per traded notional,
+  the mid move, the spread paid and round trips;
+- the hit rates;
+- dollar PnL.
+- If the taker passes in a group but its placebo also has an interval
+  above 0 there, the report says the profit does not come from the
+  timing of the signal.
+
+**Design data (2019–20 only):** the taker and its placebo on the 13-stock
+basket on 2019-07-30. These check the mechanics: no look-ahead, one
+position at a time, entries only in the window, and PnL that equals the
+sum of its parts. They are reported as design data, not evidence. A bug
+they reveal is fixed and committed before any December result.
+
+**Tests:**
+- the imbalance and the invalid books;
+- on a hand-made frame: entries only at `|I| >= 0.8` in the window, the
+  direction, prices from the state in effect at `u` and `u + 5 s` (with
+  events sharing a timestamp), the size and its cap, one position at a
+  time, and no entry whose exit is past the last step;
+- PnL equals the mid move minus the half-spreads;
+- no look-ahead: changing the book after `u` does not change the
+  decision at `u`;
+- the placebo reads `I(u - 600 s)`;
+- the variant's exit at the first mid change.
+
+**Code:** `mm_engine/taker.py` (pure functions) and
+`scripts/robustness/taker.py`. Nothing in the market-making engine
+changes.
+
+#### Imbalance-timed cancels and joining newly formed levels (pre-registered 2026-12-16, before any run; designed on 2019–20 only; evaluated ONLY on the December 2025 block)
+
+**Why:** two passive uses of the book that Stage 5 left open. Our own
+exploratory data do not support either one; that evidence is stated here
+before any run.
+- **(4a) Imbalance-timed cancels.** Pull the quote on the side the touch
+  imbalance leans against, and re-post when it eases. Stage 5b would have
+  tested this; it was dropped. The Stage 5 diagnostic's exploratory
+  tables found that a front-of-queue fill on a large-tick stock was not
+  more adversely selected when the book leaned against our side at the
+  last decision (OFF: +3.55 bps against, +3.78 bps not).
+- **(4b) Joining newly formed levels.** When a new best price forms on a
+  side, join it at once, near the front of its queue. The same
+  exploratory tables found that orders placed alone on a new or empty
+  level filled worse than orders joining an existing queue: back − front
+  at placement −1.03 bps [−1.73, −0.29] in OFF, across all but the
+  stress case.
+
+This is item 4 of the pre-submission plan (2026-12-15). Both tests start
+from the headline maker (OFF) with its calibration and queue fills.
+
+**Engine options** (both OFF by default; `simulator.run` arguments the
+runner builds, like Stage 8's):
+- `active` also accepts a per-side `(len(df), 2)` mask. A decision where
+  a side's entry is False pulls that side only. The `(len(df),)` form is
+  unchanged.
+- `join`: an optional per-side `(len(df), 2)` bool array. At a decision
+  where a side's entry is True, that side is quoted at the touch price
+  of the decision's pre-state (row t's best bid or best ask), but only if
+  OFF's own quote for that side is at most one tick less aggressive than
+  it and is still quoted. It is never more than one tick more aggressive
+  than OFF's quote. The inventory cap applies after it.
+  - It needs `tick_size`, `freeze_within_timestamp` and latency 0, and it
+    is refused together with `queue_priority`.
+
+**(4a) Cancels** (`sim.imbalance_cancel`, OFF by default).
+- At each decision, `I = (qb - qa) / (qb + qa)` of the decision's
+  pre-state (row t, seen at `time[t-1]`).
+  - If `I >= 0.8`, pull the ask: buyers are heavy and the price is likely
+    to rise through it.
+  - If `I <= -0.8`, pull the bid.
+  - Otherwise both sides are quoted as OFF.
+  - A pulled side re-posts at the next decision where the condition no
+    longer holds, at the back of its level, as any new order.
+  - 0.8 is the taker's threshold, fixed here, not tuned. An invalid book
+    pulls nothing.
+- **Placebo:** the same rule with `I` read 10 minutes earlier (as of
+  `time[t-1] - 600 s`).
+- **PASS RULE** (fixed now; all but the stress case; cluster bootstrap
+  over stocks): cancels PASS only if both of these hold.
+  - (a) cancel − placebo lowers adverse selection / effective half-spread,
+    with an interval excluding 0.
+  - (b) cancel − OFF raises net PnL per traded notional (no fees), with an
+    interval excluding 0.
+
+**(4b) Joining new levels** (`sim.join_new_levels`, OFF by default).
+- A level is new on the bid at decision t if row t's best bid is above
+  the best bid of the previous decision's pre-state. It is new on the ask
+  if row t's best ask is below that state's best ask. It is the price
+  someone has just improved to.
+- `join` is True on that side at that decision. Joining keeps OFF's other
+  side as it is.
+- **Placebo, a random-timing control** (Stage 4's form, seeded, seed 0):
+  - The same number of join flags per side, placed at decisions drawn at
+    random among those where that side's level is not new.
+  - The order joins the existing touch, so only "the level is new"
+    differs.
+- **PASS RULE** (fixed now; all but the stress case; cluster bootstrap
+  over stocks): joining PASSES only if both of these hold.
+  - (a) join − placebo lowers adverse selection / effective half-spread,
+    with an interval excluding 0.
+  - (b) join − OFF raises net PnL per traded notional, with an interval
+    excluding 0.
+
+**Multiple testing:** the four conditions, (a) and (b) for each test,
+join the December Benjamini–Hochberg family.
+
+**Runs on each December 2025 stock-day:** OFF, cancel, cancel placebo,
+join and join placebo, with the same calibration and fills.
+
+**Reported beside each pass rule, by tick group:**
+- the differences on the realized half-spread, adverse selection /
+  effective half-spread, net PnL per traded notional and fills;
+- the share of decisions with a side pulled (4a);
+- the number of joins actually made: the flag set and OFF's quote within
+  a tick (4b);
+- the share of fills at the front of the queue, if the queue position is
+  recorded.
+
+**Design data (2019–20 only):** the five runs on the 13-stock basket on
+2019-07-30. These check the mechanics:
+- PnL reconciles and the cap holds;
+- a pulled side holds no order;
+- a join never sits more than one tick from OFF's quote;
+- the placebo flags never fall on a new level.
+
+They are reported as design data, not evidence.
+
+**Regression check:** with both options off, `scripts/regression_check.py`
+reproduces Stage 3 exactly.
+
+**Tests:**
+- **Engine:**
+  - a `(n, 2)` mask pulls only its side; the `(n,)` form behaves as
+    before;
+  - `join` moves a side to the touch only within one tick of OFF's
+    quote, never into a pulled side, and before the cap;
+  - `join` is refused with `queue_priority`;
+  - with both options absent, OFF exactly.
+- **Rules:**
+  - new levels on a hand-made book sequence, events sharing a timestamp
+    included;
+  - the cancel rule's sides and threshold;
+  - the placebo flags are never on a new level and their count matches;
+  - no look-ahead.
+- PnL reconciles, and the cap holds.
+
+**Code:** the two simulator options, `mm_engine/book_rules.py` (new
+levels, the cancel mask, the placebo flags) and
+`scripts/robustness/book_rules.py`.
+
 ## Config (`config.yaml`)
 See `config.yaml.example`. Sections:
 - `data`: source + per-source params. `data.lobster` adds `tick_size`; relative
