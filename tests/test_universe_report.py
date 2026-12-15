@@ -352,3 +352,37 @@ def test_paper_lines_put_each_assumption_beside_its_measure(U):
     assert main["quote size, shares ($20,000 at the open)"] == pytest.approx(200.0)
     assert stats["large-tick"]["share of time the spread is one tick"] == pytest.approx(0.9)
     assert U.paper_lines([]) == ([], {})
+
+
+def qpr_record(aseff_sticky, aseff_placebo, pnl_sticky, pnl_off):
+    run = lambda aseff, pnl, kept: {"n_fills": 100, "realized_bps": -1.0, "adverse_over_half_spread": aseff,
+                                    "pnl_bps_of_notional": pnl, "kept_share": kept, "time_at_touch": 0.5,
+                                    "half_life": 30.0, "share_steps_at_cap": 0.01}
+    return {"off": run(1.8, pnl_off, None), "sticky": run(aseff_sticky, pnl_sticky, 0.2),
+            "placebo": run(aseff_placebo, pnl_sticky, 0.2)}
+
+
+def test_queue_priority_fields_and_the_pre_declared_outcomes(U):
+    f = U.queue_priority_fields(qpr_record(1.7, 1.9, -1.0, -1.5))
+    assert f["has_qprio"] and f["qpr_d_aseff"] == pytest.approx(-0.2) and f["qpr_d_pnl"] == pytest.approx(0.5)
+    assert math.isnan(f["qpr_off_kept_share"])
+    assert not U.queue_priority_fields(None)["has_qprio"]
+    assert U.queue_priority_outcome(True, True) == "PASSES"
+    assert U.queue_priority_outcome(True, False) == "priority helps, but the strategy does not"
+    assert U.queue_priority_outcome(False, True) == "the strategy gains, but not from priority"
+    assert U.queue_priority_outcome(False, False) == "no evidence"
+
+    def rows(rec_of):
+        out = []
+        for i, sym in enumerate(("A", "B", "C", "D")):
+            r = {**row(sym, -1.0), "date": "2025-12-08"}
+            r.update(U.queue_priority_fields(rec_of(i)))
+            out.append(r)
+        return out
+
+    lines, stats = U.queue_priority_lines(rows(lambda i: qpr_record(1.7 - 0.01 * i, 1.9, -1.0 + 0.1 * i, -1.5)))
+    assert lines[0] == "### Queue-priority-aware quoting (preliminary (1 day))"
+    assert stats["pass_a"] and stats["pass_b"] and stats["outcome"] == "PASSES"
+    _, stats = U.queue_priority_lines(rows(lambda i: qpr_record(1.9 + (-1) ** i * 0.1, 1.9, -1.0, -1.5)))
+    assert stats["outcome"] == "the strategy gains, but not from priority"
+    assert U.queue_priority_lines([row("A", 1.0)]) == ([], {})

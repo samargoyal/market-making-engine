@@ -257,6 +257,90 @@ def unwind_fields(u: dict | None) -> dict:
     return out
 
 
+QPR_RUNS = ("off", "sticky", "placebo")
+QPR_KEYS = ("n_fills", "realized_bps", "adverse_over_half_spread", "pnl_bps_of_notional",
+            "kept_share", "time_at_touch", "half_life", "share_steps_at_cap")
+
+
+def _fin(x) -> float:
+    return float(x) if x is not None and math.isfinite(float(x)) else math.nan
+
+
+def queue_priority_fields(d: dict | None) -> dict:
+    """One stock-day's queue-priority runs (scripts/robustness/queue_priority.py), flattened."""
+    out = {"has_qprio": bool(d)}
+    if not d:
+        return out
+    for run in QPR_RUNS:
+        for k in QPR_KEYS:
+            out[f"qpr_{run}_{k}"] = _fin(d[run].get(k)) if d[run].get(k) is not None else math.nan
+    out["qpr_d_aseff"] = out["qpr_sticky_adverse_over_half_spread"] - out["qpr_placebo_adverse_over_half_spread"]
+    out["qpr_d_pnl"] = out["qpr_sticky_pnl_bps_of_notional"] - out["qpr_off_pnl_bps_of_notional"]
+    return out
+
+
+def queue_priority_outcome(a: bool, b: bool) -> str:
+    """The pre-declared outcome (docs/02): (a) sticky − placebo lowers adverse /
+    effective, (b) sticky − OFF raises net PnL per traded notional."""
+    if a and b:
+        return "PASSES"
+    if a:
+        return "priority helps, but the strategy does not"
+    if b:
+        return "the strategy gains, but not from priority"
+    return "no evidence"
+
+
+def queue_priority_lines(rows: list[dict]) -> tuple[list[str], dict]:
+    rows = [r for r in rows if r.get("has_qprio")]
+    if not rows:
+        return [], {}
+    days = sorted({r["date"] for r in rows})
+    main = [r for r in rows if not r["stress"]]
+    a = cluster_bootstrap(main, "qpr_d_aseff")
+    b = cluster_bootstrap(main, "qpr_d_pnl")
+    pass_a = bool(a["n_stocks"] >= 2 and a["ci"][1] < 0)
+    pass_b = bool(b["n_stocks"] >= 2 and b["ci"][0] > 0)
+    outcome = queue_priority_outcome(pass_a, pass_b)
+    stats = {"days": days, "a": a, "b": b, "pass_a": pass_a, "pass_b": pass_b, "outcome": outcome,
+             "groups": {}}
+    lines = [f"### Queue-priority-aware quoting (preliminary ({len(days)} day{'s' if len(days) != 1 else ''}))", "",
+             "Pre-registered in docs/02 (`scripts/robustness/queue_priority.py`); designed on 2019 only, "
+             "evaluated only here. Sticky keeps a resting order at most one tick less aggressive than "
+             "OFF's new quote; the placebo posts the same prices but re-enters each such order at the "
+             "back of its level. Per stock-day differences, cluster bootstrap over stocks, all but "
+             "the stress case.", "",
+             f"**Pass rule, fixed before any run:** (a) sticky − placebo of adverse selection / "
+             f"effective half-spread {_mean_ci(a, '+.3f')} ({a['n']} stock-days, {a['n_stocks']} "
+             f"stocks): {'excludes 0 below' if pass_a else 'does not exclude 0 below'}. (b) sticky − "
+             f"OFF of net PnL per traded notional (bps, no fees) {_mean_ci(b, '+.3f')}: "
+             f"{'excludes 0 above' if pass_b else 'does not exclude 0 above'}. **Outcome: {outcome}.**",
+             "", "| group | stock-days (stocks) | run | fills | realized (bps) | adverse / effective | "
+             "net PnL (bps of notional) | kept where OFF moved | time at the touch | half-life (s) | "
+             "steps at cap |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for g, rs in groups(rows):
+        gs = stats["groups"].setdefault(g, {"stock_days": len(rs), "stocks": len({r["symbol"] for r in rs})})
+        for run in QPR_RUNS:
+            cell = {k: cluster_bootstrap(rs, f"qpr_{run}_{k}") for k in QPR_KEYS if k != "n_fills"}
+            cell["n_fills"] = int(sum(r[f"qpr_{run}_n_fills"] for r in rs if math.isfinite(r[f"qpr_{run}_n_fills"])))
+            gs[run] = cell
+            kept = "" if run == "off" else C.num(cell["kept_share"]["mean"], ".3f")
+            lines.append(f"| {g} | {gs['stock_days']} ({gs['stocks']}) | {run} | {cell['n_fills']:,} | "
+                         f"{_mean_ci(cell['realized_bps'], '+.2f')} | "
+                         f"{_mean_ci(cell['adverse_over_half_spread'], '.3f')} | "
+                         f"{_mean_ci(cell['pnl_bps_of_notional'], '+.2f')} | {kept} | "
+                         f"{C.num(cell['time_at_touch']['mean'], '.3f')} | "
+                         f"{C.num(cell['half_life']['mean'], ',.1f')} | "
+                         f"{C.num(cell['share_steps_at_cap']['mean'], '.3f')} |")
+        gs["d_aseff"] = cluster_bootstrap(rs, "qpr_d_aseff")
+        gs["d_pnl"] = cluster_bootstrap(rs, "qpr_d_pnl")
+    lines += ["", "| group | sticky − placebo, adverse / effective | sticky − OFF, net PnL (bps) |",
+              "|---|---|---|"]
+    for g, gs in stats["groups"].items():
+        lines.append(f"| {g} | {_mean_ci(gs['d_aseff'], '+.3f')} | {_mean_ci(gs['d_pnl'], '+.3f')} |")
+    return lines, stats
+
+
 def _med_finite(vals) -> float:
     vals = [v for v in vals if v is not None and math.isfinite(v)]
     return float(np.median(vals)) if vals else math.nan
@@ -433,6 +517,7 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
     qp = _read(C.REPO_ROOT / rb["out_dir"] / "queue_position" / "results.json") or {"stocks": []}
     wf = _read(C.REPO_ROOT / rb["out_dir"] / "walk_forward" / "results.json") or {"stocks": []}
     uw = _read(C.REPO_ROOT / rb["out_dir"] / "unwind" / "results.json") or {"stocks": []}
+    qpr = _read(C.REPO_ROOT / rb["out_dir"] / "queue_priority" / "results.json") or {"stocks": []}
     info = {"date": date, "config": str(cfg_path.relative_to(C.REPO_ROOT)).replace("\\", "/"),
             "has_results": boot is not None}
     if boot is None:
@@ -448,6 +533,7 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
     qp_by = {s["symbol"]: s for s in qp["stocks"]}
     wf_by = {s["symbol"]: s for s in wf["stocks"]}
     uw_by = {s["symbol"]: s for s in uw["stocks"]}
+    qpr_by = {s["symbol"]: s for s in qpr["stocks"]}
     rows = []
     for s in boot["stocks"]:
         e = s["eval"]
@@ -480,6 +566,7 @@ def day_rows(cfg_path: Path) -> tuple[dict, list[dict], list[dict]]:
             **queue_position_fields(qp_by.get(s["symbol"])),
             **walk_forward_fields(wf_by.get(s["symbol"]), s["open_mid"]),
             **unwind_fields(uw_by.get(s["symbol"])),
+            **queue_priority_fields(qpr_by.get(s["symbol"])),
             **paper_fields(rec),
         })
     excluded = [{"date": date, "symbol": sym,
@@ -1011,7 +1098,11 @@ def report(blocks: dict[str, list[tuple[dict, list[dict], list[dict]]]]) -> tupl
         rows = [r for _, rs, _ in days for r in rs]
         excluded = [x for _, _, xs in days for x in xs]
         ran = [d for d, _, _ in days if d["has_results"]]
-        lines += [f"## Block: {name}", "",
+        lines += [f"## Block: {name}", ""]
+        if name == BLOCK_RECENT:  # docs/02: every December-only result is labelled
+            lines += [f"**Preliminary ({len(ran)} day{'s' if len(ran) != 1 else ''}).** Never pooled with "
+                      "2019–20.", ""]
+        lines += [
                   f"Days with results: {', '.join(d['date'] for d in ran) or 'none'} "
                   f"({len(ran)} of {len(days)} configured). Stock-days run: {len(rows)}; "
                   f"excluded: {len(excluded)} (listed below).", ""]
@@ -1066,6 +1157,8 @@ def report(blocks: dict[str, list[tuple[dict, list[dict], list[dict]]]]) -> tupl
         lines += [""] + uw_lines if uw_lines else []
         as1_lines, as1_stats = paper_lines(rows)
         lines += [""] + as1_lines if as1_lines else []
+        qpr_lines, qpr_stats = queue_priority_lines(rows)
+        lines += [""] + qpr_lines if qpr_lines else []
         misses = [r for r in rows if r["conclusion_holds"] is False]
         low = float(np.median([r["n_fills"] for r in rows])) if rows else 0.0
         lines += ["", "### Stock-days where the conclusion is not confirmed", "",
@@ -1086,13 +1179,14 @@ def report(blocks: dict[str, list[tuple[dict, list[dict], list[dict]]]]) -> tupl
         data[name] = {"days": [d for d, _, _ in days], "groups": stats, "rows": rows,
                       "excluded": excluded, "toxicity": tox_stats, "signal_power": sp_stats,
                       "microprice": mp_stats, "queue_position": qp_stats,
-                      "walk_forward": wf_stats, "unwind": uw_stats, "as1_real_data": as1_stats}
+                      "walk_forward": wf_stats, "unwind": uw_stats, "as1_real_data": as1_stats,
+                      "queue_priority": qpr_stats}
     return lines, data
 
 
 BLOCK_MAIN = "2019-20 main venue"
 BLOCK_SELECTION = "Selection check: the day's own top 50"
-BLOCK_RECENT = "Recent-era spot check (December 2025)"
+BLOCK_RECENT = "Recent era (December 2025)"
 
 
 def default_blocks() -> dict[str, list[Path]]:

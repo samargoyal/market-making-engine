@@ -134,6 +134,30 @@ def frozen_quotes(
     return bid_px, ask_px
 
 
+def keep_resting(side: str, p_old: float, p_new: float, best_bid: float, best_ask: float,
+                 tick: float) -> bool:
+    """Queue-priority rule (docs/02): keep a resting order at ``p_old`` in
+    place of OFF's ``p_new``?
+
+    True when all three hold: ``p_new`` is quoted; ``p_old`` is at most one
+    tick LESS aggressive than ``p_new`` and never more aggressive (bid:
+    ``p_new - tick <= p_old <= p_new``; ask: ``p_new <= p_old <= p_new +
+    tick``); ``p_old`` is still passive (bid < best ask, ask > best bid).
+    Prices are on the tick grid; comparisons allow float error.
+    """
+    if side not in ("bid", "ask"):
+        raise ValueError("side must be 'bid' or 'ask'")
+    if tick <= 0:
+        raise ValueError("tick must be > 0")
+    if not (is_quoted(p_old) and is_quoted(p_new)):
+        return False
+    eps = _GRID_EPS * tick
+    gap = (p_new - p_old) if side == "bid" else (p_old - p_new)  # ticks less aggressive, in price
+    if gap < -eps or gap > tick + eps:
+        return False
+    return p_old < best_ask - eps if side == "bid" else p_old > best_bid + eps
+
+
 def _decide(quoter, state: dict, q: float, t_frac: float, signal: float,
             toxicity: tuple[float, float], tick: float | None, seen: float) -> tuple[float, float]:
     """The maker's quotes for a pre-state: the quoter's, on the grid when ``tick`` is set.
@@ -227,6 +251,20 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None) -> pd.Da
             LOBSTER day that starts at the open, 40 s skips the opening
             release, when orders entered before the open trade with priority
             from their old order numbers, not their file position (docs/03).
+            Optional ``queue_priority`` (default False; the spec in docs/02):
+            on a decision step, a side whose unfilled order rests at
+            ``p_old`` keeps it (posts ``p_old`` again, so the queue model
+            keeps its time priority) when ``keep_resting`` holds against the
+            quote OFF would post there (after tick rounding and post-only,
+            before the inventory cap, which applies afterwards). Needs
+            ``tick_size``, the freeze and ``latency`` 0. Optional
+            ``queue_priority_placebo`` (default False; needs
+            ``queue_priority``): the same prices, but every order the rule
+            keeps where OFF would have moved it re-enters at the back of its
+            level (the fill model's ``requeue``). With the rule on, the
+            result's ``attrs["queue_priority"]`` counts decision sides,
+            those with an unfilled resting order, and those kept where OFF
+            moved.
 
         widening: optional per-step ``(bid, ask)`` widening schedule, an
             array of shape ``(len(df), 2)``, applied at step ``t`` exactly as
@@ -292,6 +330,15 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None) -> pd.Da
     if open_hold < 0:
         raise ValueError("open_hold must be >= 0")
     hold_until = time[0] + open_hold if len(time) and open_hold > 0 else -math.inf
+    sticky = bool(cfg.get("queue_priority", False))
+    placebo = bool(cfg.get("queue_priority_placebo", False))
+    if placebo and not sticky:
+        raise ValueError("queue_priority_placebo needs queue_priority")
+    if sticky and (tick is None or not freeze or latency > 0):
+        raise ValueError("queue_priority needs tick_size, freeze_within_timestamp and latency 0")
+    if placebo and getattr(fill_model, "requeue", None) is None:
+        raise ValueError("queue_priority_placebo needs a fill model with requeue (QueueCarryFill)")
+    qp = {"decision_sides": 0, "resting_sides": 0, "kept_sides": 0}
 
     cols = list(MARKET_STATE_COLUMNS)
     rows = df[cols].to_numpy(dtype=float).tolist()
@@ -333,9 +380,28 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None) -> pd.Da
                 decided = True
             if not decided:  # inside one matching event, or a decision still in flight
                 bid, ask = frozen_quotes(bid_out[t - 1], ask_out[t - 1], open_qty)
+        moved = (False, False)  # kept where OFF would have moved (placebo: re-enter at the back)
+        if sticky and decided:
+            new = [bid, ask]
+            moved = [False, False]
+            for i, side in enumerate(("bid", "ask")):
+                qp["decision_sides"] += 1
+                if open_qty[i] <= 0.0 or not is_quoted(posted[i]):
+                    continue
+                qp["resting_sides"] += 1
+                if keep_resting(side, posted[i], new[i], state["best_bid"], state["best_ask"], tick):
+                    if posted[i] != new[i]:
+                        moved[i] = True
+                        qp["kept_sides"] += 1
+                    new[i] = posted[i]
+            bid, ask = new
         if time[t] < hold_until:  # the opening release: nothing rests yet
             bid, ask = math.nan, math.nan
         bid, ask = apply_inventory_cap(bid, ask, q, quote_size, max_inventory)
+        if placebo:
+            for i, (side, px) in enumerate((("bid", bid), ("ask", ask))):
+                if moved[i] and is_quoted(px):
+                    fill_model.requeue(state, side)
         if freeze:
             open_qty = track_open_orders(open_qty, posted, (bid, ask), quote_size)
             posted = (bid, ask)
@@ -377,4 +443,6 @@ def run(df: pd.DataFrame, quoter, fill_model, cfg: dict, widening=None) -> pd.Da
         },
         columns=list(RESULT_COLUMNS),
     )
+    if sticky:
+        results.attrs["queue_priority"] = dict(qp)
     return results

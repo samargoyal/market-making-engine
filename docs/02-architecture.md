@@ -240,6 +240,8 @@ QueueCarryFill(order_flow=None, flows_observed=True,
                post_only_share=1.0, hidden_fills=False)   # Stage 3; 03-spec-fill-model.md
   .fills(state: dict, bid_px, ask_px, quote_size, frozen=False)
       -> (fill_buy_qty, fill_sell_qty)
+  .requeue(state: dict, side)   # "bid"/"ask": the resting order to the back of its
+                                # level, same price and size (queue-priority placebo)
   .mode                 # "orders" (order_flow given) | "proportional"
   .bid, .ask            # QueueSide(price, ahead, behind, remaining, placed_seq)
   .priority_anomalies   # order mode: executions behind us while volume was ahead
@@ -578,12 +580,14 @@ run(df, quoter, fill_model, cfg: dict, widening=None) -> results_df
   #            toxicity_window, toxicity_trigger, toxicity_min_values,
   #            toxicity_scale, toxicity_side, signal_threshold, signal_lag,
   #            terminal_impact_bps; optional tick_size,
-  #            freeze_within_timestamp, latency, requote_interval
+  #            freeze_within_timestamp, latency, requote_interval,
+  #            queue_priority, queue_priority_placebo
 apply_inventory_cap(bid_px, ask_px, q, quote_size, max_inventory) -> (bid_px, ask_px)
 quote_on_grid(bid_px, ask_px, best_bid, best_ask, tick) -> (bid_px, ask_px)   # Stage 2
 quote_clock_fraction(time) -> array                                           # Stage 2
 track_open_orders(open_qty, previous, posted, quote_size) -> open_qty         # Stage 3
 frozen_quotes(bid_px, ask_px, open_qty) -> (bid_px, ask_px)                   # Stage 3
+keep_resting(side, p_old, p_new, best_bid, best_ask, tick) -> bool           # queue priority
 ```
 - `cfg` is the `sim` section; `quote_size`, `max_inventory` (null = no cap),
   `use_signal` and `use_toxicity` are required.
@@ -1078,6 +1082,38 @@ Also reported, by tick group:
 If no December day is processed by the freeze, the strategy is reported
 as built and checked on 2019 mechanics only, NOT evaluated, and stays in
 future work.
+
+**Implementation notes (2026-12-15, with the code, before any run):**
+- Code: `simulator.keep_resting` (the three conditions), the `sim` options
+  `queue_priority` and `queue_priority_placebo`, and
+  `QueueCarryFill.requeue`; the runs are `scripts/robustness/queue_priority.py`
+  (per day) and the December pass rule in `universe_report.py`.
+- "An unfilled resting order" is the simulator's own bookkeeping: the side
+  posted a price on the previous step and its order has size left
+  (`track_open_orders`). The rule uses only what the maker knows at the
+  decision: the pre-state touch and its own orders.
+- It needs `tick_size`, the freeze and `latency` 0 (the headline), and
+  raises otherwise: with latency the order resting when a decision lands
+  can differ from the one the decision saw, which the rule does not
+  define.
+- The placebo's re-entry keeps the order's unfilled size. In order mode
+  it counts as placed just before the step's first message, with `ahead`
+  the displayed size at its price in the step's pre-state (0 if it
+  improves on the touch); the run audits every re-entry.
+- "The share of decisions where the rule kept an order" is kept sides
+  where OFF would have moved / all decision sides (bid and ask counted
+  separately). "Time at the touch" is the clock-time share, both sides
+  averaged, with our quote at or inside the step's pre-state touch.
+- Mechanics checks reported on the design data, beside the table: PnL
+  reconciles, the cap holds, the queue model's priority anomalies per run,
+  and the placebo re-entries found at the back. A kept order is an order
+  re-posted at an unchanged price, the queue model's existing path, which
+  `tests/test_fill_queue.py` checks against a FIFO exchange replay.
+- The pass rule's differences are per stock-day (sticky − placebo of
+  adverse / effective; sticky − OFF of net PnL per traded notional), the
+  cluster bootstrap over stocks as elsewhere (2000 replicates, seed 0),
+  all non-stress December stock-days, both tick groups together; by tick
+  group beside it.
 
 **Tests:**
 - OFF is unchanged (default).

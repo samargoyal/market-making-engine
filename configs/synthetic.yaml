@@ -85,6 +85,9 @@ sim:
   toxicity_min_values: 1000  # warm-up: no trigger before 1,000 values that day (~20 windows)
   toxicity_scale: 1.0      # half-spread x (1 + scale * toxicity) while triggered
   toxicity_side: both      # both | hit (the pre-declared one-sided variant)
+  queue_priority: false    # OFF by default (docs/02): keep a resting order at most one tick less
+                           # aggressive than the new quote, so it keeps its time priority
+  queue_priority_placebo: false  # needs queue_priority: same prices, but kept orders re-enter at the back
   terminal_impact_bps: 1.0 # flat exit cost on the notional of |final inventory|
   unwind_cost: linear       # Stage 7 (docs/02): linear (the flat charge above) | sqrt | propagator; accounting only
 

@@ -256,6 +256,39 @@ class QueueCarryFill:
         self._step += 1
         return out
 
+    def requeue(self, state: dict, side: str) -> None:
+        """Send our resting order on ``side`` ("bid"/"ask") to the back of its
+        level, keeping its price and unfilled size: the queue-priority
+        placebo (docs/02). Call it at the step it applies to, before
+        ``fills``. ``ahead`` becomes the displayed size at our price in the
+        step's pre-state (0 if our price improves on the touch); in order mode
+        the order counts as placed just before the step's first message. A
+        side not resting is left alone (``fills`` places it fresh anyway).
+        """
+        if side not in ("bid", "ask"):
+            raise ValueError("side must be 'bid' or 'ask'")
+        s = self.bid if side == "bid" else self.ask
+        if not s.resting:
+            return
+        sign = BID if side == "bid" else ASK
+        if self.mode == "orders":
+            t = self._step
+            if t >= self.flow.n_steps:
+                raise IndexError(f"step {t} is past the order flow's {self.flow.n_steps} steps")
+            ahead = self.flow.size_at(t, sign, s.price)
+            if ahead is None:  # beyond the visible book: the size there is unknown
+                s.price = None
+                return
+            s.ahead, s.behind, s.placed_seq = ahead, 0.0, int(self.flow.first_message[t])
+            return
+        touch = state["best_bid"] if sign == BID else state["best_ask"]
+        better = (s.price - touch) if sign == BID else (touch - s.price)
+        if better > _PRICE_EPS:
+            s.ahead = 0.0
+        elif better >= -_PRICE_EPS:
+            s.ahead = float(state["bid_sz" if sign == BID else "ask_sz"])
+        s.behind = 0.0
+
     # --- order mode ---------------------------------------------------------------
 
     def _fills_orders(self, state, bid_px, ask_px, quote_size, frozen=False):

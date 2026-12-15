@@ -42,7 +42,7 @@ TEST_NAMES = {
 }
 MAIN = "2019-20 main venue"
 SELECTION = "Selection check: the day's own top 50"
-RECENT = "Recent-era spot check (December 2025)"
+RECENT = "Recent era (December 2025)"
 PATTERN = re.compile(r"(<!-- AUTO:(?P<name>[a-z_0-9]+) -->\n)(?P<body>.*?)(<!-- /AUTO:(?P=name) -->)",
                      re.S)
 
@@ -255,7 +255,9 @@ def block_recent(u: dict) -> list[str]:
     b = u.get(RECENT)
     if not b or not b.get("rows"):
         return ["_Not run._"]
-    return block_groups(u, RECENT)
+    n = len({r["date"] for r in b["rows"]})
+    return [f"**Preliminary ({n} day{'s' if n != 1 else ''}).** Never pooled with 2019–20.", ""] \
+        + block_groups(u, RECENT)
 
 
 def block_lifted(path: Path, heading: str) -> list[str]:
