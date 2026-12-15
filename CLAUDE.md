@@ -272,6 +272,18 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
     `outputs/robustness/mapping_change/summary.md`.
   - VXX stays excluded on 2019-01-30. VXXB was not checked there: the raw
     file was deleted before the decision, and it is not re-downloaded.
+- **Stage 5 signal delay** (descriptive, report only; spec pre-registered
+  in docs/02 on 2026-12-15, after the Stage 5 results, at the user's
+  request; `mm_engine/signal_delay.py`, `scripts/signal_delay.py`). 🔶
+  Built and tested, not yet run. It measures the microprice signal's hit
+  rate and slope (next mid change, 1 s, 5 s) when acted on 0, 1, 10 or
+  100 ms after the book changes, on the 2019–20 universe. It runs under
+  the lock after the December chain. No strategy changes on its result.
+- **Report additions (2026-12-15):** a Related work section (VisualHFT
+  R-002 on imbalance; Stage 5 as the passive test), Andersen–Bondarenko
+  (2014, 2015) and VisualHFT R-003 on VPIN in Stage 4, and a
+  pre-registration timeline appendix (`scripts/prereg_timeline.py`,
+  checked from git).
 
 A stage is DONE only when its tests pass AND its result is reproducible from a
 single command. See `docs/06-testing.md`.

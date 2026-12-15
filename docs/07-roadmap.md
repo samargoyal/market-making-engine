@@ -491,6 +491,14 @@ intervals".
      survive Benjamini–Hochberg. More informed: larger orders, sweeps, the
      open. High VPIN is not (large-tick: slightly less informed).
    - Report: `outputs/robustness/report.md`, "The informedness map".
+4d. **Stage 5 signal delay** (descriptive, report only; pre-registered in
+   docs/02 on 2026-12-15, after the Stage 5 results, at the user's
+   request): the microprice signal's hit rate and slope for the next mid
+   change and over 1 s / 5 s when acted on 0, 1, 10 or 100 ms after the
+   book changes, on the 2019–20 universe, against step 1's 10-minute
+   placebo. No strategy changes on its result.
+   - 🔶 Built and tested (`scripts/signal_delay.py`); runs after the
+     December chain, under the lock.
 5. **Stage 8: profitability attempt, pure market making, no rebates or fee
    income.** Three components, all fixed in docs/02 and designed on
    2019–20 only:

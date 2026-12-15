@@ -316,6 +316,7 @@ def blocks() -> dict[str, list[str]]:
         or ["_Pending._"],
         "stage8_december": block_stage8(ROB / "stage8_december" / "summary.md"),
         "mapping_change": block_lifted(ROB / "mapping_change" / "summary.md", "## The headline numbers"),
+        "prereg_timeline": block_lifted(ROB / "prereg_timeline" / "summary.md", "## Timeline"),
     }
 
 

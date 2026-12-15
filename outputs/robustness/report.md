@@ -361,6 +361,41 @@ by about as much as the one-sided variant does. The one-sided variant has no
 random control of its own, so its per-fill gain cannot be credited to the
 detector either.
 
+**Related evidence on VPIN.** Other studies question VPIN on different
+grounds.
+- Andersen and Bondarenko (2014) find VPIN a poor predictor of short-run
+  volatility. Its predictive content comes mainly from a mechanical
+  relation with trading intensity.
+- Andersen and Bondarenko (2015) find that the bulk volume classification
+  VPIN relies on is worse than a standard tick rule. In their data VPIN
+  predicts volatility only because rising volatility causes systematic
+  classification errors.
+- VisualHFT's research note R-003 (2026b) studies one of the sample days
+  used here (2020-01-30), on 14 symbols.
+  - VPIN is correlated with future realized volatility on its own.
+  - Once trailing realized volatility and the time of day are controlled
+    for, the partial correlations turn slightly negative.
+  - VPIN does not beat a HAR-RV volatility forecast.
+  - The note also points out a tick-rule artifact in trade classification,
+    but it does not say this artifact explains the vanishing link.
+
+Our measure differs from VPIN in two ways:
+- **Trade sides:** visible executions are signed exactly, by the side of
+  the resting order they hit in the ITCH file. Only hidden executions are
+  signed by the quote rule, against the mid before the trade, and midpoint
+  ones are left unsigned. Hidden executions are a small part of
+  market-order volume: a median of 2.6% on large-tick and 10.2% on
+  small-tick stock-days (the informedness map). So the classification
+  errors these papers describe hardly arise here.
+- **Window:** it uses a rolling window of 50 trades, not equal-volume
+  buckets.
+
+Stage 4 also asks a different question: not whether the measure predicts
+volatility, but whether widening when it is high gives the maker better
+fills. Even with exact sides, it does no better than widening at random
+times. In the informedness map, market orders in the top VPIN decile are
+no more informed than the rest, and on large-tick stocks slightly less.
+
 ### Across the top-50 universe
 
 <!-- AUTO:stage4_universe -->
@@ -1571,6 +1606,75 @@ Full tables: `outputs/robustness/stage8_design/summary.md`.
 _Pending._
 <!-- /AUTO:stage8_december -->
 
+## Related work
+
+**Book imbalance and the next mid change.** VisualHFT's working paper
+R-002 (2026a) uses Nasdaq's public TotalView-ITCH sample days, seven of
+the eight days used here.
+- It tests on four days not replayed during development: 2019-01-30,
+  2019-08-30, 2019-10-30 and 2019-12-30.
+- The sign of the book imbalance matched the next mid-price change 55.1%
+  of the time, against a base rate of 50.0%, over 7.7 million events.
+- The relation is stronger at a one-tick spread, for lower-priced stocks
+  and for mid changes that arrive soonest.
+- For a taker it does not pay: crossing the spread to act on each reading
+  costs more on entry than the average move the reading predicts.
+- The paper does not test passive use. It says the reading may still
+  matter for where and when to rest passive orders and when to withdraw
+  them.
+- It discloses that VisualHFT builds and sells the software whose measure
+  it studies.
+
+**Where Stage 5 fits.** Stage 5 tests that passive question for a maker
+whose fills come from true queue position.
+- **Our signal:** microprice − mid, which equals the touch imbalance times
+  the half-spread. So its sign is the sign of the touch imbalance. We do
+  not claim it is the paper's exact measure.
+- **Step 1 agrees on direction:** the next mid change goes the signal's
+  way on 60.6% of steps (63.3% large-tick, 58.0% small-tick).
+  - Our events and stocks are defined differently, so the two percentages
+    are not directly comparable.
+  - As in the paper, the signal predicts better on one-tick (large-tick)
+    stocks.
+- **Step 2 is the passive use:** the quotes are skewed toward the
+  microprice, so the maker backs off the side the next move is headed to.
+  Against a placebo with the same skew lagged 10 minutes, it makes the
+  fills worse:
+  - adverse selection / effective half-spread rises by +0.30
+    [+0.18, +0.41];
+  - the realized half-spread falls by 0.60 bps;
+  - the signal takes about half the placebo's fills (471k against 928k).
+
+Predicting the next mid change does not, on its own, pick better fills for
+a maker who has to wait in the queue.
+
+**What we have not tested:**
+- Other passive uses the paper names, such as withdrawing orders on
+  imbalance. Imbalance-timed cancels (Stage 5b) were dropped before being
+  built.
+- How much of the signal survives a delay of 1 to 100 ms. A descriptive
+  test of that is pre-registered (docs/02, "Stage 5 signal delay") and has
+  not yet run.
+
+**VPIN.** See Stage 4 for Andersen and Bondarenko (2014, 2015) and
+VisualHFT's research note R-003 (2026b).
+
+### References
+
+- Andersen, T. G., and O. Bondarenko (2014). VPIN and the flash crash.
+  *Journal of Financial Markets* 17, 1–46. doi:10.1016/j.finmar.2013.05.005.
+- Andersen, T. G., and O. Bondarenko (2015). Assessing measures of order
+  flow toxicity and early warning signals for market turbulence. *Review of
+  Finance* 19(1), 1–54. doi:10.1093/rof/rfu041.
+- VisualHFT Research (2026a). Order book imbalance and the direction of
+  the next mid-price change: evidence from Nasdaq TotalView-ITCH. Working
+  paper R-002, version 2, 9 November 2026.
+  https://visualhft.com/research/lob-imbalance/
+- VisualHFT Research (2026b). Empirical evaluation of LOB imbalance, VPIN,
+  and market resilience on NASDAQ TotalView-ITCH. Research note R-003,
+  19 October 2026, updated 9 November 2026.
+  https://visualhft.com/research/acting-on-toxicity-and-book-imbalance-methodology/
+
 ## Limitations
 
 Every number in this report should be read with these limitations in mind.
@@ -1625,3 +1729,31 @@ from the committed configs, then `scripts/robustness/universe_report.py` and
 `run_universe.py --skip-convert`, because its raw file was deleted (docs/05).
 The old-against-new table is `scripts/robustness/mapping_change.py --old
 29ff692`.)_
+
+## Appendix: pre-registration timeline
+
+Each spec below was written into docs/02 and committed before its results.
+The table is built from git by `scripts/prereg_timeline.py`, which also
+checks the order of the commits. A "post-hoc" or "after the results" label
+means the spec was written after earlier results had been seen. It was
+still committed before its own run.
+
+<!-- AUTO:prereg_timeline -->
+For each pre-registered stage or test: the commits that fixed its spec in docs/02, and the commits that first recorded its results. Dates are commit times in 2026, UTC+05:30. Checked: every spec commit changes docs/02, and every spec commit comes before every results commit of its row (all pass). Git shows when a spec and a result were committed, not when a run happened. Stages 0–3 and the first robustness tests are in the first commit of the published history (`a775b61`, 2026-12-13 01:46), whose earlier history was squashed, so they have no row here.
+
+| stage or test | spec commits | results commits | note |
+|---|---|---|---|
+| Stage 4: toxicity-aware quoting (primary, one-sided variant, grid) | `3b6e819` 2026-12-13 02:53 | `b5f8ddd` 2026-12-13 05:50 | first results: the basket and 239 stock-days; later days added as they were converted |
+| Stage 4: random-timing control (added after the Stage 4 results, labelled post-hoc) | `ed29e35` 2026-12-13 20:25 | `508782a` 2026-12-13 23:12 |  |
+| Stage 5: microprice skew (step 1 predictive power, step 2 trading ablation) | `ed29e35` 2026-12-13 20:25; `9c9242b` 2026-12-13 20:36 | `ee88657` 2026-12-14 13:16; `58ecabb` 2026-12-14 16:47 | 9c9242b: presence shares and fill counts added at approval; results: step 1, then step 2 |
+| Stage 5 diagnostic: queue position of our fills (after the Stage 5 results; descriptive) | `a43299f` 2026-12-14 18:43 | `25c2e07` 2026-12-14 21:06 |  |
+| Stage 6: walk-forward | `be84180` 2026-12-14 18:56; `3e905ed` 2026-12-14 19:28; `5427276` 2026-12-14 23:08 | `29f2654` 2026-12-15 00:47; `eeba520` 2026-12-15 10:28 | 3e905ed: stocks with no previous calibration; 5427276: 2020-01-30 released as a test day; results: 6 test days, then the 7th |
+| Stage 7: square-root-law and propagator unwind cost | `0727eee` 2026-12-14 23:24; `795d39b` 2026-12-14 23:33; `706ba14` 2026-12-14 23:43 | `f3274a1` 2026-12-15 00:50; `eeba520` 2026-12-15 10:28 | 795d39b: approval; 706ba14: clarifications; results: 7 days, then 8 |
+| A–S paper checks AS-1 to AS-3 | `706ba14` 2026-12-14 23:43; `9129fb8` 2026-12-15 00:22 | `cb27e5f` 2026-12-15 01:10 | 9129fb8: the paper's parameter list quoted |
+| Informedness map (descriptive) | `83cae5d` 2026-12-15 00:06; `9129fb8` 2026-12-15 00:22 | `eeba520` 2026-12-15 10:28 | 9129fb8: Benjamini–Hochberg added; e7b3a84 added a post-hoc PIN check after a first run had stopped part-way |
+| Queue-priority-aware quoting (evaluated on December 2025 only) | `0727eee` 2026-12-14 23:24; `795d39b` 2026-12-14 23:33 | pending | design data on 2019 (bc709e7) checks the mechanics only |
+| Stage 8: profitability attempt (evaluated on December 2025 only) | `c4b0b62` 2026-12-14 23:28; `795d39b` 2026-12-14 23:33 | pending | design data on 2019–20 (aafaef0) checks the mechanics only |
+| December 2025 block (preliminary) | `0727eee` 2026-12-14 23:24; `795d39b` 2026-12-14 23:33 | pending |  |
+| Data rule: VXXB mapped to VXX on 2019-03-27 | `29ff692` 2026-12-15 13:23; `9891e34` 2026-12-15 13:32 | `f8b3fd4` 2026-12-15 13:56 | 29ff692: the rule (VXXB first not mapped); 9891e34: the mapping decision, before any rerun |
+| Stage 5 signal delay (after the Stage 5 results; descriptive) | `8ef631e` 2026-12-15 17:17 | pending |  |
+<!-- /AUTO:prereg_timeline -->
