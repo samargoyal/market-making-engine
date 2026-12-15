@@ -343,7 +343,8 @@ def pool(cfgs: list[Path], out: Path, label: str) -> dict:
     reps, seed, level = int(rb["bootstrap_reps"]), int(rb["bootstrap_seed"]), float(rb["ci_level"])
     days = sorted({r["date"] for r in rows})
     res = {"label": label, "days": days, "groups": {}, "skipped": [(r["date"], r["symbol"], r["skipped"]) for r in skipped]}
-    lines = [f"# Stage 8: profitability attempt, pure market making ({label})", "",
+    n = len(days)
+    lines = [f"# Stage 8: profitability attempt, pure market making ({label} ({n} day{'s' if n != 1 else ''}))", "",
              "Pre-registered in docs/02 (\"Stage 8 PRIMARY SPEC\"); `scripts/robustness/stage8.py`. Stage 8 = the "
              "cross-asset fair value + selective quoting + h × 2 on stocks ≥ 3 ticks wide on the training day; "
              "the placebo takes x and both conditions from 10 minutes earlier. No rebates or fees. Days: "
