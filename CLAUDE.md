@@ -243,6 +243,14 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
   with more inventory (+$83,673 [+53,590, +111,189] of |q_T|), because
   its skew fades to 0 at the close. The headline keeps the closed-form,
   infinite-horizon quotes.
+- **Queue-priority quoting** (`sim.queue_priority`, OFF; placebo
+  `sim.queue_priority_placebo`) and **Stage 8** (`sim.cross_asset`,
+  `sim.selective`, `sim.widen_factor`, all OFF; `mm_engine/cross_asset.py`,
+  `scripts/robustness/stage8.py`): 🔶 built and tested 2026-12-15, design
+  data run on 2019 only (every mechanics check passes; Stage 8 step 1 on
+  2019–20: 5-s hit rate 0.541 vs placebo 0.499), regression check passes.
+  Both are evaluated ONLY on the December 2025 block, labelled
+  "preliminary (N days)" (`docs/07-roadmap.md`).
 - **Informedness map** (descriptive, no strategy; spec pre-registered in
   docs/02). ✅ Run 2026-12-15 on the 8 days (380 stock-days, 4.6 million
   market orders). Market orders are informed on average (+3.07 / +2.02 bps

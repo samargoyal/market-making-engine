@@ -428,6 +428,13 @@ intervals".
    designed and checked on 2019 data only, and evaluated ONLY on the
    December 2025 block, with a "same rule, no priority" placebo and the
    pass rule fixed in docs/02.
+   - 🔶 **Built 2026-12-15, design data run; evaluation waits for December.**
+     The design runs (2019-07-30 basket, OFF / sticky / placebo) pass every
+     mechanics check: PnL reconciles 39/39, the cap 39/39, every placebo
+     re-entry at the back (7,874,667), 0 priority anomalies. On large-tick
+     stocks sticky keeps an order where OFF would move it on about 35% of
+     decision sides, and its time at the touch falls from about 0.55 to
+     0.30. Design data, not evidence. Regression check passes.
 4b. **Avellaneda–Stoikov paper checks** (after Stage 7, before the December
    processing; they need no December data):
    - AS-1, the paper's own simulation, replicated with our engine;
@@ -469,6 +476,15 @@ intervals".
    maker and a time-shifted placebo. It passes per group (ETFs,
    large-tick, small-tick) only if net PnL per traded notional is above 0
    with an interval excluding 0.
+   - 🔶 **Built 2026-12-15, design data run; evaluation waits for December.**
+     Design data (2019–20 only): step 1 on the 2019–20 days, each with
+     beta from the previous sample day, gives a 5-s hit rate of
+     sign(beta_prior · x) of 0.541 [0.535, 0.547] against the placebo's
+     0.499. The 2019-07-30 basket runs pass every mechanics check (PnL
+     36/36, cap 36/36, out until 10:10 in 24/24). On the widened
+     small-tick stocks Stage 8 fills fall to a handful (6, 7, 29 on three
+     of the four), so a December group can rest on few stock-days with 30
+     fills. Design data, not evidence. Regression check passes.
 6. An RL market maker only if 1–5 are done with time to spare.
 
 The Phase 4 write-up starts by 2026-12-17 regardless. Anything unfinished
