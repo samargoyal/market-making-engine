@@ -92,6 +92,7 @@ sim:
   selective: false         # Stage 8, OFF: quote only while spread >= 5-min median and 60-s vol <= 30-min median
   widen_factor: 1.0        # Stage 8: x h for stocks >= 3 ticks wide on the training day (2 in Stage 8)
   fair_value: etf          # Stage 8's fair-value input (docs/02): etf (SPY/QQQ) | ofi (Stage 8a) | etf+ofi (variant)
+  stay_out: none           # Stage 8b (docs/02): none | both (Hawkes top 10% so far OR a book shock in the last 30 s) | hawkes | shock
   terminal_impact_bps: 1.0 # flat exit cost on the notional of |final inventory|
   unwind_cost: linear       # Stage 7 (docs/02): linear (the flat charge above) | sqrt | propagator; accounting only
 

@@ -2123,6 +2123,26 @@ a separate runner, `scripts/robustness/stage8b.py`, that imports Stage 8's
 and Stage 8a's runners unchanged. The simulator is unchanged: the extra
 conditions are combined with Stage 8's `active` mask.
 
+**Implementation notes (2026-12-16, with the code, before any Stage 8b
+run):**
+- The two conditions are built once per stock-day (`stay_out.StayOut`)
+  and read at the decision times: at `T` for Stage 8b and the variants,
+  and at `T - 600 s` for the placebo.
+- Stage 8b's `active` is Stage 8's `active` (lagged with it in the
+  placebo) AND NOT the conditions.
+- The shift, the widening, beta and the training day are Stage 8's
+  (`stage8.prior`, `stage8.inputs`).
+- The log-likelihood's excitation sum is vectorized in segments where
+  `beta * dt < 500`, so `exp` cannot overflow, and checked against the
+  direct double sum.
+- A fit takes about 0.13 s on a 300-s window of about 1,500 events (a
+  synthetic timing), about 50 s for a busy stock-day's 386 fits. Each
+  stock-day records its build time.
+- The "share each condition keeps out" is measured among the decisions
+  where Stage 8 quotes.
+- The pool is Stage 8a's generic pool (`stage8a.pool` with Stage 8b's
+  names). It writes each group's one-sided p for the December family.
+
 ## Config (`config.yaml`)
 See `config.yaml.example`. Sections:
 - `data`: source + per-source params. `data.lobster` adds `tick_size`; relative

@@ -250,19 +250,38 @@ def attach_stage8(rows: list[dict], s8_rows: list[dict]) -> list[dict]:
     return out
 
 
-def pool(cfgs: list[Path], out: Path, label: str) -> dict:
+VARIANT = {
+    "name": NAME, "primary": "stage8a", "label": "Stage 8a", "placebo": "placebo", "variants": ("etf_ofi",),
+    "title": "Stage 8a: the order-flow imbalance as the fair value",
+    "intro": "Pre-registered in docs/02 (\"Stage 8a\"); `scripts/robustness/stage8a.py`. Stage 8a = Stage 8 with "
+             "the touch order-flow imbalance over the last 5 s, divided by the 5-min median touch depth "
+             "(Cont–Kukanov–Stoikov, level 1), in place of the SPY/QQQ move; selective quoting, the widening, "
+             "the placebo and the pass rule are Stage 8's. No rebates or fees.",
+    "timing": "the timing of the signal",
+    "step1": STEP1, "step1_heading": "Step 1: does sign(beta_prior · x) predict the mid, with the OFI x?",
+    "extra": None,
+}
+
+
+def pool(cfgs: list[Path], out: Path, label: str, v: dict | None = None) -> dict:
+    """The pass rule per group (with its one-sided p for the December family),
+    the paired comparisons with the placebo, Stage 8 and OFF, step 1 (if the
+    variant has one) and the mechanics checks. ``v``: the variant's names and
+    text (Stage 8a's by default; Stage 8b passes its own)."""
     from universe_report import cluster_bootstrap  # noqa: E402 (same folder)
+    v = v or VARIANT
+    prim, runs_ = v["primary"], (v["primary"], v["placebo"], *v["variants"])
     rows, step1_rows, skipped, s8_rows = [], [], [], []
     for p in cfgs:
         cfg = load_config(p)
         d = C.REPO_ROOT / cfg["robustness"]["out_dir"]
-        for sub, dest in ((NAME, rows), ("stage8", s8_rows)):
+        for sub, dest in ((v["name"], rows), ("stage8", s8_rows)):
             f = d / sub / "results.json"
             if f.is_file():
                 for r in json.loads(f.read_text(encoding="utf-8"))["stocks"]:
-                    (skipped if sub == NAME and r.get("skipped") else dest).append(r)
-        f = d / STEP1 / "results.json"
-        if f.is_file():
+                    (skipped if sub == v["name"] and r.get("skipped") else dest).append(r)
+        f = d / v["step1"] / "results.json" if v["step1"] else None
+        if f is not None and f.is_file():
             step1_rows += json.loads(f.read_text(encoding="utf-8"))["stocks"]
     rows = attach_stage8(rows, s8_rows)
     rb = load_config(cfgs[0])["robustness"]
@@ -271,13 +290,9 @@ def pool(cfgs: list[Path], out: Path, label: str) -> dict:
     step_days = sorted({r["date"] for r in step1_rows})
     res = {"label": label, "days": days, "step1_days": step_days, "groups": {},
            "skipped": [(r["date"], r["symbol"], r["skipped"]) for r in skipped]}
-    lines = [f"# Stage 8a: the order-flow imbalance as the fair value ({label} ({S8.day_count(days, step_days)}))", "",
-             "Pre-registered in docs/02 (\"Stage 8a\"); `scripts/robustness/stage8a.py`. Stage 8a = Stage 8 with "
-             "the touch order-flow imbalance over the last 5 s, divided by the 5-min median touch depth "
-             "(Cont–Kukanov–Stoikov, level 1), in place of the SPY/QQQ move; selective quoting, the widening, "
-             "the placebo and the pass rule are Stage 8's. No rebates or fees. "
-             + (f"Days: {', '.join(days) or 'none'}." if not step_days or step_days == days else
-                f"Runs: {', '.join(days) or 'none'}. Step 1: {', '.join(step_days)}."), ""]
+    lines = [f"# {v['title']} ({label} ({S8.day_count(days, step_days)}))", "",
+             v["intro"] + " " + (f"Days: {', '.join(days) or 'none'}." if not step_days or step_days == days else
+                                 f"Runs: {', '.join(days) or 'none'}. Step 1: {', '.join(step_days)}."), ""]
     lines += ["## Pass rule (per group; net PnL per traded notional > 0 with an interval excluding 0)", "",
               "| group | stock-days (stocks) | run | mean, stock-days with ≥ 30 fills [95% CI] | interval | "
               "ratio of sums (bps) | passes | one-sided p |", "|---|---|---|---|---|---|---|---|"]
@@ -286,7 +301,7 @@ def pool(cfgs: list[Path], out: Path, label: str) -> dict:
         if not rs:
             continue
         gs = res["groups"].setdefault(g, {"stock_days": len(rs), "stocks": len({r["symbol"] for r in rs})})
-        for run in ("stage8a", "placebo", "etf_ofi"):
+        for run in runs_:
             rr = [r for r in rs if r.get(run)]
             if not rr:
                 continue
@@ -296,35 +311,35 @@ def pool(cfgs: list[Path], out: Path, label: str) -> dict:
             lines.append(f"| {g} | {len(rr)} ({len({r['symbol'] for r in rr})}) | {run} | {S8._mci(pr)} | "
                          f"{pr['how']} | {C.num(pr['ratio_of_sums'], '+.3f')} | "
                          f"{'PASSES' if pr['passes'] else 'no'} | {C.num(pr['p_one_sided'], '.4f')} |")
-        if "stage8a" in gs:
-            gs["placebo_above_zero"] = bool("placebo" in gs and _finite(gs["placebo"]["ci"][0])
-                                            and gs["placebo"]["ci"][0] > 0)
-            gs["verdict"] = ("PASSES" + (" (but the placebo's interval is also above 0: the profit does not come "
-                                         "from the timing of the signal)" if gs["placebo_above_zero"] else "")) \
-                if gs["stage8a"]["passes"] else "does not pass"
+        if prim in gs:
+            plc = gs.get(v["placebo"])
+            gs["placebo_above_zero"] = bool(plc and _finite(plc["ci"][0]) and plc["ci"][0] > 0)
+            gs["verdict"] = ("PASSES" + (f" (but the placebo's interval is also above 0: the profit does not come "
+                                         f"from {v['timing']})" if gs["placebo_above_zero"] else "")) \
+                if gs[prim]["passes"] else "does not pass"
     lines += ["", "**Verdicts (raw; the Benjamini–Hochberg correction over the December family is applied once, "
               "at the freeze):** " + "; ".join(f"{g}: {gs.get('verdict', 'n/a')}" for g, gs in res["groups"].items())
-              + ". The `etf_ofi` variant is reported only.", ""]
-    lines += ["## Stage 8a − placebo, − Stage 8, − OFF (paired per stock-day; cluster bootstrap over stocks)", "",
+              + ". " + ", ".join(f"`{x}`" for x in v["variants"]) + " reported only.", ""]
+    lines += [f"## {v['label']} − placebo, − Stage 8, − OFF (paired per stock-day; cluster bootstrap over stocks)", "",
               "| group | comparison | " + " | ".join(lbl for _, lbl, _ in S8.DIFF_KEYS) + " |",
               "|---|---|" + "---|" * len(S8.DIFF_KEYS)]
     for g in ORDER:
-        rs = [r for r in rows if S8.group_of(r) == g and r.get("stage8a")]
-        for other in ("placebo", "stage8", "off") if rs else ():
+        rs = [r for r in rows if S8.group_of(r) == g and r.get(prim)]
+        for other in (v["placebo"], "stage8", "off") if rs else ():
             cells = []
             for k, _, spec in S8.DIFF_KEYS:
-                d = [{"symbol": r["symbol"], "v": (r["stage8a"][k] - r[other][k])
-                      if r.get(other) and _finite(r["stage8a"][k]) and _finite(r[other][k]) else None} for r in rs]
+                d = [{"symbol": r["symbol"], "v": (r[prim][k] - r[other][k])
+                      if r.get(other) and _finite(r[prim][k]) and _finite(r[other][k]) else None} for r in rs]
                 b = cluster_bootstrap(d, "v", reps=reps, seed=seed, level=level)
                 res["groups"][g][f"d_{other}_{k}"] = b
                 cells.append(S8._mci(b, spec))
-            lines.append(f"| {g} | Stage 8a − {other} | " + " | ".join(cells) + " |")
+            lines.append(f"| {g} | {v['label']} − {other} | " + " | ".join(cells) + " |")
     lines += ["", "## Beside the pass rule", "",
               "| group | run | fills | share of time quoting | dollar PnL (sum) | max drawdown (median) | "
               "net PnL with the sqrt unwind (bps, mean) |", "|---|---|---|---|---|---|---|"]
     for g in ORDER:
         rs = [r for r in rows if S8.group_of(r) == g]
-        for run in ("off", "stage8", "stage8a", "placebo", "etf_ofi") if rs else ():
+        for run in ("off", "stage8", *runs_) if rs else ():
             rr = [r[run] for r in rs if r.get(run)]
             if not rr:
                 continue
@@ -333,19 +348,21 @@ def pool(cfgs: list[Path], out: Path, label: str) -> dict:
                          f"{C.num(sum(x['pnl_net'] for x in rr), '+,.0f')} | "
                          f"{C.num(np.median([x['max_drawdown'] for x in rr]), ',.0f')} | "
                          f"{C.num(np.nanmean([x['pnl_bps_sqrt'] if _finite(x['pnl_bps_sqrt']) else np.nan for x in rr]), '+.3f')} |")
-    lines += ["", "## Step 1: does sign(beta_prior · x) predict the mid, with the OFI x?", ""] \
-        + S8.step1_lines(step1_rows, reps, seed, level, res)
-    checks = mechanics(rows)
+    if v["step1"]:
+        lines += ["", f"## {v['step1_heading']}", ""] + S8.step1_lines(step1_rows, reps, seed, level, res)
+    if v["extra"]:
+        lines += v["extra"](rows, res)
+    checks = mechanics(rows, runs_)
     res["mechanics"] = checks
     lines += ["", "## Mechanics checks", "",
               f"PnL reconciles in {checks['reconciled']} of {checks['runs']} runs; |q| within the cap in "
               f"{checks['cap']} of {checks['runs']}; no quote and no fill up to 10:10 in {checks['out_1010']} of "
-              f"{checks['runs']}. Stock-days without an OFI beta: "
+              f"{checks['runs']}. Stock-days without a beta: "
               + ("; ".join(f"{d} {s} ({why})" for d, s, why in res["skipped"]) or "none") + ".", ""]
     priors: dict[str, int] = {}
     for r in rows:
         priors[r["prior"]["source"]] = priors.get(r["prior"]["source"], 0) + 1
-    lines += ["Training days used for beta: " + "; ".join(f"{k}: {v} stock-days" for k, v in sorted(priors.items()))
+    lines += ["Training days used for beta: " + "; ".join(f"{k}: {n} stock-days" for k, n in sorted(priors.items()))
               + ". Widened (h × 2): " + (", ".join(sorted({r["symbol"] for r in rows if r["widen_factor"] != 1.0}))
                                        or "none") + ".", ""]
     out.mkdir(parents=True, exist_ok=True)
@@ -355,12 +372,12 @@ def pool(cfgs: list[Path], out: Path, label: str) -> dict:
     return res
 
 
-def mechanics(rows: list[dict]) -> dict:
-    """Stage 8a's own runs (OFF and Stage 8 are checked by Stage 8's pool)."""
-    runs_ = [r[k] for r in rows for k in RUNS if r.get(k)]
-    return {"runs": len(runs_), "reconciled": sum(bool(x["reconciled"]) for x in runs_),
-            "cap": sum(bool(x["cap_holds"]) for x in runs_),
-            "out_1010": sum(bool(x["out_before_1010"] and x["fills_before_1010"] == 0) for x in runs_)}
+def mechanics(rows: list[dict], runs_: tuple = tuple(RUNS)) -> dict:
+    """The variant's own runs (OFF and Stage 8 are checked by Stage 8's pool)."""
+    xs = [r[k] for r in rows for k in runs_ if r.get(k)]
+    return {"runs": len(xs), "reconciled": sum(bool(x["reconciled"]) for x in xs),
+            "cap": sum(bool(x["cap_holds"]) for x in xs),
+            "out_1010": sum(bool(x["out_before_1010"] and x["fills_before_1010"] == 0) for x in xs)}
 
 
 def main(argv=None) -> int:
