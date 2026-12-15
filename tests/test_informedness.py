@@ -170,3 +170,28 @@ def test_spearman_cluster():
     x = rng.normal(size=60)
     r = inf.spearman_cluster(syms, x, 2 * x + rng.normal(0, 0.1, 60), reps=200)
     assert r["rho"] > 0.9 and r["ci"][0] > 0.5 and r["n_stocks"] == 12
+
+
+def test_pin_objective_is_invalid_outside_the_parameter_space_instead_of_raising():
+    B, S = np.array([30.0, 5.0, 12.0]), np.array([4.0, 28.0, 11.0])
+    z = np.array([0.0, 0.0, math.log(10.0), math.log(8.0), math.log(9.0)])
+    assert inf.pin_nll(z, B, S) == pytest.approx(-inf.pin_loglik(0.5, 0.5, 10.0, 8.0, 9.0, B, S))
+    for bad in ([0.0, 0.0, 800.0, 0.0, 0.0],      # mu overflows
+                [0.0, 0.0, 0.0, -800.0, 0.0],     # eps_b underflows to 0: log(0)
+                [800.0, 0.0, 0.0, 0.0, 0.0]):     # alpha rounds to 1
+        assert inf.pin_nll(np.array(bad), B, S) == inf.PIN_INVALID
+
+
+def test_pin_refit_check_finds_a_fit_at_its_optimum_and_one_that_is_not():
+    rng = np.random.default_rng(3)
+    n, a, d, mu, eb, es = 26, 0.3, 0.5, 2000.0, 3000.0, 2800.0   # a day's 15-minute periods, large counts
+    event, bad = rng.random(n) < a, rng.random(n) < d
+    B = rng.poisson(eb + mu * (event & ~bad))
+    S = rng.poisson(es + mu * (event & bad))
+    fit = inf.fit_pin(B, S)
+    chk = inf.pin_refit_check(B, S, fit)
+    assert abs(chk["d_pin"]) < 1e-3 and chk["d_loglik"] < 1e-2
+    off = {**fit, "mu": fit["mu"] * 1.5}                            # not an optimum: the restart improves on it
+    off["loglik"] = inf.pin_loglik(off["alpha"], off["delta"], off["mu"], off["eps_b"], off["eps_s"], B, S)
+    assert inf.pin_refit_check(B, S, off)["d_loglik"] > 1.0
+    assert math.isnan(inf.pin_refit_check(B, S, {"pin": math.nan})["d_pin"])

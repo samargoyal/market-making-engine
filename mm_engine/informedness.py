@@ -237,6 +237,28 @@ def _starts(B, S) -> list[tuple[float, ...]]:
     return out
 
 
+PIN_INVALID = 1e300  # the objective outside the parameter space
+
+
+def _pin_unpack(z):
+    return expit(z[0]), expit(z[1]), math.exp(z[2]), math.exp(z[3]), math.exp(z[4])
+
+
+def pin_nll(z, B, S) -> float:
+    """The negative EKOP log likelihood at unconstrained ``z`` (logit alpha,
+    logit delta, log mu, log eps_b, log eps_s). A line search can step to
+    rates that overflow (exp > 1e308) or underflow to 0; those points, like
+    alpha or delta at exactly 0 or 1, are outside the parameter space and get
+    PIN_INVALID instead of raising."""
+    try:
+        a, d, mu, eb, es = _pin_unpack(z)
+        if not (0 < a < 1 and 0 < d < 1):
+            return PIN_INVALID
+        return -pin_loglik(a, d, mu, eb, es, B, S)
+    except (OverflowError, ValueError, ZeroDivisionError):
+        return PIN_INVALID
+
+
 def fit_pin(B, S, boundary: float = 1e-3) -> dict:
     """EKOP maximum likelihood from the Yan-Zhang grid of starts (unconstrained:
     logit alpha, logit delta, log mu, log eps_b, log eps_s; BFGS). PIN =
@@ -245,27 +267,36 @@ def fit_pin(B, S, boundary: float = 1e-3) -> dict:
     if B.sum() <= 0 or S.sum() <= 0:
         return {"pin": math.nan, "converged": False, "n_periods": int(B.size)}
 
-    def unpack(z):
-        return expit(z[0]), expit(z[1]), math.exp(z[2]), math.exp(z[3]), math.exp(z[4])
-
-    def nll(z):
-        a, d, mu, eb, es = unpack(z)
-        if not (0 < a < 1 and 0 < d < 1):
-            return 1e300
-        return -pin_loglik(a, d, mu, eb, es, B, S)
-
     best = None
     for a, d, mu, eb, es in _starts(B, S):
         z0 = np.array([math.log(a / (1 - a)), math.log(d / (1 - d)), math.log(mu), math.log(eb), math.log(es)])
-        r = minimize(nll, z0, method="BFGS")
+        r = minimize(pin_nll, z0, args=(B, S), method="BFGS")
         if np.isfinite(r.fun) and (best is None or r.fun < best.fun):
             best = r
     if best is None:
         return {"pin": math.nan, "converged": False, "n_periods": int(B.size)}
-    a, d, mu, eb, es = unpack(best.x)
+    a, d, mu, eb, es = _pin_unpack(best.x)
     return {"alpha": a, "delta": d, "mu": mu, "eps_b": eb, "eps_s": es,
             "pin": a * mu / (a * mu + eb + es), "loglik": -float(best.fun), "converged": bool(best.success),
             "boundary": bool(a < boundary or a > 1 - boundary), "n_periods": int(B.size)}
+
+
+def pin_refit_check(B, S, fit: dict) -> dict:
+    """Post-hoc check of a ``fit_pin`` result (added after the first run, which
+    flagged most fits as not converged): restart Nelder-Mead from the fitted
+    point and report how much the log likelihood and PIN move. BFGS stops
+    with 'precision loss' when the likelihood's scale (thousands of trades a
+    period) leaves its gradient test unmet at the optimum; a small move here
+    says the fit is at a (local) optimum all the same."""
+    B, S = np.asarray(B, dtype=float), np.asarray(S, dtype=float)
+    if not math.isfinite(fit.get("pin", math.nan)):
+        return {"d_loglik": math.nan, "d_pin": math.nan}
+    z = np.array([math.log(fit["alpha"] / (1 - fit["alpha"])), math.log(fit["delta"] / (1 - fit["delta"])),
+                  math.log(fit["mu"]), math.log(fit["eps_b"]), math.log(fit["eps_s"])])
+    r = minimize(pin_nll, z, args=(B, S), method="Nelder-Mead",
+                 options={"xatol": 1e-10, "fatol": 1e-10, "maxiter": 20000, "maxfev": 40000})
+    a, d, mu, eb, es = _pin_unpack(r.x)
+    return {"d_loglik": float(-r.fun - fit["loglik"]), "d_pin": float(a * mu / (a * mu + eb + es) - fit["pin"])}
 
 
 # --- inference ---------------------------------------------------------------------------

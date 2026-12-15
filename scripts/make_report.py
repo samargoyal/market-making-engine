@@ -299,6 +299,9 @@ def blocks() -> dict[str, list[str]]:
         "as2_world": block_as2_world(),
         "as2_basket": block_as_basket("as_exact"),
         "as3_basket": block_as_basket("as_finite"),
+        "informedness_reading": block_informedness_reading(),
+        "informedness_groups": block_informedness_groups(),
+        "informedness_per_stock_day": block_informedness_per_stock_day(),
     }
 
 
@@ -399,6 +402,38 @@ def block_as_basket(name: str) -> list[str]:
         out += [""] + _as3_hours(rows)
     rel = (ROB / name / "summary.md").relative_to(REPO_ROOT).as_posix()
     return lead + [""] + out + ["", f"Per stock, with inventory half-lives and the exact inputs: `{rel}`."]
+
+
+INFORMEDNESS = REPO_ROOT / "outputs" / "informedness" / "summary.md"
+
+
+def block_informedness_reading() -> list[str]:
+    """The informedness map's scope paragraph and its pre-declared reading (raw and BH)."""
+    lead = lead_section(INFORMEDNESS, "Pre-registered in docs/02 before any run")
+    reading = section(INFORMEDNESS, "## Reading (fixed in docs/02)")
+    return lead + [""] + reading if lead and reading else ["_Pending._"]
+
+
+def block_informedness_groups() -> list[str]:
+    """Per tick group: every market order's markout, and the trade types ranked."""
+    if not INFORMEDNESS.is_file():
+        return ["_Pending._"]
+    lines = INFORMEDNESS.read_text(encoding="utf-8").splitlines()
+    out = []
+    for x in lines:
+        m = re.match(r"^## (.+)$", x)
+        if not m or m.group(1).startswith(("Reading", "Per stock-day")):
+            continue
+        body = section(INFORMEDNESS, x)
+        keep = [y for y in body if y.startswith(("All market orders:", "Trade types ranked"))]
+        head = body[0] if body else ""
+        out += [f"**{m.group(1)}.** {head}", ""] + [f"- {y}" for y in keep] + [""]
+    out.append("Every bucket at 1, 5 and 60 s, with volume-weighted means: `outputs/informedness/summary.md`.")
+    return out if len(out) > 1 else ["_Pending._"]
+
+
+def block_informedness_per_stock_day() -> list[str]:
+    return section(INFORMEDNESS, "## Per stock-day: Kyle's lambda and PIN") or ["_Pending._"]
 
 
 def lead_section(path: Path, prefix: str) -> list[str]:

@@ -197,7 +197,21 @@ def aggregate(rows: list[dict]) -> dict:
                                "raw": raw, "bh": bool(keep), "n_stock_days": c["n"]})
     out["n_comparisons"] = len(comparisons)
     out["per_stock_day"] = per_stock_day(rows)
+    out["pin_refit_check"] = pin_refit_check(rows)
     return out
+
+
+def pin_refit_check(rows: list[dict]) -> dict:
+    """Post-hoc (added after the first run): Nelder-Mead restarted from every
+    PIN fit; the largest moves in log likelihood and PIN (inf.pin_refit_check)."""
+    checks = [inf.pin_refit_check(r["pin_counts"]["B"], r["pin_counts"]["S"], r["pin"])
+              for r in rows if r.get("pin_counts") and math.isfinite(_num(r["pin"].get("pin")))]
+    dl = np.array([c["d_loglik"] for c in checks], dtype=float)
+    dp = np.abs(np.array([c["d_pin"] for c in checks], dtype=float))
+    ok = np.isfinite(dl) & np.isfinite(dp)
+    return {"n": int(ok.sum()), "max_d_loglik": float(dl[ok].max()) if ok.any() else math.nan,
+            "max_abs_d_pin": float(dp[ok].max()) if ok.any() else math.nan,
+            "median_abs_d_pin": float(np.median(dp[ok])) if ok.any() else math.nan}
 
 
 def per_stock_day(rows: list[dict]) -> dict:
@@ -292,11 +306,18 @@ def report(res: dict, days: list[str]) -> list[str]:
               f"{int((57600 - 34200) / PIN_SECONDS)} {PIN_SECONDS / 60:g}-minute periods (Lin–Ke likelihood, "
               "Yan–Zhang starts). **Caveat:** intraday PIN with large counts is weakly identified; descriptive only.",
               "", "| group | stock-days | lambda quartiles (bps per $100k) | PIN quartiles | PIN at a boundary | "
-              "PIN fits not converged |", "|---|---|---|---|---|---|"]
+              "PIN fits flagged not converged (BFGS) |", "|---|---|---|---|---|---|"]
     for g, d in res["per_stock_day"].items():
         lq = "n/a" if not d["lambda_quartiles"] else " / ".join(f"{x:.3f}" for x in d["lambda_quartiles"])
         pq = "n/a" if not d["pin_quartiles"] else " / ".join(f"{x:.3f}" for x in d["pin_quartiles"])
         lines.append(f"| {g} | {d['stock_days']} | {lq} | {pq} | {d['pin_boundary']} | {d['pin_not_converged']} |")
+    chk = res.get("pin_refit_check") or {}
+    if chk.get("n"):
+        lines += ["", f"'Not converged' is BFGS's flag: it stops with 'precision loss' when the likelihood's scale "
+                  f"(thousands of trades a period) leaves its gradient test unmet. **Post-hoc check** (added after "
+                  f"the first run): Nelder–Mead restarted from each of the {chk['n']} fits raises the log likelihood "
+                  f"by at most {chk['max_d_loglik']:.1e} and moves PIN by at most {chk['max_abs_d_pin']:.1e} "
+                  f"(median {chk['median_abs_d_pin']:.1e}), so the fits sit at (local) optima all the same."]
     lines += ["", "Spearman rank correlation with our maker's adverse selection (the universe headline, 60 s), "
               "across stock-days, 95% cluster-bootstrap intervals over stocks:", "",
               "| group | measure | rho [95% CI] | stock-days |", "|---|---|---|---|"]
