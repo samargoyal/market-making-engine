@@ -143,6 +143,45 @@ Use the official `databento` Python client; keep the raw download under
   - **Depth audit:** 0 violations on both symbols (2.36M and 2.34M eligible
     steps).
 
+### Raw file manifest (the re-fetch record)
+- Each main-venue day is at `https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/<file>`.
+  `scripts/data/download_itch.sh "Nasdaq ITCH/<file>"` re-fetches it:
+  resumable, and done only when the byte count matches and `gzip -t` passes.
+- The sizes below match the server's Content-Length, checked 2026-12-15.
+- The converted pairs are archived as Parquet under each day's
+  `universe.lobster_dir` (`D:/mmdata/<date>/`). That archive includes the
+  order-level message files.
+- A day whose raw file is deleted re-runs from the archive with
+  `scripts/run_universe.py --skip-convert`. Without that flag, the run stops
+  because the raw file is missing.
+- No raw file is deleted without the user's OK, file by file.
+
+| day | file | bytes | raw file |
+|---|---|---:|---|
+| 2019-01-30 | `01302019.NASDAQ_ITCH50.gz` | 4,764,426,091 | deleted 2026-12-15 with the user's OK, after checks (a)–(c) below |
+| 2019-03-27 | `03272019.NASDAQ_ITCH50.gz` | 5,510,131,732 | kept |
+| 2019-07-30 | `07302019.NASDAQ_ITCH50.gz` | 3,662,140,094 | kept |
+| 2019-08-30 | `08302019.NASDAQ_ITCH50.gz` | 4,075,649,457 | kept |
+| 2019-10-18 | `S101819-v50.txt.gz` | 3,951,201,663 | kept |
+| 2019-10-30 | `10302019.NASDAQ_ITCH50.gz` | 3,872,931,242 | kept |
+| 2019-12-30 | `12302019.NASDAQ_ITCH50.gz` | 3,524,013,057 | kept |
+| 2020-01-30 | `01302020.NASDAQ_ITCH50.gz` | 5,597,158,940 | kept |
+| 2025-12-08 | `S120825-v50.txt.gz` | 8,775,891,119 | downloading |
+
+- The BX day `20190730.BX_ITCH_50.gz` (391,242,214 bytes) came from
+  `itch2parquet fetch`, which checks its md5. It is kept.
+- **2019-01-30, the checks done before deletion:**
+  - (a) All 47 listed stocks in the file passed the export checks with 0
+    depth-audit violations. Their Parquet pairs were each read back in
+    full; the message files carry order ids, and the row counts equal the
+    checked counts. VXX, LK and BYND are not in the file's stock directory.
+  - (b) No pending run reads the raw file. Every robustness, Stage 6–7, A–S
+    and informedness-map script reads the archive.
+  - (c) SHA-256
+    `8c97b5b13bc451c012c2466fb7e258da134dab29aa47b67fe7b0088c78e870be`, for
+    checking a re-fetch byte for byte. The server's Last-Modified is
+    2019-01-31.
+
 ## Tier 2 — LOBSTER (zero-signup quick start)
 - Reconstructed LOB for the entire NASDAQ universe, from Nasdaq TotalView-ITCH.
 - **One-day sample** files (historically AAPL, AMZN, GOOG, INTC, MSFT at

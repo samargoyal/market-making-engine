@@ -987,6 +987,11 @@ option is added.
 - A renamed stock is mapped to its new ticker (FB → META). Any other
   rename is mapped only if that day's own stock directory shows the same
   company.
+- The ticker map (`universe.ticker_map`, `RENAMES`) is only for renames of
+  the same security, on every day. VXXB is not mapped to VXX (user decision,
+  2026-12-15). On a day whose stock directory has no VXX (2019-01-30,
+  2019-03-27), VXX is excluded with that reason, as WP is after its
+  acquisition.
 - Names gone by then are excluded and listed with the reason (`RETIRED`).
 - A split keeps the ticker and needs no mapping, because quote size and
   cap are set in dollars at the day's open. Splits are listed for
