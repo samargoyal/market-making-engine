@@ -200,12 +200,15 @@ def _from_universe_summary(heading: str, block: str = MAIN, prefix: bool = False
     if not hits:
         return []
     i = hits[0]
-    out = [f"**{tmp[i].lstrip('#').strip()}**", ""] if prefix else []
+    out = []
     for line in tmp[i + 1:]:
         if line.startswith("### "):
             break
         out.append(line)
-    return [x for x in out if x.strip()] and _trim(out)
+    if not [x for x in out if x.strip()]:
+        return []
+    head = [f"**{tmp[i].lstrip('#').strip()}**", ""] if prefix else []
+    return head + _trim(out)
 
 
 def _trim(lines: list[str]) -> list[str]:
