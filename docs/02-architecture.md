@@ -1198,6 +1198,11 @@ strategy evaluated by the freeze.
   and resilience stay-out), the taker on extreme imbalance,
   imbalance-timed cancels and new-level joining, and the cross-entropy
   policy-search maker.
+- **Amendment (2026-12-16, user decision, before any Stage 9 code or
+  run, and after the 2025-12-08 results of queue priority and Stage 8):**
+  Stage 9's two comparisons, S9-a and S9-b, join the family, which grows
+  from 19 to 21 if every member runs. A larger family only makes every
+  correction stricter. The report states the amendment and its date.
 - Not in the family: the descriptive readings (the December headline,
   Stage 6 within the block, Stage 7, Stage 8 step 1), tick-group
   breakdowns, variants, and everything reported beside a pass rule. A
@@ -2609,6 +2614,145 @@ p).
     row computed once).
   - The search, budget, reward, state and seed do not change. The
     checkpoint is removed once `policy.json` is written.
+
+#### Stage 9: universe selection by where passive liquidity earns (pre-registered 2026-12-16, before any code or run; selected on 2019–20 only; evaluated ONLY on the December 2025 block)
+
+User request and approval of 2026-12-16, as proposed. It was committed after
+the 2025-12-08 results of the block, queue priority and Stage 8, and before
+any Stage 9 code, scan or run.
+
+**Question.** The plain maker loses on the top-50 list chosen by trade
+count. Does it make money on the stocks where the market's own resting
+orders earn, picked on 2019–20 data and run on December 2025?
+
+**Design data seen before this spec (descriptive, 2019–20 top 50,
+381 stock-days, BYND left out):**
+- The market's realized half-spread at 60 s correlates +0.70 with our
+  net PnL per traded notional across stock-days.
+- Its per-symbol median ranks persist: Spearman +0.73 between the first
+  four and the last four design days (48 symbols).
+- On the 60 stock-days where the market's realized half-spread was above
+  0, our net PnL averaged −0.90 bps, and 5 were above 0. Only AMZN
+  (+0.06 bps) has a median above 0. Our fills trail the market by about
+  0.9 bps, so the selected names likely need the market to earn about
+  +1 bp or more.
+
+**Design days: the 6 whose raw files are on disk.** 2019-03-27,
+2019-08-30, 2019-10-18, 2019-10-30, 2019-12-30 and 2020-01-30. The raw
+files of 2019-01-30 and 2019-07-30 were deleted earlier, so those days are
+left out. This choice depends on the files on disk, not on any result.
+
+**Eligible symbols:** on every one of the 6 days, both:
+- at least 1,000 displayed executions (ITCH `E`, and `C` with
+  Printable = 'Y') between 09:30 and 16:00;
+- a mean execution price of at least $5 (unweighted mean over those
+  executions).
+- Test issues (stock directory flag) are left out. ETPs are allowed.
+
+**The measure: the market's realized half-spread at 60 s, per
+symbol-day.**
+- It uses the same timing, provider price and markout as the engine's
+  `adverse_selection.market_spread_decomposition` on the canonical frame.
+  - Each execution is booked from the resting side at the pre-message
+    touch: an execution against an ask is a provider sale at the best ask,
+    one against a bid a provider purchase at the best bid. Effective
+    uses the pre-message mid.
+  - Realized uses the mid in effect 60 s later (`schema.mid_asof`: the
+    book after every message timestamped at or before t + 60 s).
+  - Continuous trading only. Executions whose t + 60 s is past 16:00, and
+    steps with a one-sided or crossed touch, are left out, as in the
+    frame.
+- **Selection variant (approved wording: displayed resting orders, no
+  hidden prints):** displayed executions only. That is the frame's
+  visible executions, with off-grid prints (a non-display price at $1 or
+  more) left out, as `lob.classify_flows` does.
+  - The engine's own market measure also counts hidden executions,
+    signed by the quote rule and booked at the touch. The scanner
+    computes that variant too, but only for the validation gate below. It
+    is not used for selection.
+- Units: each execution's realized half-spread in bps of its pre-message
+  mid, volume-weighted over the symbol-day.
+
+**Scanner and validation gate.**
+- `scripts/data/mktscan.c`, written from scratch (an extension of
+  `itchscan.c`). One pass over a day's raw ITCH stream, piped from
+  `gzip -dc` outside `data/`. It tracks every symbol's displayed book and
+  touch and records each execution's markout 60 s later.
+- It writes, per symbol-day and per 5-minute block of 09:30–16:00, for
+  each variant: the summed volume, the summed volume × realized (bps), the
+  summed volume × realized (price units), and counts. It also writes the
+  eligibility counts and the mean price.
+- **Gate, before any selection:** on each design day, for every top-50
+  stock-day with saved results, the scanner's engine variant (visible
+  plus signed hidden executions) must match the saved
+  `backtest.market.curve` realized half-spread at 60 s within 0.05 bps
+  (both in price units, converted with that stock-day's saved open mid).
+  - If any stock-day misses, nothing is selected. The mismatches are
+    reported to the user before any change.
+- Tests: on a hand-built ITCH stream, the touch through adds, cancels,
+  replaces and executions; the 60-s markout's as-of rule at the boundary;
+  the off-grid, hidden and cross filters; the 5-minute blocks; and one
+  symbol's numbers equal to the Python measure on the same messages.
+
+**Selection.**
+- Rank eligible symbols by the median, across the 6 days, of the
+  per-day measure.
+- **Interval:** the mean of the 6 per-day measures (each day weighted
+  equally). It uses a block bootstrap that resamples the 5-minute blocks
+  within each day separately (a day's measure is Σ v·r / Σ v over its
+  resampled blocks). 2000 replicates, seed 0, percentile 95%.
+- **Selected:** the top K = 30 by median, among symbols with a median
+  above 0 and the lower end of the interval above 0. If fewer than 30
+  qualify, all that qualify are selected.
+- **Identity in December:** a selected ticker that is missing from the
+  December day's stock directory, or that names a different security
+  there, is dropped and replaced by the next qualifying symbol in rank.
+  - It is checked from the public record before any December run,
+    following the ticker-map rule (renames of the same security only).
+  - The dropped tickers and their reasons are listed.
+- **Descriptive (user request):** the number of eligible symbols whose
+  median measure is above +1 bp, about the gap our fills trail the market
+  by on the top 50. It is reported with the distribution of medians. It
+  is not a selection rule and not a test.
+
+**Evaluation (December 2025 only).**
+- The plain Stage 3 maker: the headline settings, with true queue fills,
+  in-sample calibration per stock-day, and quote size and cap set in
+  dollars at the day's open, as in the universe. The same export checks
+  and exclusions as the December block apply.
+- Stock-days with at least 30 fills are in the pass rule. The rest are
+  listed.
+- **Pass rule (comparison S9-a):** the mean over stock-days of net PnL per
+  traded notional (bps) is above 0, and its 95% cluster-bootstrap
+  interval over stocks (2000 replicates, seed 0) excludes 0.
+- **Comparison S9-b:** the selected universe's mean minus the original
+  top-50's (all but the stress case), on the same December days. It uses
+  a two-sample cluster bootstrap that resamples stocks within each set
+  separately, 2000 replicates, seed 0. It passes if the interval's lower
+  end is above 0.
+- Each gives a one-sided p (wrong side: ≤ 0), as in the family section.
+- **Reported beside them, not tested:** the selected names' market
+  realized half-spread at 60 s in December (did the selection persist?),
+  their fills, adverse selection / effective half-spread, and the
+  large-tick / small-tick split.
+- Labelled "preliminary (N days)", like every December result.
+
+**Multiple testing.** S9-a and S9-b join the December Benjamini–Hochberg
+family, which grows from 19 to 21 if every member runs (a dated amendment;
+see the family section).
+
+**Limitations, stated in advance.**
+- Six years separate selection and evaluation. Names drop out
+  (survivorship), and tick sizes, fees and market structure change.
+- The selected names will probably be less liquid. Fewer fills means
+  wider intervals.
+- Rebates stay out, as everywhere.
+
+**Order (user approval of 2026-12-16).** The scan runs under the heavy
+lock after the design runs and the cross-entropy training. The December
+runs go after the December runs of Stages 8a and 8b, the taker, and
+cancels and joins, and before the cross-entropy maker's December runs.
+Nothing starts after the freeze.
 
 ## Config (`config.yaml`)
 See `config.yaml.example`. Sections:
