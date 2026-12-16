@@ -1118,6 +1118,13 @@ option is added.
     day exists. It is not re-downloaded.
   - The 2019–20 numbers that move are regenerated. The report shows old
     against new.
+- **FISV (checked 2026-12-16, after the 2025-12-08 run, from the public
+  record):** FISV in December 2025 is Fiserv, the list's 2019 FISV. Fiserv
+  had moved to the NYSE as FI and moved back to the Nasdaq Global Select
+  Market under FISV on 2025-11-11, with its CUSIP unchanged (Fiserv's
+  2025-10-29 release and 8-K, Nasdaq Trader notice DTN2025-32, Fiserv's
+  FY2025 10-K). The ticker is the same on every day, so no mapping is
+  needed and it runs as listed.
 - Names gone by then are excluded and listed with the reason (`RETIRED`).
 - A split keeps the ticker and needs no mapping, because quote size and
   cap are set in dollars at the day's open. Splits are listed for
