@@ -1533,14 +1533,24 @@ The December 2025 days are a separate block, never pooled with 2019–20.
 They use the same fixed top-50 list (FB is META there), the same checks
 and the same headline run, plus a half-cent flag: displayed orders at $1
 or above off the one-cent grid exclude a stock-day. Every result here uses
-December days only and says how many ("preliminary (N days)"). Each
-December day after the first is trained on the previous December day, one
-to four trading days earlier. No 2019–20 day trains a December day.
+December days only and says how many ("preliminary (N days)"). In
+Stage 6, each December day after the first is trained on the previous
+December day, one to four trading days earlier, and no 2019–20 day
+trains a December day. Stage 8 is the one exception, fixed in its spec:
+its beta comes from the previous sample day, so on the first December
+day it comes from 2020-01-30, about six years earlier.
 
 ### The headline on December days
 
 <!-- AUTO:recent -->
-_Not run._
+**Preliminary (1 day).** Never pooled with 2019–20.
+
+| group | stock-days (stocks) | holds | inconclusive | contradicted | realized (bps of price) | adverse / half-spread | net PnL (bps of notional) | join-the-touch holds | placebo holds | time-of-day windows hold |
+|---|---|---|---|---|---|---|---|---|---|---|
+| large-tick | 16 (16) | 16 / 16 | 0 | 0 | -1.58 [-2.87, -0.63] | +1.71 [+1.64, +1.79] | -1.71 [-3.03, -0.65] | 16 / 16 | 44 / 48 | 64 / 64 |
+| small-tick | 25 (25) | 25 / 25 | 0 | 0 | -1.91 [-2.74, -1.30] | +2.09 [+1.93, +2.25] | -1.60 [-2.04, -1.23] | 24 / 25 | 57 / 75 | 97 / 100 |
+| all but the stress case | 41 (41) | 41 / 41 | 0 | 0 | -1.78 [-2.48, -1.19] | +1.94 [+1.83, +2.07] | -1.64 [-2.25, -1.16] | 40 / 41 | 101 / 123 | 161 / 164 |
+| stress case (BYND) | 1 (1) | 1 / 1 | 0 | 0 | -9.33 [n/a, n/a] | +1.23 [n/a, n/a] | -12.65 [n/a, n/a] | 1 / 1 | 3 / 3 | 4 / 4 |
 <!-- /AUTO:recent -->
 
 ### Stage 6 within the block: day-to-day
@@ -1552,7 +1562,18 @@ _Pending._
 ### Stage 7 on December days
 
 <!-- AUTO:stage7_december -->
-_Pending._
+Pre-registered in docs/02 (`scripts/robustness/unwind.py`). Accounting only: the final inventory |q_T| of each headline run is charged a square-root-law cost (Y = 0.5, 1, 2) or a propagator cost (fitted on the day's trades, unwind at 10% participation) instead of the flat 1 bp; both models also pay the half-spread for crossing. Fills, the Harris split and the Stage 3 conclusion are the headline's by construction. Δ net PnL per traded notional = model − linear, in bps (negative: the model costs more); means over stock-days with 95% cluster-bootstrap intervals over stocks. 'Sign flips' counts stock-days whose net PnL changes sign.
+
+The record's linear charge equals |q_T| × mid_T × 1 bp on 42 of 42 stock-days; the propagator is fitted on 42 of 42 (too few trades otherwise).
+
+| group | stock-days (stocks) | median final inventory ($) | median share of the day's volume | Δ net, square-root law, Y = 1 (primary) (bps) | Δ net, square-root law, Y = 0.5 (bps) | Δ net, square-root law, Y = 2 (bps) | Δ net, propagator (bps) | sign flips (Y = 1 / propagator) |
+|---|---|---|---|---|---|---|---|---|
+| large-tick | 16 (16) | 8,650 | 4.61e-05 | -0.018 [-0.048, -0.001] | -0.013 [-0.037, -0.001] | -0.027 [-0.071, -0.002] | -0.022 [-0.062, -0.001] | 0 / 0 |
+| small-tick | 25 (25) | 11,035 | 5.90e-05 | -0.015 [-0.030, -0.003] | -0.010 [-0.020, -0.002] | -0.024 [-0.050, -0.005] | -0.013 [-0.030, -0.002] | 0 / 0 |
+| all but the stress case | 41 (41) | 10,594 | 5.66e-05 | -0.016 [-0.032, -0.004] | -0.011 [-0.023, -0.003] | -0.025 [-0.049, -0.007] | -0.017 [-0.037, -0.003] | 0 / 0 |
+| stress case (BYND) | 1 (1) | 17,314 | 3.11e-03 | -1.545 [n/a, n/a] | -1.256 [n/a, n/a] | -2.122 [n/a, n/a] | -3.111 [n/a, n/a] | 0 / 0 |
+
+**Reading, fixed before it ran (all but the stress case):** an unwind model matters for net PnL only if its Δ net PnL per traded notional has an interval excluding 0. square-root law, Y = 1 (primary): matters (lowers net PnL); square-root law, Y = 0.5: matters (lowers net PnL); square-root law, Y = 2: matters (lowers net PnL); propagator: matters (lowers net PnL). The Stage 3 conclusion is unaffected by construction.
 <!-- /AUTO:stage7_december -->
 
 ## The December strategy tests and one multiple-testing correction
@@ -1613,7 +1634,33 @@ Per stock: `outputs/robustness/queue_priority/summary.md`.
 ### Evaluation on the December block
 
 <!-- AUTO:qprio_december -->
-_Pending._
+**Queue-priority-aware quoting (preliminary (1 day))**
+
+Pre-registered in docs/02 (`scripts/robustness/queue_priority.py`); designed on 2019 only, evaluated only here. Sticky keeps a resting order at most one tick less aggressive than OFF's new quote; the placebo posts the same prices but re-enters each such order at the back of its level. Per stock-day differences, cluster bootstrap over stocks, all but the stress case.
+
+**Pass rule, fixed before any run:** (a) sticky − placebo of adverse selection / effective half-spread -0.125 [-0.174, -0.076] (41 stock-days, 41 stocks): excludes 0 below. (b) sticky − OFF of net PnL per traded notional (bps, no fees) +0.031 [-0.155, +0.192]: does not exclude 0 above. **Outcome: priority helps, but the strategy does not.**
+
+| group | stock-days (stocks) | run | fills | realized (bps) | adverse / effective | net PnL (bps of notional) | kept where OFF moved | time at the touch | half-life (s) | steps at cap |
+|---|---|---|---|---|---|---|---|---|---|---|
+| large-tick | 16 (16) | off | 275,309 | -1.58 [-2.87, -0.63] | 1.708 [1.640, 1.786] | -1.71 [-3.03, -0.65] |  | 0.546 | 71.9 | 0.000 |
+| large-tick | 16 (16) | sticky | 154,597 | -1.57 [-3.00, -0.53] | 1.646 [1.548, 1.741] | -1.63 [-2.79, -0.61] | 0.352 | 0.311 | 85.6 | 0.000 |
+| large-tick | 16 (16) | placebo | 128,318 | -1.68 [-3.14, -0.62] | 1.757 [1.641, 1.884] | -1.79 [-3.14, -0.68] | 0.349 | 0.318 | 139.9 | 0.000 |
+| small-tick | 25 (25) | off | 84,397 | -1.91 [-2.74, -1.30] | 2.089 [1.933, 2.255] | -1.60 [-2.04, -1.23] |  | 0.571 | 169.5 | 0.000 |
+| small-tick | 25 (25) | sticky | 74,094 | -1.93 [-2.78, -1.33] | 2.034 [1.886, 2.189] | -1.60 [-2.06, -1.21] | 0.279 | 0.475 | 208.0 | 0.000 |
+| small-tick | 25 (25) | placebo | 65,437 | -2.09 [-3.02, -1.44] | 2.169 [1.991, 2.359] | -1.82 [-2.39, -1.33] | 0.279 | 0.475 | 220.8 | 0.000 |
+| all but the stress case | 41 (41) | off | 359,706 | -1.78 [-2.48, -1.19] | 1.941 [1.829, 2.066] | -1.64 [-2.25, -1.16] |  | 0.561 | 131.4 | 0.000 |
+| all but the stress case | 41 (41) | sticky | 228,691 | -1.79 [-2.53, -1.17] | 1.883 [1.773, 2.005] | -1.61 [-2.18, -1.13] | 0.308 | 0.411 | 160.2 | 0.000 |
+| all but the stress case | 41 (41) | placebo | 193,755 | -1.93 [-2.71, -1.29] | 2.008 [1.878, 2.154] | -1.81 [-2.45, -1.27] | 0.306 | 0.414 | 189.3 | 0.000 |
+| stress case (BYND) | 1 (1) | off | 536 | -9.33 [n/a, n/a] | 1.230 [n/a, n/a] | -12.65 [n/a, n/a] |  | 0.500 | 163.8 | 0.000 |
+| stress case (BYND) | 1 (1) | sticky | 325 | -1.50 [n/a, n/a] | 1.037 [n/a, n/a] | +2.12 [n/a, n/a] | 0.337 | 0.308 | 321.4 | 0.000 |
+| stress case (BYND) | 1 (1) | placebo | 243 | -0.52 [n/a, n/a] | 1.013 [n/a, n/a] | -15.72 [n/a, n/a] | 0.342 | 0.282 | 645.7 | 0.000 |
+
+| group | sticky − placebo, adverse / effective | sticky − OFF, net PnL (bps) |
+|---|---|---|
+| large-tick | -0.110 [-0.216, -0.015] | +0.073 [-0.385, +0.480] |
+| small-tick | -0.135 [-0.182, -0.090] | +0.003 [-0.068, +0.080] |
+| all but the stress case | -0.125 [-0.174, -0.076] | +0.031 [-0.155, +0.192] |
+| stress case (BYND) | +0.024 [n/a, n/a] | +14.772 [n/a, n/a] |
 <!-- /AUTO:qprio_december -->
 
 ## Stage 8: one attempt at a profitable pure maker (designed on 2019–20, evaluated on December only)
@@ -1695,7 +1742,61 @@ Full tables: `outputs/robustness/stage8_design/summary.md`.
 ### Evaluation on the December block
 
 <!-- AUTO:stage8_december -->
-_Pending._
+**Step 1: does sign(beta_prior · x) predict the mid?**
+
+Per stock-day over decisions from 10:10 to 15:50; beta from the training day. Hit rate: sign(beta_prior · x) against the forward mid move (decisions with x ≠ 0 and a move); the placebo uses x from 10 minutes earlier. Means over stock-days, cluster bootstrap over stocks.
+
+| horizon (s) | in-day slope | hit rate | placebo hit rate | hit − placebo |
+|---|---|---|---|---|
+| 1 | +0.090 [+0.043, +0.144] | 0.5278 [0.5136, 0.5442] | 0.4975 [0.4925, 0.5024] | +0.0303 [+0.0147, +0.0484] |
+| 5 | +0.132 [+0.060, +0.206] | 0.5247 [0.5108, 0.5413] | 0.4999 [0.4954, 0.5042] | +0.0248 [+0.0086, +0.0448] |
+| 10 | +0.150 [+0.071, +0.233] | 0.5186 [0.5060, 0.5342] | 0.4996 [0.4959, 0.5035] | +0.0189 [+0.0046, +0.0369] |
+| 30 | +0.191 [+0.097, +0.291] | 0.5078 [0.4985, 0.5190] | 0.5048 [0.5015, 0.5086] | +0.0030 [-0.0066, +0.0150] |
+| 60 | +0.229 [+0.086, +0.392] | 0.5080 [0.5005, 0.5174] | 0.5038 [0.5002, 0.5077] | +0.0042 [-0.0043, +0.0137] |
+
+**Reading (h = 5 s, beta's horizon):** the signal PREDICTS out of sample (hit-rate interval excluding 50% and above the placebo's).
+
+**Pass rule (per group; net PnL per traded notional > 0 with an interval excluding 0)**
+
+| group | stock-days (stocks) | run | mean, stock-days with ≥ 30 fills [95% CI] | interval | ratio of sums (bps) | passes |
+|---|---|---|---|---|---|---|
+| ETFs (SPY, QQQ, IWM) | 3 (3) | off | -0.081 [-0.090, -0.072] | 300-s blocks within each stock-day | -0.068 | no |
+| ETFs (SPY, QQQ, IWM) | 3 (3) | stage8 | -0.079 [-0.102, -0.056] | 300-s blocks within each stock-day | -0.066 | no |
+| ETFs (SPY, QQQ, IWM) | 3 (3) | placebo | -0.070 [-0.087, -0.053] | 300-s blocks within each stock-day | -0.057 | no |
+| large-tick stocks | 13 (13) | off | -2.080 [-3.669, -0.824] | cluster bootstrap over stocks | -0.393 | no |
+| large-tick stocks | 13 (13) | stage8 | -3.097 [-5.713, -0.780] | cluster bootstrap over stocks | -0.251 | no |
+| large-tick stocks | 13 (13) | placebo | -1.646 [-4.122, +0.961] | cluster bootstrap over stocks | -0.542 | no |
+| small-tick stocks | 25 (25) | off | -1.605 [-2.039, -1.226] | cluster bootstrap over stocks | -0.804 | no |
+| small-tick stocks | 25 (25) | stage8 | -2.318 [-4.536, -0.233] | cluster bootstrap over stocks | -1.216 | no |
+| small-tick stocks | 25 (25) | placebo | +0.146 [-3.404, +3.590] | cluster bootstrap over stocks | -0.623 | no |
+| stress case | 1 (1) | off | -12.649 [-27.198, +0.158] | 300-s blocks within each stock-day | -12.649 | no |
+| stress case | 1 (1) | stage8 | n/a | 300-s blocks within each stock-day | n/a | no |
+| stress case | 1 (1) | placebo | n/a | 300-s blocks within each stock-day | n/a | no |
+
+**Verdicts:** ETFs (SPY, QQQ, IWM): does not pass; large-tick stocks: does not pass; small-tick stocks: does not pass; stress case: does not pass.
+
+**Stage 8 − OFF and Stage 8 − placebo (paired per stock-day; cluster bootstrap over stocks)**
+
+| group | comparison | net PnL (bps of notional) | realized (bps) | adverse / effective | fills |
+|---|---|---|---|---|---|
+| ETFs (SPY, QQQ, IWM) | Stage 8 − off | +0.001 [-0.002, +0.004] | +0.009 [-0.004, +0.026] | -0.035 [-0.129, +0.066] | -16,608 [-20,647, -9,620] |
+| ETFs (SPY, QQQ, IWM) | Stage 8 − placebo | -0.009 [-0.013, -0.006] | -0.003 [-0.016, +0.006] | +0.068 [-0.031, +0.227] | -1,200 [-1,812, -614] |
+| large-tick stocks | Stage 8 − off | -1.017 [-2.653, +0.558] | +0.863 [-0.081, +2.167] | -0.258 [-0.654, +0.105] | -13,406 [-28,690, -2,398] |
+| large-tick stocks | Stage 8 − placebo | -1.451 [-2.941, -0.298] | +0.258 [-0.718, +1.397] | -0.084 [-0.489, +0.337] | -163 [-390, -14] |
+| small-tick stocks | Stage 8 − off | +5.780 [-1.056, +15.096] | -0.095 [-1.180, +0.902] | -0.380 [-0.732, -0.026] | -3,167 [-4,969, -1,845] |
+| small-tick stocks | Stage 8 − placebo | +3.815 [-2.931, +12.487] | +0.536 [-0.465, +1.642] | -0.287 [-0.736, +0.100] | -24 [-53, +2] |
+| stress case | Stage 8 − off | n/a | n/a | n/a | -536 [n/a, n/a] |
+| stress case | Stage 8 − placebo | n/a | n/a | n/a | +0 [n/a, n/a] |
+
+**Mechanics checks**
+
+PnL reconciles in 126 of 126 runs; |q| within the cap in 126 of 126; Stage 8 and the placebo hold no quote and take no fill up to 10:10 in 84 of 84 runs. Stock-days without a beta: none.
+
+Training days used for beta: 2020-01-30: 42 stock-days. Widened (h × 2): AAPL, AMZN, BABA, BYND, CGNX, COF, EA, FB, FIS, FISV, JPM, NFLX, NVDA, NXPI, PG, PYPL, SSNC, TSLA, TXN, V.
+
+Stage 8 stock-days with fewer than 30 fills (left out of the mean, in the ratio of sums): 2025-12-08 BABA (4 fills); 2025-12-08 BYND (0 fills); 2025-12-08 CGNX (18 fills); 2025-12-08 COF (22 fills); 2025-12-08 EA (2 fills); 2025-12-08 FB (28 fills); 2025-12-08 FIS (28 fills); 2025-12-08 NXPI (25 fills); 2025-12-08 PG (16 fills); 2025-12-08 SSNC (27 fills).
+
+Full tables: `outputs/robustness/stage8_december/summary.md`.
 <!-- /AUTO:stage8_december -->
 
 ## Stage 8a: order-flow imbalance as the fair value (designed on 2019–20, evaluated on December only)
