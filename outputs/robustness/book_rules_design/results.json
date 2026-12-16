@@ -1,0 +1,1251 @@
+{
+ "label": "design data, 2019-07-30 basket; not evidence",
+ "days": [
+  "2019-07-30"
+ ],
+ "tests": {
+  "cancel": {
+   "a": {
+    "mean": -0.02210158921336593,
+    "ci": [
+     -0.07861045543386491,
+     0.027838193018902342
+    ],
+    "n": 12,
+    "n_stocks": 12,
+    "passes": false,
+    "p_one_sided": 0.22538730634682658
+   },
+   "b": {
+    "mean": -0.012255283639054917,
+    "ci": [
+     -0.029790262571179938,
+     0.003330701422234124
+    ],
+    "n": 12,
+    "n_stocks": 12,
+    "passes": false,
+    "p_one_sided": 0.9240379810094953
+   },
+   "outcome": "no evidence"
+  },
+  "join": {
+   "a": {
+    "mean": 0.005156055524660326,
+    "ci": [
+     -0.011308223125356752,
+     0.021353099560006066
+    ],
+    "n": 12,
+    "n_stocks": 12,
+    "passes": false,
+    "p_one_sided": 0.7161419290354822
+   },
+   "b": {
+    "mean": 0.006113691527733052,
+    "ci": [
+     -0.001587619336240517,
+     0.015195175881693885
+    ],
+    "n": 12,
+    "n_stocks": 12,
+    "passes": false,
+    "p_one_sided": 0.07846076961519241
+   },
+   "outcome": "no evidence"
+  }
+ },
+ "groups": {
+  "large-tick stocks": {
+   "stock_days": 8,
+   "stocks": 8,
+   "off": {
+    "realized_bps": {
+     "mean": -0.4306355652285111,
+     "ci": [
+      -0.6366174470107068,
+      -0.23796608999396074
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "adverse_over_half_spread": {
+     "mean": 1.5583622168806834,
+     "ci": [
+      1.463110485994622,
+      1.6596626737128781
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "pnl_bps_of_notional": {
+     "mean": -0.471313542266913,
+     "ci": [
+      -0.6928890486125264,
+      -0.26078438781429836
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "front_share": {
+     "mean": 0.8684463456788267,
+     "ci": [
+      0.8277050582302601,
+      0.9038374276320672
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "alone_share": {
+     "mean": 0.04891998031446951,
+     "ci": [
+      0.009411959050170457,
+      0.09203193138098598
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "n_fills": 46237
+   },
+   "cancel": {
+    "realized_bps": {
+     "mean": -0.4229746179915809,
+     "ci": [
+      -0.6289889270312979,
+      -0.22791269765627203
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "adverse_over_half_spread": {
+     "mean": 1.5358502458467087,
+     "ci": [
+      1.4114908576656686,
+      1.6553890271245029
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "pnl_bps_of_notional": {
+     "mean": -0.4684094327196421,
+     "ci": [
+      -0.6880531617749663,
+      -0.2596003205522037
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "front_share": {
+     "mean": 0.7617201013247875,
+     "ci": [
+      0.7188009853235519,
+      0.8088456222908621
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "alone_share": {
+     "mean": 0.05250505165675712,
+     "ci": [
+      0.009414309735560837,
+      0.10226378563124433
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "n_fills": 28222
+   },
+   "cancel_placebo": {
+    "realized_bps": {
+     "mean": -0.4315980610828643,
+     "ci": [
+      -0.6337410658977349,
+      -0.2408669497115028
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "adverse_over_half_spread": {
+     "mean": 1.5570937327614054,
+     "ci": [
+      1.4640550545324313,
+      1.6462715998403719
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "pnl_bps_of_notional": {
+     "mean": -0.4684334848426318,
+     "ci": [
+      -0.6914156381526917,
+      -0.2566294478339764
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "front_share": {
+     "mean": 0.8346133542508403,
+     "ci": [
+      0.7975021014189825,
+      0.8690261155618851
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "alone_share": {
+     "mean": 0.05393848108674359,
+     "ci": [
+      0.010323721460234123,
+      0.10334586901941911
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "n_fills": 38468
+   },
+   "join": {
+    "realized_bps": {
+     "mean": -0.43203942821880015,
+     "ci": [
+      -0.6381172370669415,
+      -0.24053936187340233
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "adverse_over_half_spread": {
+     "mean": 1.5647982687543858,
+     "ci": [
+      1.4689556640439756,
+      1.6696837824227935
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "pnl_bps_of_notional": {
+     "mean": -0.46490823386979213,
+     "ci": [
+      -0.6856007292212698,
+      -0.25612298572656206
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "front_share": {
+     "mean": 0.8681164062201558,
+     "ci": [
+      0.827344387177594,
+      0.9034282299874005
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "alone_share": {
+     "mean": 0.04863061805299862,
+     "ci": [
+      0.009285561206729017,
+      0.09161692591174918
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "n_fills": 46100
+   },
+   "join_placebo": {
+    "realized_bps": {
+     "mean": -0.43040908690787577,
+     "ci": [
+      -0.635998112893268,
+      -0.23818870459646255
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "adverse_over_half_spread": {
+     "mean": 1.5604583898291338,
+     "ci": [
+      1.4713590997751174,
+      1.6557453774748285
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "pnl_bps_of_notional": {
+     "mean": -0.4709582819469784,
+     "ci": [
+      -0.6925079739257053,
+      -0.2606344808983766
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "front_share": {
+     "mean": 0.8688337114840663,
+     "ci": [
+      0.8283278467070265,
+      0.9039726388247435
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "alone_share": {
+     "mean": 0.048653370105036446,
+     "ci": [
+      0.00928809440590244,
+      0.09164576556535035
+     ],
+     "n": 8,
+     "n_stocks": 8
+    },
+    "n_fills": 46163
+   },
+   "cancel_vs_placebo_realized_bps": {
+    "mean": 0.008623443091283389,
+    "ci": [
+     -0.00829225847272067,
+     0.027215021229849208
+    ],
+    "n": 8,
+    "n_stocks": 8
+   },
+   "cancel_vs_placebo_adverse_over_half_spread": {
+    "mean": -0.021243486914696685,
+    "ci": [
+     -0.09222441864926956,
+     0.0289629947951985
+    ],
+    "n": 8,
+    "n_stocks": 8
+   },
+   "cancel_vs_placebo_pnl_bps_of_notional": {
+    "mean": 2.405212298971053e-05,
+    "ci": [
+     -0.014475539037097886,
+     0.017321653891239665
+    ],
+    "n": 8,
+    "n_stocks": 8
+   },
+   "cancel_vs_placebo_n_fills": {
+    "mean": -1280.75,
+    "ci": [
+     -1867.05,
+     -802.5
+    ],
+    "n": 8,
+    "n_stocks": 8
+   },
+   "cancel_vs_off_realized_bps": {
+    "mean": 0.007660947236930114,
+    "ci": [
+     -0.013219542677500236,
+     0.028535550496217782
+    ],
+    "n": 8,
+    "n_stocks": 8
+   },
+   "cancel_vs_off_adverse_over_half_spread": {
+    "mean": -0.022511971033974842,
+    "ci": [
+     -0.08144296976461571,
+     0.027131813391666787
+    ],
+    "n": 8,
+    "n_stocks": 8
+   },
+   "cancel_vs_off_pnl_bps_of_notional": {
+    "mean": 0.0029041095472709683,
+    "ci": [
+     -0.011390029101257259,
+     0.01679267745640973
+    ],
+    "n": 8,
+    "n_stocks": 8
+   },
+   "cancel_vs_off_n_fills": {
+    "mean": -2251.875,
+    "ci": [
+     -3287.415625,
+     -1535.7812500000005
+    ],
+    "n": 8,
+    "n_stocks": 8
+   },
+   "join_vs_placebo_realized_bps": {
+    "mean": -0.0016303413109243561,
+    "ci": [
+     -0.0054664209354531364,
+     0.001977004233345553
+    ],
+    "n": 8,
+    "n_stocks": 8
+   },
+   "join_vs_placebo_adverse_over_half_spread": {
+    "mean": 0.004339878925252033,
+    "ci": [
+     -0.006072966566220844,
+     0.014814849911121308
+    ],
+    "n": 8,
+    "n_stocks": 8
+   },
+   "join_vs_placebo_pnl_bps_of_notional": {
+    "mean": 0.006050048077186289,
+    "ci": [
+     0.0010364242435273118,
+     0.012701475366646897
+    ],
+    "n": 8,
+    "n_stocks": 8
+   },
+   "join_vs_placebo_n_fills": {
+    "mean": -7.875,
+    "ci": [
+     -21.006249999999987,
+     4.753124999999983
+    ],
+    "n": 8,
+    "n_stocks": 8
+   },
+   "join_vs_off_realized_bps": {
+    "mean": -0.0014038629902891004,
+    "ci": [
+     -0.004329734910398402,
+     0.001517663066434936
+    ],
+    "n": 8,
+    "n_stocks": 8
+   },
+   "join_vs_off_adverse_over_half_spread": {
+    "mean": 0.006436051873702109,
+    "ci": [
+     -5.030446172148498e-05,
+     0.01398356141573452
+    ],
+    "n": 8,
+    "n_stocks": 8
+   },
+   "join_vs_off_pnl_bps_of_notional": {
+    "mean": 0.006405308397120925,
+    "ci": [
+     0.0009117269069337415,
+     0.01325841289176559
+    ],
+    "n": 8,
+    "n_stocks": 8
+   },
+   "join_vs_off_n_fills": {
+    "mean": -17.125,
+    "ci": [
+     -40.253125,
+     3.878124999999983
+    ],
+    "n": 8,
+    "n_stocks": 8
+   }
+  },
+  "small-tick stocks": {
+   "stock_days": 4,
+   "stocks": 4,
+   "off": {
+    "realized_bps": {
+     "mean": -1.0184768950942542,
+     "ci": [
+      -1.497570351976516,
+      -0.5393834382119922
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "adverse_over_half_spread": {
+     "mean": 1.9869008902258838,
+     "ci": [
+      1.81701649631976,
+      2.1433949196244604
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "pnl_bps_of_notional": {
+     "mean": -1.1011485337660907,
+     "ci": [
+      -1.6427912278613657,
+      -0.5595058396708155
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "front_share": {
+     "mean": 0.9026824077005364,
+     "ci": [
+      0.799960665423054,
+      0.9714966284742297
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "alone_share": {
+     "mean": 0.7881946764236692,
+     "ci": [
+      0.547145383560409,
+      0.9452102440413584
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "n_fills": 9815
+   },
+   "cancel": {
+    "realized_bps": {
+     "mean": -1.0642398709383163,
+     "ci": [
+      -1.5364683853927183,
+      -0.5920113564839142
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "adverse_over_half_spread": {
+     "mean": 2.030659659245691,
+     "ci": [
+      1.8534683148194406,
+      2.152717425030844
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "pnl_bps_of_notional": {
+     "mean": -1.1437226037777974,
+     "ci": [
+      -1.6879348031972277,
+      -0.5995104043583669
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "front_share": {
+     "mean": 0.9081700883766537,
+     "ci": [
+      0.8067067152606036,
+      0.9743252899599149
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "alone_share": {
+     "mean": 0.8112142643455587,
+     "ci": [
+      0.590551032187285,
+      0.9541181831209826
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "n_fills": 7604
+   },
+   "cancel_placebo": {
+    "realized_bps": {
+     "mean": -1.0716281169635462,
+     "ci": [
+      -1.5388957607976397,
+      -0.604360473129453
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "adverse_over_half_spread": {
+     "mean": 2.0544774530563954,
+     "ci": [
+      1.908232260180196,
+      2.2366010482682857
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "pnl_bps_of_notional": {
+     "mean": -1.1354162198971784,
+     "ci": [
+      -1.693557637090575,
+      -0.5772748027037818
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "front_share": {
+     "mean": 0.9013451767352489,
+     "ci": [
+      0.8006727187550563,
+      0.9690455720427895
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "alone_share": {
+     "mean": 0.7955068822903162,
+     "ci": [
+      0.5750694988312323,
+      0.9422878364057068
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "n_fills": 8542
+   },
+   "join": {
+    "realized_bps": {
+     "mean": -1.021767819210488,
+     "ci": [
+      -1.5217322856632525,
+      -0.5218033527577234
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "adverse_over_half_spread": {
+     "mean": 1.9810125788900927,
+     "ci": [
+      1.805519176704406,
+      2.156505981075779
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "pnl_bps_of_notional": {
+     "mean": -1.0956180759771332,
+     "ci": [
+      -1.6542218364040622,
+      -0.5370143155502046
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "front_share": {
+     "mean": 0.8976628898038208,
+     "ci": [
+      0.7865257841155233,
+      0.9704084665281494
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "alone_share": {
+     "mean": 0.7912264801931447,
+     "ci": [
+      0.556303865846552,
+      0.9445271444672119
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "n_fills": 9683
+   },
+   "join_placebo": {
+    "realized_bps": {
+     "mean": -1.0047142242519544,
+     "ci": [
+      -1.4697091724045492,
+      -0.5397192760993594
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "adverse_over_half_spread": {
+     "mean": 1.9742241701666159,
+     "ci": [
+      1.820879864531507,
+      2.11268281547299
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "pnl_bps_of_notional": {
+     "mean": -1.083869618360837,
+     "ci": [
+      -1.6172777223149937,
+      -0.5504615144066805
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "front_share": {
+     "mean": 0.8979445426047968,
+     "ci": [
+      0.7893066130930144,
+      0.970911874419152
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "alone_share": {
+     "mean": 0.7895432016621465,
+     "ci": [
+      0.552017397505404,
+      0.9456224974494423
+     ],
+     "n": 4,
+     "n_stocks": 4
+    },
+    "n_fills": 9739
+   },
+   "cancel_vs_placebo_realized_bps": {
+    "mean": 0.00738824602523,
+    "ci": [
+     -0.10030690603057812,
+     0.11508339808103812
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "cancel_vs_placebo_adverse_over_half_spread": {
+    "mean": -0.023817793810704424,
+    "ci": [
+     -0.12562061769874844,
+     0.07798503007733959
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "cancel_vs_placebo_pnl_bps_of_notional": {
+    "mean": -0.008306383880618995,
+    "ci": [
+     -0.07858830978024062,
+     0.06978563483202951
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "cancel_vs_placebo_n_fills": {
+    "mean": -234.5,
+    "ci": [
+     -312.75,
+     -155.25
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "cancel_vs_off_realized_bps": {
+    "mean": -0.04576297584406211,
+    "ci": [
+     -0.101054293071491,
+     0.009528341383366778
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "cancel_vs_off_adverse_over_half_spread": {
+    "mean": 0.04375876901980752,
+    "ci": [
+     -0.01532919756610529,
+     0.09944725697835849
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "cancel_vs_off_pnl_bps_of_notional": {
+    "mean": -0.04257407001170668,
+    "ci": [
+     -0.07095435639634926,
+     -0.016763288951219424
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "cancel_vs_off_n_fills": {
+    "mean": -552.75,
+    "ci": [
+     -759.25,
+     -366.5
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "join_vs_placebo_realized_bps": {
+    "mean": -0.01705359495853355,
+    "ci": [
+     -0.059868801525986504,
+     0.019615403342707685
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "join_vs_placebo_adverse_over_half_spread": {
+    "mean": 0.006788408723476913,
+    "ci": [
+     -0.03986166483856385,
+     0.05354516719583524
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "join_vs_placebo_pnl_bps_of_notional": {
+    "mean": -0.011748457616296254,
+    "ci": [
+     -0.04629370344273906,
+     0.014476926859878225
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "join_vs_placebo_n_fills": {
+    "mean": -14.0,
+    "ci": [
+     -36.5,
+     3.0
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "join_vs_off_realized_bps": {
+    "mean": -0.0032909241162337594,
+    "ci": [
+     -0.03421987784047004,
+     0.0244925950691348
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "join_vs_off_adverse_over_half_spread": {
+    "mean": -0.00588831133579093,
+    "ci": [
+     -0.040211792696309034,
+     0.022696188099284753
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "join_vs_off_pnl_bps_of_notional": {
+    "mean": 0.005530457788957305,
+    "ci": [
+     -0.01360466659560619,
+     0.02990382191355584
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "join_vs_off_n_fills": {
+    "mean": -33.0,
+    "ci": [
+     -103.5,
+     4.0
+    ],
+    "n": 4,
+    "n_stocks": 4
+   }
+  },
+  "stress case": {
+   "stock_days": 1,
+   "stocks": 1,
+   "off": {
+    "realized_bps": {
+     "mean": -6.002313744780938,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "adverse_over_half_spread": {
+     "mean": 2.012161696369415,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "pnl_bps_of_notional": {
+     "mean": -5.807935499589915,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "front_share": {
+     "mean": 0.9770610678977213,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "alone_share": {
+     "mean": 0.957650877969603,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "n_fills": 4796
+   },
+   "cancel": {
+    "realized_bps": {
+     "mean": -6.536448050100497,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "adverse_over_half_spread": {
+     "mean": 2.099522551959452,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "pnl_bps_of_notional": {
+     "mean": -6.158865146212966,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "front_share": {
+     "mean": 0.9817860793606542,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "alone_share": {
+     "mean": 0.9679165505064585,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "n_fills": 3798
+   },
+   "cancel_placebo": {
+    "realized_bps": {
+     "mean": -6.4815780949187225,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "adverse_over_half_spread": {
+     "mean": 2.0917531066927495,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "pnl_bps_of_notional": {
+     "mean": -6.244882289448225,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "front_share": {
+     "mean": 0.9787918491864831,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "alone_share": {
+     "mean": 0.9636801861702128,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "n_fills": 4190
+   },
+   "join": {
+    "realized_bps": {
+     "mean": -5.949878158355447,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "adverse_over_half_spread": {
+     "mean": 2.0040268635694733,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "pnl_bps_of_notional": {
+     "mean": -5.785965416938588,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "front_share": {
+     "mean": 0.9764039402637802,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "alone_share": {
+     "mean": 0.9576847367467112,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "n_fills": 4802
+   },
+   "join_placebo": {
+    "realized_bps": {
+     "mean": -6.0253830278659235,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "adverse_over_half_spread": {
+     "mean": 2.0174772170418214,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "pnl_bps_of_notional": {
+     "mean": -5.831169959425027,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "front_share": {
+     "mean": 0.976310592573485,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "alone_share": {
+     "mean": 0.956693462789193,
+     "ci": [
+      null,
+      null
+     ],
+     "n": 1,
+     "n_stocks": 1
+    },
+    "n_fills": 4787
+   },
+   "cancel_vs_placebo_realized_bps": {
+    "mean": -0.05486995518177462,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "cancel_vs_placebo_adverse_over_half_spread": {
+    "mean": 0.007769445266702313,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "cancel_vs_placebo_pnl_bps_of_notional": {
+    "mean": 0.08601714323525922,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "cancel_vs_placebo_n_fills": {
+    "mean": -392.0,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "cancel_vs_off_realized_bps": {
+    "mean": -0.5341343053195589,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "cancel_vs_off_adverse_over_half_spread": {
+    "mean": 0.08736085559003692,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "cancel_vs_off_pnl_bps_of_notional": {
+    "mean": -0.35092964662305093,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "cancel_vs_off_n_fills": {
+    "mean": -998.0,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "join_vs_placebo_realized_bps": {
+    "mean": 0.07550486951047652,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "join_vs_placebo_adverse_over_half_spread": {
+    "mean": -0.01345035347234802,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "join_vs_placebo_pnl_bps_of_notional": {
+    "mean": 0.0452045424864389,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "join_vs_placebo_n_fills": {
+    "mean": 15.0,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "join_vs_off_realized_bps": {
+    "mean": 0.05243558642549129,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "join_vs_off_adverse_over_half_spread": {
+    "mean": -0.008134832799941538,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "join_vs_off_pnl_bps_of_notional": {
+    "mean": 0.02197008265132716,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "join_vs_off_n_fills": {
+    "mean": 6.0,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   }
+  }
+ },
+ "pulled": {
+  "cancel": 0.18951231449126565,
+  "cancel_placebo": 0.17136039021965813
+ },
+ "joins": {
+  "join": {
+   "flagged_sides": 308872,
+   "made": 209569,
+   "moved": 96532
+  },
+  "join_placebo": {
+   "flagged_sides": 308872,
+   "made": 216645,
+   "moved": 96318
+  }
+ },
+ "mechanics": {
+  "runs": 65,
+  "reconciled": 65,
+  "cap_holds": 65,
+  "pulled_with_order": 0,
+  "join_beyond_tick": 0,
+  "other_changed": 0,
+  "placebo_on_new": 0,
+  "placebo_count_matches": 13,
+  "stock_days": 13
+ }
+}

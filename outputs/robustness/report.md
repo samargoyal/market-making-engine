@@ -2134,7 +2134,80 @@ predicts the mid out of sample.
 ### Design data (2019–20; checks the mechanics, not evidence)
 
 <!-- AUTO:stage8a_design -->
-_Pending._
+Pre-registered in docs/02 ("Stage 8a"); `scripts/robustness/stage8a.py`. Stage 8a = Stage 8 with the touch order-flow imbalance over the last 5 s, divided by the 5-min median touch depth (Cont–Kukanov–Stoikov, level 1), in place of the SPY/QQQ move; selective quoting, the widening, the placebo and the pass rule are Stage 8's. No rebates or fees. Runs: 2019-07-30. Step 1: 2019-01-30, 2019-03-27, 2019-07-30, 2019-08-30, 2019-10-18, 2019-10-30, 2019-12-30, 2020-01-30.
+
+#### Pass rule (per group; net PnL per traded notional > 0 with an interval excluding 0)
+
+| group | stock-days (stocks) | run | mean, stock-days with ≥ 30 fills [95% CI] | interval | ratio of sums (bps) | passes | one-sided p |
+|---|---|---|---|---|---|---|---|
+| ETFs (SPY, QQQ, IWM) | 2 (2) | stage8a | -0.111 [-0.148, -0.072] | 300-s blocks within each stock-day | -0.100 | no | 1.0000 |
+| ETFs (SPY, QQQ, IWM) | 2 (2) | placebo | -0.115 [-0.174, -0.062] | 300-s blocks within each stock-day | -0.099 | no | 1.0000 |
+| ETFs (SPY, QQQ, IWM) | 2 (2) | etf_ofi | -0.129 [-0.173, -0.088] | 300-s blocks within each stock-day | -0.117 | no | 1.0000 |
+| large-tick stocks | 6 (6) | stage8a | -0.559 [-0.696, -0.413] | 300-s blocks within each stock-day | -0.529 | no | 1.0000 |
+| large-tick stocks | 6 (6) | placebo | -0.497 [-0.613, -0.388] | 300-s blocks within each stock-day | -0.490 | no | 1.0000 |
+| large-tick stocks | 6 (6) | etf_ofi | -0.578 [-0.757, -0.417] | 300-s blocks within each stock-day | -0.554 | no | 1.0000 |
+| small-tick stocks | 4 (4) | stage8a | +8.485 [+1.358, +16.491] | 300-s blocks within each stock-day | +5.437 | PASSES | 0.0095 |
+| small-tick stocks | 4 (4) | placebo | +0.219 [-8.713, +7.897] | 300-s blocks within each stock-day | +0.980 | no | 0.4753 |
+| small-tick stocks | 4 (4) | etf_ofi | +1.484 [-3.499, +5.855] | 300-s blocks within each stock-day | +3.346 | no | 0.2754 |
+
+**Verdicts (raw; the Benjamini–Hochberg correction over the December family is applied once, at the freeze):** ETFs (SPY, QQQ, IWM): does not pass; large-tick stocks: does not pass; small-tick stocks: PASSES. `etf_ofi` reported only.
+
+#### Stage 8a − placebo, − Stage 8, − OFF (paired per stock-day; cluster bootstrap over stocks)
+
+| group | comparison | net PnL (bps of notional) | realized (bps) | adverse / effective | fills |
+|---|---|---|---|---|---|
+| ETFs (SPY, QQQ, IWM) | Stage 8a − placebo | +0.005 [-0.006, +0.016] | +0.005 [-0.016, +0.025] | -0.044 [-0.147, +0.060] | -244 [-367, -122] |
+| ETFs (SPY, QQQ, IWM) | Stage 8a − stage8 | +0.034 [+0.021, +0.048] | +0.008 [+0.007, +0.010] | -0.042 [-0.058, -0.026] | +97 [+12, +182] |
+| ETFs (SPY, QQQ, IWM) | Stage 8a − off | -0.015 [-0.028, -0.002] | -0.032 [-0.072, +0.008] | +0.118 [-0.040, +0.277] | -3,609 [-5,427, -1,791] |
+| large-tick stocks | Stage 8a − placebo | -0.061 [-0.255, +0.090] | -0.165 [-0.328, -0.017] | +0.189 [+0.040, +0.327] | -269 [-372, -146] |
+| large-tick stocks | Stage 8a − stage8 | -0.002 [-0.081, +0.076] | -0.047 [-0.178, +0.059] | +0.035 [-0.044, +0.125] | +177 [+85, +266] |
+| large-tick stocks | Stage 8a − off | +0.038 [-0.072, +0.133] | -0.053 [-0.164, +0.029] | +0.033 [-0.055, +0.121] | -4,281 [-5,483, -3,170] |
+| small-tick stocks | Stage 8a − placebo | +1.671 [-4.322, +7.663] | -1.184 [-3.484, +1.115] | +1.095 [-0.261, +2.596] | +6 [-0, +14] |
+| small-tick stocks | Stage 8a − stage8 | +1.170 [-5.038, +8.057] | -1.933 [-5.887, +1.040] | +1.447 [-0.496, +4.118] | +2 [-0, +5] |
+| small-tick stocks | Stage 8a − off | +3.817 [-1.984, +9.619] | +0.151 [-2.978, +3.279] | -0.571 [-2.792, +1.633] | -2,430 [-3,126, -2,016] |
+
+#### Beside the pass rule
+
+| group | run | fills | share of time quoting | dollar PnL (sum) | max drawdown (median) | net PnL with the sqrt unwind (bps, mean) |
+|---|---|---|---|---|---|---|
+| ETFs (SPY, QQQ, IWM) | off | 10,748 | 0.998 | -1,004 | 506 | -0.096 |
+| ETFs (SPY, QQQ, IWM) | stage8 | 3,336 | 0.478 | -458 | 233 | -0.145 |
+| ETFs (SPY, QQQ, IWM) | stage8a | 3,530 | 0.478 | -357 | 184 | -0.110 |
+| ETFs (SPY, QQQ, IWM) | placebo | 4,019 | 0.492 | -422 | 218 | -0.115 |
+| ETFs (SPY, QQQ, IWM) | etf_ofi | 3,376 | 0.478 | -409 | 209 | -0.128 |
+| large-tick stocks | off | 35,489 | 0.998 | -13,081 | 1,909 | -0.597 |
+| large-tick stocks | stage8 | 8,745 | 0.446 | -3,208 | 507 | -0.557 |
+| large-tick stocks | stage8a | 9,805 | 0.446 | -3,458 | 593 | -0.559 |
+| large-tick stocks | placebo | 11,421 | 0.457 | -3,872 | 608 | -0.498 |
+| large-tick stocks | etf_ofi | 7,103 | 0.446 | -2,749 | 415 | -0.581 |
+| small-tick stocks | off | 9,815 | 0.998 | -12,023 | 3,048 | -1.101 |
+| small-tick stocks | stage8 | 89 | 0.247 | +472 | 131 | +1.521 |
+| small-tick stocks | stage8a | 96 | 0.247 | +511 | 117 | +2.691 |
+| small-tick stocks | placebo | 70 | 0.255 | +91 | 238 | +0.992 |
+| small-tick stocks | etf_ofi | 102 | 0.247 | +381 | 192 | +2.167 |
+
+#### Step 1: does sign(beta_prior · x) predict the mid, with the OFI x?
+
+Per stock-day over decisions from 10:10 to 15:50; beta from the training day. Hit rate: sign(beta_prior · x) against the forward mid move (decisions with x ≠ 0 and a move); the placebo uses x from 10 minutes earlier. Means over stock-days, cluster bootstrap over stocks.
+
+| horizon (s) | in-day slope | hit rate | placebo hit rate | hit − placebo |
+|---|---|---|---|---|
+| 1 | +0.000 [+0.000, +0.000] | 0.5608 [0.5475, 0.5762] | 0.5003 [0.4989, 0.5018] | +0.0605 [+0.0473, +0.0759] |
+| 5 | +0.000 [+0.000, +0.000] | 0.5451 [0.5348, 0.5568] | 0.4999 [0.4981, 0.5016] | +0.0453 [+0.0346, +0.0574] |
+| 10 | +0.000 [+0.000, +0.000] | 0.5356 [0.5271, 0.5452] | 0.5001 [0.4986, 0.5016] | +0.0355 [+0.0270, +0.0454] |
+| 30 | +0.000 [+0.000, +0.000] | 0.5189 [0.5135, 0.5250] | 0.4998 [0.4982, 0.5013] | +0.0191 [+0.0133, +0.0255] |
+| 60 | +0.000 [+0.000, +0.000] | 0.5139 [0.5100, 0.5183] | 0.4998 [0.4982, 0.5014] | +0.0141 [+0.0098, +0.0192] |
+
+**Reading (h = 5 s, beta's horizon):** the signal PREDICTS out of sample (hit-rate interval excluding 50% and above the placebo's).
+
+
+#### Mechanics checks
+
+PnL reconciles in 36 of 36 runs; |q| within the cap in 36 of 36; no quote and no fill up to 10:10 in 36 of 36. Stock-days without a beta: 2019-07-30 BYND (none: no earlier day).
+
+Training days used for beta: 2019-03-27: 12 stock-days. Widened (h × 2): AMZN, FB, NFLX, TSLA.
+
+Full tables: `outputs/robustness/stage8a_design/summary.md`.
 <!-- /AUTO:stage8a_design -->
 
 ### Evaluation on the December block
@@ -2163,7 +2236,81 @@ three group comparisons join the December family.
 ### Design data (2019–20; checks the mechanics, not evidence)
 
 <!-- AUTO:stage8b_design -->
-_Pending._
+Pre-registered in docs/02 ("Stage 8b"); `scripts/robustness/stage8b.py`. Stage 8b = Stage 8 + out while the Hawkes branching ratio of market-order arrivals is in the day's top 10% so far, or within 30 s of a book shock (spread ≥ 2× or depth ≤ 0.5× its trailing 5-min median); the placebo takes every input 10 minutes earlier. No rebates or fees. Days: 2019-07-30.
+
+#### Pass rule (per group; net PnL per traded notional > 0 with an interval excluding 0)
+
+| group | stock-days (stocks) | run | mean, stock-days with ≥ 30 fills [95% CI] | interval | ratio of sums (bps) | passes | one-sided p |
+|---|---|---|---|---|---|---|---|
+| ETFs (SPY, QQQ, IWM) | 2 (2) | stage8b | -0.168 [-0.393, +0.077] | 300-s blocks within each stock-day | -0.163 | no | 0.9150 |
+| ETFs (SPY, QQQ, IWM) | 2 (2) | placebo | -0.120 [-0.360, +0.095] | 300-s blocks within each stock-day | -0.110 | no | 0.8436 |
+| ETFs (SPY, QQQ, IWM) | 2 (2) | hawkes | -0.181 [-0.232, -0.137] | 300-s blocks within each stock-day | -0.148 | no | 1.0000 |
+| ETFs (SPY, QQQ, IWM) | 2 (2) | shock | -0.161 [-0.504, +0.184] | 300-s blocks within each stock-day | -0.145 | no | 0.8296 |
+| large-tick stocks | 6 (6) | stage8b | -0.212 [-1.017, +0.651] | 300-s blocks within each stock-day | -0.525 | no | 0.6682 |
+| large-tick stocks | 6 (6) | placebo | -0.384 [-0.631, -0.127] | 300-s blocks within each stock-day | -0.557 | no | 0.9985 |
+| large-tick stocks | 6 (6) | hawkes | -0.534 [-0.688, -0.388] | 300-s blocks within each stock-day | -0.490 | no | 1.0000 |
+| large-tick stocks | 6 (6) | shock | -0.198 [-0.969, +0.623] | 300-s blocks within each stock-day | -0.575 | no | 0.6592 |
+| small-tick stocks | 4 (4) | stage8b | n/a | 300-s blocks within each stock-day | -1.594 | no | n/a |
+| small-tick stocks | 4 (4) | placebo | n/a | 300-s blocks within each stock-day | +31.456 | no | n/a |
+| small-tick stocks | 4 (4) | hawkes | +6.071 [+1.653, +10.614] | 300-s blocks within each stock-day | +4.924 | PASSES | 0.0025 |
+| small-tick stocks | 4 (4) | shock | n/a | 300-s blocks within each stock-day | -1.594 | no | n/a |
+
+**Verdicts (raw; the Benjamini–Hochberg correction over the December family is applied once, at the freeze):** ETFs (SPY, QQQ, IWM): does not pass; large-tick stocks: does not pass; small-tick stocks: does not pass. `hawkes`, `shock` reported only.
+
+#### Stage 8b − placebo, − Stage 8, − OFF (paired per stock-day; cluster bootstrap over stocks)
+
+| group | comparison | net PnL (bps of notional) | realized (bps) | adverse / effective | fills |
+|---|---|---|---|---|---|
+| ETFs (SPY, QQQ, IWM) | Stage 8b − placebo | -0.047 [-0.053, -0.042] | -0.152 [-0.288, -0.016] | +0.600 [+0.086, +1.114] | -54 [-74, -35] |
+| ETFs (SPY, QQQ, IWM) | Stage 8b − stage8 | -0.023 [-0.023, -0.022] | -0.115 [-0.146, -0.084] | +0.538 [+0.508, +0.568] | -1,460 [-2,162, -757] |
+| ETFs (SPY, QQQ, IWM) | Stage 8b − off | -0.072 [-0.098, -0.045] | -0.155 [-0.224, -0.086] | +0.698 [+0.525, +0.872] | -5,166 [-7,771, -2,560] |
+| large-tick stocks | Stage 8b − placebo | +0.172 [-0.230, +0.608] | -0.129 [-0.531, +0.217] | +0.474 [-0.288, +1.638] | -120 [-264, -9] |
+| large-tick stocks | Stage 8b − stage8 | +0.345 [+0.013, +0.756] | -0.059 [-0.372, +0.207] | +0.311 [-0.264, +1.175] | -792 [-1,237, -446] |
+| large-tick stocks | Stage 8b − off | +0.385 [+0.037, +0.838] | -0.065 [-0.358, +0.172] | +0.308 [-0.285, +1.171] | -5,250 [-6,716, -3,911] |
+| small-tick stocks | Stage 8b − placebo | -8.656 [n/a, n/a] | -1.544 [n/a, n/a] | +0.787 [n/a, n/a] | -2 [-6, +2] |
+| small-tick stocks | Stage 8b − stage8 | +5.008 [+4.648, +5.368] | +1.473 [-1.940, +4.885] | -1.270 [-3.525, +0.985] | -20 [-36, -4] |
+| small-tick stocks | Stage 8b − off | +1.533 [-8.961, +12.027] | +2.979 [-1.883, +7.841] | -3.309 [-7.065, +0.447] | -2,452 [-3,159, -2,031] |
+
+#### Beside the pass rule
+
+| group | run | fills | share of time quoting | dollar PnL (sum) | max drawdown (median) | net PnL with the sqrt unwind (bps, mean) |
+|---|---|---|---|---|---|---|
+| ETFs (SPY, QQQ, IWM) | off | 10,748 | 0.998 | -1,004 | 506 | -0.096 |
+| ETFs (SPY, QQQ, IWM) | stage8 | 3,336 | 0.478 | -458 | 233 | -0.145 |
+| ETFs (SPY, QQQ, IWM) | stage8b | 417 | 0.075 | -75 | 48 | -0.167 |
+| ETFs (SPY, QQQ, IWM) | placebo | 526 | 0.075 | -68 | 51 | -0.117 |
+| ETFs (SPY, QQQ, IWM) | hawkes | 2,948 | 0.422 | -438 | 221 | -0.181 |
+| ETFs (SPY, QQQ, IWM) | shock | 489 | 0.086 | -80 | 52 | -0.157 |
+| large-tick stocks | off | 35,489 | 0.998 | -13,081 | 1,909 | -0.597 |
+| large-tick stocks | stage8 | 8,745 | 0.446 | -3,208 | 507 | -0.557 |
+| large-tick stocks | stage8b | 3,991 | 0.246 | -1,229 | 254 | -0.212 |
+| large-tick stocks | placebo | 4,714 | 0.247 | -1,604 | 367 | -0.386 |
+| large-tick stocks | hawkes | 7,472 | 0.390 | -2,525 | 451 | -0.535 |
+| large-tick stocks | shock | 4,749 | 0.287 | -1,590 | 415 | -0.196 |
+| small-tick stocks | off | 9,815 | 0.998 | -12,023 | 3,048 | -1.101 |
+| small-tick stocks | stage8 | 89 | 0.247 | +472 | 131 | +1.521 |
+| small-tick stocks | stage8b | 9 | 0.050 | -13 | 32 | +0.402 |
+| small-tick stocks | placebo | 15 | 0.053 | +579 | 53 | +34.771 |
+| small-tick stocks | hawkes | 89 | 0.239 | +472 | 131 | +1.521 |
+| small-tick stocks | shock | 9 | 0.052 | -13 | 32 | +0.402 |
+
+#### The two conditions
+
+Per stock-day: the fitted branching ratio's 10th percentile, median and 90th percentile over the day's fits (every whole minute from 9:35, last 300 s), the share of fits that are NaN (fewer than 50 events or no convergence), the share of seconds shocked, and, of the decisions where Stage 8 quotes, the share each condition keeps out. Means over stock-days.
+
+| group | stock-days | alpha p10 | alpha median | alpha p90 | NaN fits | shocked seconds | out: Hawkes | out: shock | out: both |
+|---|---|---|---|---|---|---|---|---|---|
+| ETFs (SPY, QQQ, IWM) | 2 | 0.251 | 0.352 | 0.490 | 0.032 | 0.143 | 0.127 | 0.844 | 0.866 |
+| large-tick stocks | 6 | 0.338 | 0.434 | 0.535 | 0.051 | 0.075 | 0.127 | 0.430 | 0.516 |
+| small-tick stocks | 4 | 0.399 | 0.485 | 0.563 | 0.000 | 0.155 | 0.033 | 0.800 | 0.807 |
+
+#### Mechanics checks
+
+PnL reconciles in 48 of 48 runs; |q| within the cap in 48 of 48; no quote and no fill up to 10:10 in 48 of 48. Stock-days without a beta: 2019-07-30 BYND (none: no earlier day).
+
+Training days used for beta: 2019-03-27: 12 stock-days. Widened (h × 2): AMZN, FB, NFLX, TSLA.
+
+Full tables: `outputs/robustness/stage8b_design/summary.md`.
 <!-- /AUTO:stage8b_design -->
 
 ### Evaluation on the December block
@@ -2198,7 +2345,51 @@ assumptions before it meant anything.
 ### Design data (2019–20; checks the mechanics, not evidence)
 
 <!-- AUTO:taker_design -->
-_Pending._
+Pre-registered in docs/02 ("Taker on extreme imbalance"); `scripts/robustness/taker.py`. A separate strategy, not market making: when flat and |I| ≥ 0.8 at a decision from 10:10 to 15:50, cross at the touch ($20,000, capped at the displayed size), hold 5 s, cross back; the full spread both ways, zero latency, no rebates or fees. The placebo takes the entry and its direction from I 10 minutes earlier. Days: 2019-07-30.
+
+#### Pass rule (per group; net PnL per traded notional > 0 with an interval excluding 0)
+
+| group | stock-days (stocks) | run | mean, stock-days with ≥ 30 round trips [95% CI] | passes | one-sided p |
+|---|---|---|---|---|---|
+| large-tick stocks | 8 (8) | taker | -0.923 [-1.370, -0.515] | no | 1.0000 |
+| large-tick stocks | 8 (8) | placebo | -1.569 [-2.293, -0.897] | no | 1.0000 |
+| large-tick stocks | 8 (8) | first_change | -1.640 [-2.436, -0.901] | no | 1.0000 |
+| small-tick stocks | 4 (4) | taker | -1.965 [-2.672, -1.168] | no | 1.0000 |
+| small-tick stocks | 4 (4) | placebo | -2.232 [-3.050, -1.357] | no | 1.0000 |
+| small-tick stocks | 4 (4) | first_change | -1.871 [-2.545, -1.183] | no | 1.0000 |
+| stress case | 1 (1) | taker | -11.078 [n/a, n/a] | no | n/a |
+| stress case | 1 (1) | placebo | -12.438 [n/a, n/a] | no | n/a |
+| stress case | 1 (1) | first_change | -13.817 [n/a, n/a] | no | n/a |
+
+**Verdicts (raw; the Benjamini–Hochberg correction over the December family is applied once, at the freeze):** large-tick stocks: does not pass; small-tick stocks: does not pass; stress case: does not pass. The first-change exit is reported only.
+
+#### Taker − placebo (paired per stock-day; cluster bootstrap over stocks)
+
+| group | net PnL (bps of notional) | mid move (bps) | spread paid (bps) | round trips |
+|---|---|---|---|---|
+| large-tick stocks | +0.646 [+0.376, +0.925] | +0.625 [+0.351, +0.911] | -0.021 [-0.032, -0.013] | +778 [+635, +913] |
+| small-tick stocks | +0.267 [+0.155, +0.378] | +0.130 [+0.092, +0.171] | -0.137 [-0.244, -0.030] | +636 [+536, +734] |
+| stress case | +1.360 [n/a, n/a] | +1.380 [n/a, n/a] | +0.020 [n/a, n/a] | +443 [n/a, n/a] |
+
+#### Beside the pass rule
+
+| group | run | round trips | hit rate (mean) | mid move (bps, mean) | spread paid (bps, mean) | dollar PnL (sum) |
+|---|---|---|---|---|---|---|
+| large-tick stocks | taker | 18,508 | 0.469 | +0.591 | 1.514 | -17,657 |
+| large-tick stocks | placebo | 12,287 | 0.261 | -0.035 | 1.535 | -28,565 |
+| large-tick stocks | first_change | 80,806 | 0.685 | +0.354 | 1.993 | -99,422 |
+| small-tick stocks | taker | 10,315 | 0.513 | +0.131 | 2.096 | -8,902 |
+| small-tick stocks | placebo | 7,769 | 0.419 | +0.001 | 2.233 | -25,701 |
+| small-tick stocks | first_change | 49,328 | 0.623 | +0.098 | 1.969 | -38,955 |
+| stress case | taker | 2,594 | 0.535 | +1.359 | 12.437 | -10,417 |
+| stress case | placebo | 2,151 | 0.441 | -0.021 | 12.417 | -40,129 |
+| stress case | first_change | 13,061 | 0.562 | +0.357 | 14.173 | -69,794 |
+
+#### Mechanics checks
+
+PnL equals the mid move minus the spread paid in 39 of 39 runs. Stock-days with fewer than 30 round trips (left out of the mean): none.
+
+Full tables: `outputs/robustness/taker_design/summary.md`.
 <!-- /AUTO:taker_design -->
 
 ### Evaluation on the December block
@@ -2230,7 +2421,78 @@ excluding 0. The four conditions join the December family.
 ### Design data (2019–20; checks the mechanics, not evidence)
 
 <!-- AUTO:book_rules_design -->
-_Pending._
+Pre-registered in docs/02 ("Imbalance-timed cancels and joining newly formed levels"); `scripts/robustness/book_rules.py`. Both start from the headline maker (OFF) with its calibration and queue fills. Per stock-day differences, cluster bootstrap over stocks, all but the stress case. Days: 2019-07-30.
+
+Our exploratory data did not support either test, as the spec states before any run.
+
+#### Pass rules (fixed before any run)
+
+| test | (a) X − placebo, adverse / effective [95% CI] | one-sided p | (b) X − OFF, net PnL (bps) [95% CI] | one-sided p | outcome (raw) |
+|---|---|---|---|---|---|
+| cancel | -0.022 [-0.079, +0.028] (does not) | 0.2254 | -0.012 [-0.030, +0.003] (does not) | 0.9240 | **no evidence** |
+| join | +0.005 [-0.011, +0.021] (does not) | 0.7161 | +0.006 [-0.002, +0.015] (does not) | 0.0785 | **no evidence** |
+
+The Benjamini–Hochberg correction over the December family (these four conditions included) is applied once, at the freeze.
+
+#### By tick group (beside the pass rule)
+
+| group | stock-days (stocks) | run | fills | realized (bps) | adverse / effective | net PnL (bps of notional) | front of the queue | placed alone |
+|---|---|---|---|---|---|---|---|---|
+| large-tick stocks | 8 (8) | off | 46,237 | -0.43 [-0.64, -0.24] | 1.558 [1.463, 1.660] | -0.47 [-0.69, -0.26] | 0.868 | 0.049 |
+| large-tick stocks | 8 (8) | cancel | 28,222 | -0.42 [-0.63, -0.23] | 1.536 [1.411, 1.655] | -0.47 [-0.69, -0.26] | 0.762 | 0.053 |
+| large-tick stocks | 8 (8) | cancel_placebo | 38,468 | -0.43 [-0.63, -0.24] | 1.557 [1.464, 1.646] | -0.47 [-0.69, -0.26] | 0.835 | 0.054 |
+| large-tick stocks | 8 (8) | join | 46,100 | -0.43 [-0.64, -0.24] | 1.565 [1.469, 1.670] | -0.46 [-0.69, -0.26] | 0.868 | 0.049 |
+| large-tick stocks | 8 (8) | join_placebo | 46,163 | -0.43 [-0.64, -0.24] | 1.560 [1.471, 1.656] | -0.47 [-0.69, -0.26] | 0.869 | 0.049 |
+| small-tick stocks | 4 (4) | off | 9,815 | -1.02 [-1.50, -0.54] | 1.987 [1.817, 2.143] | -1.10 [-1.64, -0.56] | 0.903 | 0.788 |
+| small-tick stocks | 4 (4) | cancel | 7,604 | -1.06 [-1.54, -0.59] | 2.031 [1.853, 2.153] | -1.14 [-1.69, -0.60] | 0.908 | 0.811 |
+| small-tick stocks | 4 (4) | cancel_placebo | 8,542 | -1.07 [-1.54, -0.60] | 2.054 [1.908, 2.237] | -1.14 [-1.69, -0.58] | 0.901 | 0.796 |
+| small-tick stocks | 4 (4) | join | 9,683 | -1.02 [-1.52, -0.52] | 1.981 [1.806, 2.157] | -1.10 [-1.65, -0.54] | 0.898 | 0.791 |
+| small-tick stocks | 4 (4) | join_placebo | 9,739 | -1.00 [-1.47, -0.54] | 1.974 [1.821, 2.113] | -1.08 [-1.62, -0.55] | 0.898 | 0.790 |
+| stress case | 1 (1) | off | 4,796 | -6.00 [n/a, n/a] | 2.012 [n/a, n/a] | -5.81 [n/a, n/a] | 0.977 | 0.958 |
+| stress case | 1 (1) | cancel | 3,798 | -6.54 [n/a, n/a] | 2.100 [n/a, n/a] | -6.16 [n/a, n/a] | 0.982 | 0.968 |
+| stress case | 1 (1) | cancel_placebo | 4,190 | -6.48 [n/a, n/a] | 2.092 [n/a, n/a] | -6.24 [n/a, n/a] | 0.979 | 0.964 |
+| stress case | 1 (1) | join | 4,802 | -5.95 [n/a, n/a] | 2.004 [n/a, n/a] | -5.79 [n/a, n/a] | 0.976 | 0.958 |
+| stress case | 1 (1) | join_placebo | 4,787 | -6.03 [n/a, n/a] | 2.017 [n/a, n/a] | -5.83 [n/a, n/a] | 0.976 | 0.957 |
+
+**cancel − placebo** (paired per stock-day)
+
+| group | realized (bps) | adverse / effective | net PnL (bps) | fills |
+|---|---|---|---|---|
+| large-tick stocks | +0.009 [-0.008, +0.027] | -0.021 [-0.092, +0.029] | +0.000 [-0.014, +0.017] | -1,281 [-1,867, -802] |
+| small-tick stocks | +0.007 [-0.100, +0.115] | -0.024 [-0.126, +0.078] | -0.008 [-0.079, +0.070] | -234 [-313, -155] |
+| stress case | -0.055 [n/a, n/a] | +0.008 [n/a, n/a] | +0.086 [n/a, n/a] | -392 [n/a, n/a] |
+
+**cancel − off** (paired per stock-day)
+
+| group | realized (bps) | adverse / effective | net PnL (bps) | fills |
+|---|---|---|---|---|
+| large-tick stocks | +0.008 [-0.013, +0.029] | -0.023 [-0.081, +0.027] | +0.003 [-0.011, +0.017] | -2,252 [-3,287, -1,536] |
+| small-tick stocks | -0.046 [-0.101, +0.010] | +0.044 [-0.015, +0.099] | -0.043 [-0.071, -0.017] | -553 [-759, -366] |
+| stress case | -0.534 [n/a, n/a] | +0.087 [n/a, n/a] | -0.351 [n/a, n/a] | -998 [n/a, n/a] |
+
+**join − placebo** (paired per stock-day)
+
+| group | realized (bps) | adverse / effective | net PnL (bps) | fills |
+|---|---|---|---|---|
+| large-tick stocks | -0.002 [-0.005, +0.002] | +0.004 [-0.006, +0.015] | +0.006 [+0.001, +0.013] | -8 [-21, +5] |
+| small-tick stocks | -0.017 [-0.060, +0.020] | +0.007 [-0.040, +0.054] | -0.012 [-0.046, +0.014] | -14 [-36, +3] |
+| stress case | +0.076 [n/a, n/a] | -0.013 [n/a, n/a] | +0.045 [n/a, n/a] | +15 [n/a, n/a] |
+
+**join − off** (paired per stock-day)
+
+| group | realized (bps) | adverse / effective | net PnL (bps) | fills |
+|---|---|---|---|---|
+| large-tick stocks | -0.001 [-0.004, +0.002] | +0.006 [-0.000, +0.014] | +0.006 [+0.001, +0.013] | -17 [-40, +4] |
+| small-tick stocks | -0.003 [-0.034, +0.024] | -0.006 [-0.040, +0.023] | +0.006 [-0.014, +0.030] | -33 [-104, +4] |
+| stress case | +0.052 [n/a, n/a] | -0.008 [n/a, n/a] | +0.022 [n/a, n/a] | +6 [n/a, n/a] |
+
+#### Beside the pass rules
+
+Share of decisions with a side pulled (mean over stock-days): cancel 0.190, placebo 0.171. Joins made (flag set and OFF's quote within a tick) / flagged decision sides (moved from OFF's price): join 209,569 / 308,872 (96,532); join_placebo 216,645 / 308,872 (96,318).
+
+**Mechanics checks:** PnL reconciles in 65 of 65 runs; |q| within the cap in 65 of 65; decision sides pulled but holding an order: 0; joins more than one tick from OFF's quote: 0; other quotes not OFF's: 0; placebo join flags on a new level: 0; placebo flag counts equal to the join's in 13 of 13 stock-days.
+
+Full tables: `outputs/robustness/book_rules_design/summary.md`.
 <!-- /AUTO:book_rules_design -->
 
 ### Evaluation on the December block

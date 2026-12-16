@@ -1,0 +1,487 @@
+{
+ "date": "2019-07-30",
+ "excluded": [],
+ "stocks": [
+  {
+   "symbol": "AMD",
+   "ticker": "AMD",
+   "stress": false,
+   "date": "2019-07-30",
+   "tick_type": "large-tick",
+   "taker": {
+    "n_trips": 1487,
+    "pnl": -4498.799999999954,
+    "notional": 23882671.41,
+    "pnl_bps": -1.8837088710755552,
+    "move_bps": 1.1219682898949173,
+    "spread_bps": 3.005677160970472,
+    "hit_rate": 0.43106926698049763,
+    "reconciles": true
+   },
+   "placebo": {
+    "n_trips": 835,
+    "pnl": -5143.110000000036,
+    "notional": 16489510.6,
+    "pnl_bps": -3.11901919029667,
+    "move_bps": -0.09953903665275944,
+    "spread_bps": 3.0194801536439106,
+    "hit_rate": 0.15089820359281436,
+    "reconciles": true
+   },
+   "first_change": {
+    "n_trips": 3217,
+    "pnl": -14997.879999999888,
+    "notional": 45451361.7,
+    "pnl_bps": -3.299764724100639,
+    "move_bps": 0.6529100315161545,
+    "spread_bps": 3.952674755616794,
+    "hit_rate": 0.5859496425240908,
+    "reconciles": true
+   }
+  },
+  {
+   "symbol": "PFE",
+   "ticker": "PFE",
+   "stress": false,
+   "date": "2019-07-30",
+   "tick_type": "large-tick",
+   "taker": {
+    "n_trips": 2031,
+    "pnl": -2949.58000000005,
+    "notional": 17326573.5,
+    "pnl_bps": -1.7023446672823395,
+    "move_bps": 0.9623166403905955,
+    "spread_bps": 2.664661307672935,
+    "hit_rate": 0.43082225504677496,
+    "reconciles": true
+   },
+   "placebo": {
+    "n_trips": 1281,
+    "pnl": -6425.429999999899,
+    "notional": 24184981.25,
+    "pnl_bps": -2.6567851897755346,
+    "move_bps": 0.029253692309574267,
+    "spread_bps": 2.686038882085109,
+    "hit_rate": 0.21779859484777517,
+    "reconciles": true
+   },
+   "first_change": {
+    "n_trips": 6991,
+    "pnl": -14202.47000000009,
+    "notional": 47883890.120000005,
+    "pnl_bps": -2.966022594323021,
+    "move_bps": 0.6371829841630782,
+    "spread_bps": 3.6032055784860995,
+    "hit_rate": 0.6594192533257045,
+    "reconciles": true
+   }
+  },
+  {
+   "symbol": "MU",
+   "ticker": "MU",
+   "stress": false,
+   "date": "2019-07-30",
+   "tick_type": "large-tick",
+   "taker": {
+    "n_trips": 1908,
+    "pnl": -3021.4100000000117,
+    "notional": 24164897.330000002,
+    "pnl_bps": -1.250330162275931,
+    "move_bps": 0.8804651519700867,
+    "spread_bps": 2.1307953142460176,
+    "hit_rate": 0.43763102725366876,
+    "reconciles": true
+   },
+   "placebo": {
+    "n_trips": 1082,
+    "pnl": -4674.099999999909,
+    "notional": 21081236.46,
+    "pnl_bps": -2.2171849402043606,
+    "move_bps": -0.07592296604789549,
+    "spread_bps": 2.1412619741564654,
+    "hit_rate": 0.18484288354898337,
+    "reconciles": true
+   },
+   "first_change": {
+    "n_trips": 4451,
+    "pnl": -11162.149999999936,
+    "notional": 47342733.260000005,
+    "pnl_bps": -2.357732482131712,
+    "move_bps": 0.4853659351226182,
+    "spread_bps": 2.84309841725433,
+    "hit_rate": 0.581217703886767,
+    "reconciles": true
+   }
+  },
+  {
+   "symbol": "INTC",
+   "ticker": "INTC",
+   "stress": false,
+   "date": "2019-07-30",
+   "tick_type": "large-tick",
+   "taker": {
+    "n_trips": 1354,
+    "pnl": -1878.4499999999528,
+    "notional": 16675540.680000002,
+    "pnl_bps": -1.1264702212941695,
+    "move_bps": 0.8007086700351355,
+    "spread_bps": 1.927178891329305,
+    "hit_rate": 0.4364844903988183,
+    "reconciles": true
+   },
+   "placebo": {
+    "n_trips": 715,
+    "pnl": -2875.5799999999695,
+    "notional": 14015862.95,
+    "pnl_bps": -2.051661043103999,
+    "move_bps": -0.11379962872708013,
+    "spread_bps": 1.9378614143769188,
+    "hit_rate": 0.13006993006993006,
+    "reconciles": true
+   },
+   "first_change": {
+    "n_trips": 2969,
+    "pnl": -5986.449999999852,
+    "notional": 29209479.04,
+    "pnl_bps": -2.049488794990796,
+    "move_bps": 0.44465017613677144,
+    "spread_bps": 2.4941389711275677,
+    "hit_rate": 0.5772987537891546,
+    "reconciles": true
+   }
+  },
+  {
+   "symbol": "AAPL",
+   "ticker": "AAPL",
+   "stress": false,
+   "date": "2019-07-30",
+   "tick_type": "large-tick",
+   "taker": {
+    "n_trips": 2906,
+    "pnl": -1053.80000000005,
+    "notional": 23094808.650000002,
+    "pnl_bps": -0.45629302063953225,
+    "move_bps": 0.2404544711393532,
+    "spread_bps": 0.6967474917788855,
+    "hit_rate": 0.5368203716448727,
+    "reconciles": true
+   },
+   "placebo": {
+    "n_trips": 2074,
+    "pnl": -2746.270000000071,
+    "notional": 38254681.95,
+    "pnl_bps": -0.7178912122676975,
+    "move_bps": -0.009119145218771291,
+    "spread_bps": 0.7087720670489261,
+    "hit_rate": 0.40356798457087756,
+    "reconciles": true
+   },
+   "first_change": {
+    "n_trips": 15537,
+    "pnl": -7260.010000000211,
+    "notional": 113505643.32,
+    "pnl_bps": -0.6396166558461308,
+    "move_bps": 0.1295644830498768,
+    "spread_bps": 0.7691811388960076,
+    "hit_rate": 0.7543283774216387,
+    "reconciles": true
+   }
+  },
+  {
+   "symbol": "MSFT",
+   "ticker": "MSFT",
+   "stress": false,
+   "date": "2019-07-30",
+   "tick_type": "large-tick",
+   "taker": {
+    "n_trips": 2390,
+    "pnl": -1262.059999999977,
+    "notional": 27039624.06,
+    "pnl_bps": -0.4667446548811141,
+    "move_bps": 0.31917418603340575,
+    "spread_bps": 0.7859188409145198,
+    "hit_rate": 0.499581589958159,
+    "reconciles": true
+   },
+   "placebo": {
+    "n_trips": 1409,
+    "pnl": -2263.769999999875,
+    "notional": 26885456.22,
+    "pnl_bps": -0.8420054253406584,
+    "move_bps": 0.003453540056753379,
+    "spread_bps": 0.8454589653974117,
+    "hit_rate": 0.3271823988644429,
+    "reconciles": true
+   },
+   "first_change": {
+    "n_trips": 6385,
+    "pnl": -6209.669999999902,
+    "notional": 75811100.44999999,
+    "pnl_bps": -0.8190977262090254,
+    "move_bps": 0.2129938743027471,
+    "spread_bps": 1.0320916005117726,
+    "hit_rate": 0.7462803445575568,
+    "reconciles": true
+   }
+  },
+  {
+   "symbol": "FB",
+   "ticker": "FB",
+   "stress": false,
+   "date": "2019-07-30",
+   "tick_type": "small-tick",
+   "taker": {
+    "n_trips": 2987,
+    "pnl": -850.9899999999873,
+    "notional": 11144576.46,
+    "pnl_bps": -0.7635911540060333,
+    "move_bps": 0.13611553614846503,
+    "spread_bps": 0.8997066901544982,
+    "hit_rate": 0.5098761298962169,
+    "reconciles": true
+   },
+   "placebo": {
+    "n_trips": 2284,
+    "pnl": -3286.339999999994,
+    "notional": 36012787.31,
+    "pnl_bps": -0.9125480823550265,
+    "move_bps": 0.007202997028969882,
+    "spread_bps": 0.9197510793839964,
+    "hit_rate": 0.4246935201401051,
+    "reconciles": true
+   },
+   "first_change": {
+    "n_trips": 19181,
+    "pnl": -5811.339999999938,
+    "notional": 66684406.839999996,
+    "pnl_bps": -0.8714690998067125,
+    "move_bps": 0.1067183519690782,
+    "spread_bps": 0.9781874517757907,
+    "hit_rate": 0.6847401073979459,
+    "reconciles": true
+   }
+  },
+  {
+   "symbol": "TSLA",
+   "ticker": "TSLA",
+   "stress": false,
+   "date": "2019-07-30",
+   "tick_type": "small-tick",
+   "taker": {
+    "n_trips": 2142,
+    "pnl": -2301.8400000000065,
+    "notional": 7768743.44,
+    "pnl_bps": -2.962950209101005,
+    "move_bps": 0.17629620679044236,
+    "spread_bps": 3.139246415891448,
+    "hit_rate": 0.5359477124183006,
+    "reconciles": true
+   },
+   "placebo": {
+    "n_trips": 1378,
+    "pnl": -7957.130000000017,
+    "notional": 23341300.57,
+    "pnl_bps": -3.409034546355622,
+    "move_bps": -0.011565336695371258,
+    "spread_bps": 3.3974692096602506,
+    "hit_rate": 0.4361393323657475,
+    "reconciles": true
+   },
+   "first_change": {
+    "n_trips": 8477,
+    "pnl": -8739.850000000086,
+    "notional": 30760016.020000003,
+    "pnl_bps": -2.841302161324455,
+    "move_bps": 0.14804933771941622,
+    "spread_bps": 2.9893514990438703,
+    "hit_rate": 0.6183791435649404,
+    "reconciles": true
+   }
+  },
+  {
+   "symbol": "NFLX",
+   "ticker": "NFLX",
+   "stress": false,
+   "date": "2019-07-30",
+   "tick_type": "small-tick",
+   "taker": {
+    "n_trips": 2268,
+    "pnl": -1587.840000000012,
+    "notional": 6669125.51,
+    "pnl_bps": -2.3808818676738506,
+    "move_bps": 0.0740426910934432,
+    "spread_bps": 2.454924558767294,
+    "hit_rate": 0.5114638447971781,
+    "reconciles": true
+   },
+   "placebo": {
+    "n_trips": 1669,
+    "pnl": -7371.289999999996,
+    "notional": 27392421.71,
+    "pnl_bps": -2.690996100322521,
+    "move_bps": -0.0063083140961131745,
+    "spread_bps": 2.684687786226408,
+    "hit_rate": 0.3996405032953865,
+    "reconciles": true
+   },
+   "first_change": {
+    "n_trips": 7439,
+    "pnl": -5327.730000000052,
+    "notional": 25170375.08,
+    "pnl_bps": -2.116666908246984,
+    "move_bps": 0.08795260273094908,
+    "spread_bps": 2.2046195109779334,
+    "hit_rate": 0.6116413496437694,
+    "reconciles": true
+   }
+  },
+  {
+   "symbol": "AMZN",
+   "ticker": "AMZN",
+   "stress": false,
+   "date": "2019-07-30",
+   "tick_type": "small-tick",
+   "taker": {
+    "n_trips": 2918,
+    "pnl": -4160.83000000008,
+    "notional": 23736526.79,
+    "pnl_bps": -1.7529228420027325,
+    "move_bps": 0.1371051472185447,
+    "spread_bps": 1.8900279892212772,
+    "hit_rate": 0.4965729952021933,
+    "reconciles": true
+   },
+   "placebo": {
+    "n_trips": 2438,
+    "pnl": -7086.290000000112,
+    "notional": 37017855.67,
+    "pnl_bps": -1.914289704722951,
+    "move_bps": 0.01598147675743515,
+    "spread_bps": 1.9302711814803857,
+    "hit_rate": 0.4142739950779327,
+    "reconciles": true
+   },
+   "first_change": {
+    "n_trips": 14231,
+    "pnl": -19076.180000000226,
+    "notional": 115185878.77,
+    "pnl_bps": -1.6561214103415418,
+    "move_bps": 0.04941187288561414,
+    "spread_bps": 1.7055332832271561,
+    "hit_rate": 0.5783852153748859,
+    "reconciles": true
+   }
+  },
+  {
+   "symbol": "SPY",
+   "ticker": "SPY",
+   "stress": false,
+   "date": "2019-07-30",
+   "tick_type": "large-tick",
+   "taker": {
+    "n_trips": 3205,
+    "pnl": -1248.9099999998944,
+    "notional": 56737277.56999999,
+    "pnl_bps": -0.22012159438898762,
+    "move_bps": 0.1400137676715173,
+    "spread_bps": 0.36013536206050495,
+    "hit_rate": 0.47269890795631825,
+    "reconciles": true
+   },
+   "placebo": {
+    "n_trips": 2781,
+    "pnl": -2044.3599999997768,
+    "notional": 53879500.69,
+    "pnl_bps": -0.3794318755406003,
+    "move_bps": -0.005278445352288213,
+    "spread_bps": 0.3741534301883121,
+    "hit_rate": 0.33477166486875226,
+    "reconciles": true
+   },
+   "first_change": {
+    "n_trips": 19501,
+    "pnl": -14543.319999998952,
+    "notional": 372897044.69,
+    "pnl_bps": -0.39000899060729294,
+    "move_bps": 0.09985852805820189,
+    "spread_bps": 0.48986751866549494,
+    "hit_rate": 0.7712937798061638,
+    "reconciles": true
+   }
+  },
+  {
+   "symbol": "QQQ",
+   "ticker": "QQQ",
+   "stress": false,
+   "date": "2019-07-30",
+   "tick_type": "large-tick",
+   "taker": {
+    "n_trips": 3227,
+    "pnl": -1744.0199999999875,
+    "notional": 62022947.91,
+    "pnl_bps": -0.2811894724079695,
+    "move_bps": 0.2598433409418946,
+    "spread_bps": 0.5410328133498641,
+    "hit_rate": 0.5057328788348311,
+    "reconciles": true
+   },
+   "placebo": {
+    "n_trips": 2110,
+    "pnl": -2392.4600000000078,
+    "notional": 41923179.660000004,
+    "pnl_bps": -0.5706771336055686,
+    "move_bps": -0.006894753745870312,
+    "spread_bps": 0.5637823798596984,
+    "hit_rate": 0.33744075829383885,
+    "reconciles": true
+   },
+   "first_change": {
+    "n_trips": 21755,
+    "pnl": -25060.189999999544,
+    "notional": 420439403.13,
+    "pnl_bps": -0.5960476067047152,
+    "move_bps": 0.16709161766716546,
+    "spread_bps": 0.7631392243718806,
+    "hit_rate": 0.8053780740059756,
+    "reconciles": true
+   }
+  },
+  {
+   "symbol": "BYND",
+   "ticker": "BYND",
+   "stress": true,
+   "date": "2019-07-30",
+   "tick_type": "small-tick",
+   "taker": {
+    "n_trips": 2594,
+    "pnl": -10416.789999999986,
+    "notional": 9403173.79,
+    "pnl_bps": -11.077951160572974,
+    "move_bps": 1.3590092329879184,
+    "spread_bps": 12.436960393560893,
+    "hit_rate": 0.5346954510408636,
+    "reconciles": true
+   },
+   "placebo": {
+    "n_trips": 2151,
+    "pnl": -40129.47999999999,
+    "notional": 32263788.64,
+    "pnl_bps": -12.437931715882945,
+    "move_bps": -0.02124053091368247,
+    "spread_bps": 12.416691184969261,
+    "hit_rate": 0.4411901441190144,
+    "reconciles": true
+   },
+   "first_change": {
+    "n_trips": 13061,
+    "pnl": -69793.68999999997,
+    "notional": 50514033.64,
+    "pnl_bps": -13.816693099070434,
+    "move_bps": 0.356543493009403,
+    "spread_bps": 14.173236592079835,
+    "hit_rate": 0.5615190261082612,
+    "reconciles": true
+   }
+  }
+ ]
+}

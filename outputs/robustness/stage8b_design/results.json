@@ -1,0 +1,586 @@
+{
+ "label": "design data, 2019-07-30 basket; not evidence",
+ "days": [
+  "2019-07-30"
+ ],
+ "step1_days": [],
+ "groups": {
+  "ETFs (SPY, QQQ, IWM)": {
+   "stock_days": 2,
+   "stocks": 2,
+   "stage8b": {
+    "mean": -0.16779470935265847,
+    "ci": [
+     -0.39267912875402317,
+     0.07697960933682253
+    ],
+    "n": 2,
+    "n_stocks": 2,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [],
+    "ratio_of_sums": -0.16267063911557134,
+    "p_one_sided": 0.9150424787606197
+   },
+   "placebo": {
+    "mean": -0.12030957981764298,
+    "ci": [
+     -0.35978591293196427,
+     0.0946304212989266
+    ],
+    "n": 2,
+    "n_stocks": 2,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [],
+    "ratio_of_sums": -0.1099620075193138,
+    "p_one_sided": 0.8435782108945528
+   },
+   "hawkes": {
+    "mean": -0.18134838524186966,
+    "ci": [
+     -0.232338318429265,
+     -0.13654357062371655
+    ],
+    "n": 2,
+    "n_stocks": 2,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [],
+    "ratio_of_sums": -0.14829917935590764,
+    "p_one_sided": 1.0
+   },
+   "shock": {
+    "mean": -0.16062689201647204,
+    "ci": [
+     -0.5039738171884073,
+     0.18442699037488333
+    ],
+    "n": 2,
+    "n_stocks": 2,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [],
+    "ratio_of_sums": -0.14502777134924347,
+    "p_one_sided": 0.8295852073963018
+   },
+   "placebo_above_zero": false,
+   "verdict": "does not pass",
+   "d_placebo_pnl_bps_of_notional": {
+    "mean": -0.04748512953501549,
+    "ci": [
+     -0.05265487397969143,
+     -0.04231538509033955
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_placebo_realized_bps": {
+    "mean": -0.1519318831803692,
+    "ci": [
+     -0.28824349702835955,
+     -0.015620269332378894
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_placebo_adverse_over_half_spread": {
+    "mean": 0.599879282931391,
+    "ci": [
+     0.08615863944342861,
+     1.1135999264193535
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_placebo_n_fills": {
+    "mean": -54.5,
+    "ci": [
+     -74.0,
+     -35.0
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_stage8_pnl_bps_of_notional": {
+    "mean": -0.022682815525003973,
+    "ci": [
+     -0.023199344922705117,
+     -0.02216628612730283
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_stage8_realized_bps": {
+    "mean": -0.11493960792016593,
+    "ci": [
+     -0.145563752217476,
+     -0.08431546362285586
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_stage8_adverse_over_half_spread": {
+    "mean": 0.5380465871554219,
+    "ci": [
+     0.5080096997188257,
+     0.568083474592018
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_stage8_n_fills": {
+    "mean": -1459.5,
+    "ci": [
+     -2162.0,
+     -757.0
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_off_pnl_bps_of_notional": {
+    "mean": -0.071770014868144,
+    "ci": [
+     -0.09844402437993632,
+     -0.04509600535635168
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_off_realized_bps": {
+    "mean": -0.1552233746243269,
+    "ci": [
+     -0.22404883614517151,
+     -0.0863979131034823
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_off_adverse_over_half_spread": {
+    "mean": 0.6983931974346693,
+    "ci": [
+     0.5252602249677358,
+     0.8715261699016028
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_off_n_fills": {
+    "mean": -5165.5,
+    "ci": [
+     -7771.0,
+     -2560.0
+    ],
+    "n": 2,
+    "n_stocks": 2
+   }
+  },
+  "large-tick stocks": {
+   "stock_days": 6,
+   "stocks": 6,
+   "stage8b": {
+    "mean": -0.2116103474077936,
+    "ci": [
+     -1.0167027506784951,
+     0.6507148709396967
+    ],
+    "n": 6,
+    "n_stocks": 6,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [],
+    "ratio_of_sums": -0.5253581151739364,
+    "p_one_sided": 0.6681659170414792
+   },
+   "placebo": {
+    "mean": -0.38401136387360973,
+    "ci": [
+     -0.6313314114941886,
+     -0.12704017136574258
+    ],
+    "n": 6,
+    "n_stocks": 6,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [],
+    "ratio_of_sums": -0.5574974134161877,
+    "p_one_sided": 0.9985007496251874
+   },
+   "hawkes": {
+    "mean": -0.5340875202714832,
+    "ci": [
+     -0.6879335145518205,
+     -0.38832284933976596
+    ],
+    "n": 6,
+    "n_stocks": 6,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [],
+    "ratio_of_sums": -0.48954290019154245,
+    "p_one_sided": 1.0
+   },
+   "shock": {
+    "mean": -0.19841835924497866,
+    "ci": [
+     -0.9689791346231462,
+     0.6226538132455535
+    ],
+    "n": 6,
+    "n_stocks": 6,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [],
+    "ratio_of_sums": -0.5748861028496216,
+    "p_one_sided": 0.6591704147926037
+   },
+   "placebo_above_zero": false,
+   "verdict": "does not pass",
+   "d_placebo_pnl_bps_of_notional": {
+    "mean": 0.17240101646581607,
+    "ci": [
+     -0.2301683554189988,
+     0.6082871679894613
+    ],
+    "n": 6,
+    "n_stocks": 6
+   },
+   "d_placebo_realized_bps": {
+    "mean": -0.12903471169860606,
+    "ci": [
+     -0.53071148610232,
+     0.21747230617896235
+    ],
+    "n": 6,
+    "n_stocks": 6
+   },
+   "d_placebo_adverse_over_half_spread": {
+    "mean": 0.47396592194998677,
+    "ci": [
+     -0.28840600783350634,
+     1.6377305492219127
+    ],
+    "n": 6,
+    "n_stocks": 6
+   },
+   "d_placebo_n_fills": {
+    "mean": -120.5,
+    "ci": [
+     -264.0,
+     -9.333333333333334
+    ],
+    "n": 6,
+    "n_stocks": 6
+   },
+   "d_stage8_pnl_bps_of_notional": {
+    "mean": 0.34451282288300317,
+    "ci": [
+     0.01342803213457174,
+     0.755546113792394
+    ],
+    "n": 6,
+    "n_stocks": 6
+   },
+   "d_stage8_realized_bps": {
+    "mean": -0.05853695310657597,
+    "ci": [
+     -0.37247358327519925,
+     0.20719902225307965
+    ],
+    "n": 6,
+    "n_stocks": 6
+   },
+   "d_stage8_adverse_over_half_spread": {
+    "mean": 0.31059424628608945,
+    "ci": [
+     -0.2635713470723354,
+     1.1749843525726642
+    ],
+    "n": 6,
+    "n_stocks": 6
+   },
+   "d_stage8_n_fills": {
+    "mean": -792.3333333333334,
+    "ci": [
+     -1237.1666666666667,
+     -445.5
+    ],
+    "n": 6,
+    "n_stocks": 6
+   },
+   "d_off_pnl_bps_of_notional": {
+    "mean": 0.3847994774532522,
+    "ci": [
+     0.03699997236095557,
+     0.8381183687079791
+    ],
+    "n": 6,
+    "n_stocks": 6
+   },
+   "d_off_realized_bps": {
+    "mean": -0.0649854867667607,
+    "ci": [
+     -0.357679574342082,
+     0.17241671291286434
+    ],
+    "n": 6,
+    "n_stocks": 6
+   },
+   "d_off_adverse_over_half_spread": {
+    "mean": 0.30836106365801275,
+    "ci": [
+     -0.28489284352148375,
+     1.1711866370261286
+    ],
+    "n": 6,
+    "n_stocks": 6
+   },
+   "d_off_n_fills": {
+    "mean": -5249.666666666667,
+    "ci": [
+     -6715.666666666667,
+     -3911.3333333333335
+    ],
+    "n": 6,
+    "n_stocks": 6
+   }
+  },
+  "small-tick stocks": {
+   "stock_days": 4,
+   "stocks": 4,
+   "stage8b": {
+    "mean": null,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 0,
+    "n_stocks": 0,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [
+     "2019-07-30 FB (5 fills)",
+     "2019-07-30 TSLA (0 fills)",
+     "2019-07-30 NFLX (4 fills)",
+     "2019-07-30 AMZN (0 fills)"
+    ],
+    "ratio_of_sums": -1.5944288636772506,
+    "p_one_sided": null
+   },
+   "placebo": {
+    "mean": null,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 0,
+    "n_stocks": 0,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [
+     "2019-07-30 FB (0 fills)",
+     "2019-07-30 TSLA (5 fills)",
+     "2019-07-30 NFLX (10 fills)",
+     "2019-07-30 AMZN (0 fills)"
+    ],
+    "ratio_of_sums": 31.45642570618098,
+    "p_one_sided": null
+   },
+   "hawkes": {
+    "mean": 6.0708792430945895,
+    "ci": [
+     1.653380594208268,
+     10.61362517412997
+    ],
+    "n": 1,
+    "n_stocks": 1,
+    "how": "300-s blocks within each stock-day",
+    "passes": true,
+    "few_fills": [
+     "2019-07-30 TSLA (29 fills)",
+     "2019-07-30 NFLX (7 fills)",
+     "2019-07-30 AMZN (6 fills)"
+    ],
+    "ratio_of_sums": 4.92403890149995,
+    "p_one_sided": 0.0024987506246876563
+   },
+   "shock": {
+    "mean": null,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 0,
+    "n_stocks": 0,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [
+     "2019-07-30 FB (5 fills)",
+     "2019-07-30 TSLA (0 fills)",
+     "2019-07-30 NFLX (4 fills)",
+     "2019-07-30 AMZN (0 fills)"
+    ],
+    "ratio_of_sums": -1.5944288636772506,
+    "p_one_sided": null
+   },
+   "placebo_above_zero": false,
+   "verdict": "does not pass",
+   "d_placebo_pnl_bps_of_notional": {
+    "mean": -8.656004470495589,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "d_placebo_realized_bps": {
+    "mean": -1.5437132089974241,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "d_placebo_adverse_over_half_spread": {
+    "mean": 0.7874762103504569,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "d_placebo_n_fills": {
+    "mean": -1.5,
+    "ci": [
+     -5.5,
+     2.5
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "d_stage8_pnl_bps_of_notional": {
+    "mean": 5.007769281994071,
+    "ci": [
+     4.648037242564497,
+     5.367501321423646
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_stage8_realized_bps": {
+    "mean": 1.472627719587967,
+    "ci": [
+     -1.9400789087972332,
+     4.885334347973167
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_stage8_adverse_over_half_spread": {
+    "mean": -1.2700494095628039,
+    "ci": [
+     -3.5253261991161287,
+     0.9852273799905211
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_stage8_n_fills": {
+    "mean": -20.0,
+    "ci": [
+     -35.5,
+     -4.5
+    ],
+    "n": 4,
+    "n_stocks": 4
+   },
+   "d_off_pnl_bps_of_notional": {
+    "mean": 1.533006129300258,
+    "ci": [
+     -8.961110834365792,
+     12.027123092966308
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_off_realized_bps": {
+    "mean": 2.978840549646971,
+    "ci": [
+     -1.8830547502639519,
+     7.840735849557894
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_off_adverse_over_half_spread": {
+    "mean": -3.309472955011609,
+    "ci": [
+     -7.0654949653171055,
+     0.44654905529388733
+    ],
+    "n": 2,
+    "n_stocks": 2
+   },
+   "d_off_n_fills": {
+    "mean": -2451.5,
+    "ci": [
+     -3159.25,
+     -2031.25
+    ],
+    "n": 4,
+    "n_stocks": 4
+   }
+  }
+ },
+ "skipped": [
+  [
+   "2019-07-30",
+   "BYND",
+   "none: no earlier day"
+  ]
+ ],
+ "stay_out": {
+  "ETFs (SPY, QQQ, IWM)": {
+   "stock_days": 2,
+   "alpha_p10": 0.2510832349490684,
+   "alpha_median": 0.3520491608225299,
+   "alpha_p90": 0.4903122631921692,
+   "nan_share": 0.032467532467532464,
+   "shocked_share": 0.14261293217658874,
+   "out_share_hawkes": 0.12733354044516149,
+   "out_share_shock": 0.8443668049850301,
+   "out_share_both": 0.866271871653303
+  },
+  "large-tick stocks": {
+   "stock_days": 6,
+   "alpha_p10": 0.33816689272322265,
+   "alpha_median": 0.4339066714159883,
+   "alpha_p90": 0.5351481178494725,
+   "nan_share": 0.050649350649350645,
+   "shocked_share": 0.07457583657421256,
+   "out_share_hawkes": 0.12699226741368014,
+   "out_share_shock": 0.43014090275435635,
+   "out_share_both": 0.5161874104301615
+  },
+  "small-tick stocks": {
+   "stock_days": 4,
+   "alpha_p10": 0.3990992068102367,
+   "alpha_median": 0.48472805545200054,
+   "alpha_p90": 0.5626630971387809,
+   "nan_share": 0.0,
+   "shocked_share": 0.15480362408649942,
+   "out_share_hawkes": 0.03302334153612675,
+   "out_share_shock": 0.8001732308563558,
+   "out_share_both": 0.8067621821881081
+  }
+ },
+ "mechanics": {
+  "runs": 48,
+  "reconciled": 48,
+  "cap": 48,
+  "out_1010": 48
+ }
+}
