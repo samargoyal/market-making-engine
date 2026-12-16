@@ -555,8 +555,9 @@ work.
 2. **A taker on extreme imbalance** (a separate strategy). Spec
    `3d3752a`; code `7dc5433`.
 4. **Imbalance-timed cancels and joining newly formed levels.** Spec
-   `3d3752a`; code on the branch `item4-book-rules` (simulator options),
-   merged into main after the queued runs that import the simulator end.
+   `3d3752a`; code `c672132` (simulator options), merged into main on
+   2026-12-16 after the queued runs that import the simulator ended; the
+   regression check passes (4 of 4 tests identical).
 3. **A cross-entropy policy search over a six-parameter linear quoting
    policy** (user decision: CEM, described as exactly that, not deep RL).
    Spec `d1546e6`; code `87216bf`.

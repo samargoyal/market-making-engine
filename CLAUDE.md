@@ -300,6 +300,9 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
     six-parameter linear quoting policy (`mm_engine/cem.py`; never called
     deep RL).
   - 🔶 All built and tested; none run on data; each spec waits for approval.
+    Item 4 merged into main 2026-12-16 (c672132); the regression check
+    passes (4 of 4 tests identical). Items 1a, 1b, 2 and 3 change no
+    engine file.
 - **Report additions (2026-12-15):** a Related work section (VisualHFT
   R-002 on imbalance; Stage 5 as the passive test), Andersen–Bondarenko
   (2014, 2015) and VisualHFT R-003 on VPIN in Stage 4, and a
