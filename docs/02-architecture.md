@@ -2564,6 +2564,20 @@ p).
   - the pool (`--pool`): `outputs/robustness/cem_maker_december`.
 - `policy.json` keeps every candidate's reward on every training
   stock-day, so the curve and the elites can be re-derived.
+- **Resumable training (2026-12-16, after the spec's approval and before
+  any CEM run; scheduling only, so a December day's chain never waits
+  for the lock):**
+  - Each (iteration, stock-day) row of 16 rewards is saved to
+    `checkpoint.json` as soon as it is computed.
+  - `--pause-file PATH` stops the run at the next stock-day boundary once
+    PATH exists (exit 3). A rerun resumes: the seeded search draws the
+    same candidates (checked exactly against the saved ones) and replays
+    the saved rewards.
+  - The learned policy is therefore the uninterrupted run's (a test pauses
+    a toy search twice and gets the same mean, sd, draws and rewards, each
+    row computed once).
+  - The search, budget, reward, state and seed do not change. The
+    checkpoint is removed once `policy.json` is written.
 
 ## Config (`config.yaml`)
 See `config.yaml.example`. Sections:

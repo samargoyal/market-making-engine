@@ -228,3 +228,72 @@ def test_runner_per_stock_on_an_order_level_day():
     assert out["cem"]["pnl_net"] != out["off"]["pnl_net"]
     r = {"symbol": "XMPL", "stress": False, "date": "2019-07-30", "tick_type": "large-tick", **out}
     assert any("Mechanics checks" in line for line in R.report([r], cfg))
+
+
+def _toy_rows(targets):
+    """A deterministic stand-in for one stock-day's runs: candidate j's
+    reward on stock-day i is minus its squared distance to target i."""
+    calls = []
+
+    def row(i, cands):
+        calls.append(i)
+        return [-float(np.sum((c - targets[i]) ** 2)) for c in cands]
+    return row, calls
+
+
+def test_checkpointed_training_pauses_and_resumes_to_the_same_policy(tmp_path):
+    """A run paused at stock-day boundaries and resumed (twice) replays the
+    saved rewards and learns exactly the uninterrupted run's policy, with
+    every row computed once."""
+    targets = np.random.default_rng(3).normal(size=(3, K.N_PARAMS))
+    settings = {"toy": 1}
+    row, _ = _toy_rows(targets)
+    per_ref: list = []
+    ref = K.search(R.checkpointed(row, 3, tmp_path / "ref.json", settings, per=per_ref), K.theta_as(1.0),
+                   iterations=4)
+
+    path = tmp_path / "ck.json"
+    row, calls = _toy_rows(targets)
+    budget = iter([5, 4])  # rows each paused run may compute before the pause
+    for allowed in budget:
+        left = [allowed]
+
+        def pause():
+            left[0] -= 1
+            return left[0] < 0
+        with pytest.raises(R.Paused):
+            K.search(R.checkpointed(row, 3, path, settings, pause), K.theta_as(1.0), iterations=4)
+    per: list = []
+    res = K.search(R.checkpointed(row, 3, path, settings, per=per), K.theta_as(1.0), iterations=4)
+    assert np.array_equal(res["mean"], ref["mean"]) and np.array_equal(res["sd"], ref["sd"])
+    assert [h["candidates"] for h in res["history"]] == [h["candidates"] for h in ref["history"]]
+    assert per == per_ref
+    assert len(calls) == 4 * 3  # every (iteration, stock-day) row computed exactly once
+
+
+def test_checkpoint_refuses_other_settings_or_other_draws(tmp_path):
+    targets = np.zeros((2, K.N_PARAMS))
+    row, _ = _toy_rows(targets)
+    path = tmp_path / "ck.json"
+    left = [1]
+
+    def pause():
+        left[0] -= 1
+        return left[0] < 0
+    with pytest.raises(R.Paused):
+        K.search(R.checkpointed(row, 2, path, {"a": 1}, pause), K.theta_as(1.0), iterations=2)
+    with pytest.raises(ValueError, match="other settings"):
+        R.checkpointed(row, 2, path, {"a": 2})
+    with pytest.raises(ValueError, match="differ"):
+        K.search(R.checkpointed(row, 2, path, {"a": 1}), K.theta_as(1.0), iterations=2, seed=1)
+
+
+def test_train_command_line_exit_codes(monkeypatch, tmp_path):
+    """--train exits 0 when the policy is learned and 3 when it paused;
+    --pause-file reaches train()."""
+    seen = []
+    monkeypatch.setattr(R, "train", lambda pause_file=None: seen.append(pause_file) or None)
+    assert R.main(["--train", "--pause-file", str(tmp_path / "p")]) == 3
+    assert seen == [tmp_path / "p"]
+    monkeypatch.setattr(R, "train", lambda pause_file=None: {"theta": []})
+    assert R.main(["--train"]) == 0

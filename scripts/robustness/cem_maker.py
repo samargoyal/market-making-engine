@@ -12,7 +12,11 @@ Modes:
   elite 4, seed 0. Writes ``outputs/robustness/cem_maker_training/
   policy.json`` (the learned theta, the training curve, every candidate's
   reward per stock-day) and the design checks: theta_AS against OFF (the
-  quotes at every step), and OFF, A-S and CEM in sample.
+  quotes at every step), and OFF, A-S and CEM in sample. Resumable: each
+  stock-day's rewards are saved in ``checkpoint.json`` as they are
+  computed, and ``--pause-file PATH`` stops the run at the next stock-day
+  boundary once PATH exists (exit 3); rerunning resumes, replaying the
+  saved rewards through the same seeded search.
 * ``--heldout``: OFF, CEM and the placebo on the four stocks on 2020-01-30
   (design data, not evidence).
 * default (``--config``, one day): OFF, CEM and the placebo per stock, the
@@ -21,7 +25,7 @@ Modes:
   net dollar PnL per stock-day, all but the stress case) with each
   condition's one-sided p for the December Benjamini-Hochberg family.
 
-    .venv/Scripts/python scripts/robustness/cem_maker.py --train
+    .venv/Scripts/python scripts/robustness/cem_maker.py --train [--pause-file PATH]
     .venv/Scripts/python scripts/robustness/cem_maker.py --heldout
     .venv/Scripts/python scripts/robustness/cem_maker.py --config configs/top50/2025-12-08.yaml
     .venv/Scripts/python scripts/robustness/cem_maker.py --pool configs/top50/2025-12-08.yaml ... --out outputs/robustness/cem_maker_december
@@ -113,21 +117,71 @@ def training_set() -> list[tuple[dict, C.Stock]]:
     return out
 
 
-def evaluate_population(train: list, cands: np.ndarray, per: list | None = None) -> np.ndarray:
-    """Mean net PnL over the training stock-days of each candidate, one
-    stock-day loaded at a time. ``per`` gets the (stock-day x candidate)
-    rewards."""
-    mat = np.zeros((len(train), len(cands)))
-    for i, (cfg, lt) in enumerate(train):
-        clock = _time.perf_counter()
-        st = reload(cfg, lt)
-        for j, theta in enumerate(cands):
-            mat[i, j] = net_pnl(C.run(st, quoter=policy(st, theta))[0], cfg)
-        print(f"  {lt.date} {lt.symbol}: {len(cands)} runs in {_time.perf_counter() - clock:.1f} s", flush=True)
-        del st
-    if per is not None:
-        per.append(mat.tolist())
-    return mat.mean(axis=0)
+def row_rewards(train: list, i: int, cands: np.ndarray) -> list[float]:
+    """Training stock-day ``i``'s net PnL under each candidate, the stock-day
+    loaded once."""
+    cfg, lt = train[i]
+    clock = _time.perf_counter()
+    st = reload(cfg, lt)
+    out = [net_pnl(C.run(st, quoter=policy(st, theta))[0], cfg) for theta in cands]
+    print(f"  {lt.date} {lt.symbol}: {len(cands)} runs in {_time.perf_counter() - clock:.1f} s", flush=True)
+    del st
+    return out
+
+
+class Paused(Exception):
+    """Training stopped at a stock-day boundary (to free the lock for a
+    December day); the rewards computed so far are saved."""
+
+
+def _write_atomic(path: Path, obj) -> None:
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(obj), encoding="utf-8")
+    tmp.replace(path)
+
+
+def checkpointed(row_fn, n_rows: int, path: Path, settings: dict, pause=lambda: False,
+                 per: list | None = None):
+    """An ``evaluate`` for ``K.search`` that saves every (iteration,
+    stock-day) row of rewards to ``path`` as soon as it is computed, and
+    replays the saved rows on a resumed run. ``row_fn(i, cands)`` gives
+    stock-day ``i``'s reward for each candidate; the reward of a candidate
+    is the mean over the stock-days, as before. ``pause()`` is checked
+    before each row still to compute: if it is True, ``Paused`` is raised
+    with the progress saved. The search is seeded, so a resumed run draws
+    the same candidates (checked against the saved ones, exactly) and
+    learns the uninterrupted run's policy. ``per`` gets each iteration's
+    (stock-day x candidate) rewards. The state is on ``evaluate.state``."""
+    if path.exists():
+        state = json.loads(path.read_text(encoding="utf-8"))
+        if state.get("settings") != settings:
+            raise ValueError(f"{path}: saved under other settings; remove it to start over")
+    else:
+        state = {"settings": settings, "seconds": 0.0, "iterations": []}
+    calls = [0]
+
+    def evaluate(cands: np.ndarray) -> np.ndarray:
+        k = calls[0]
+        calls[0] += 1
+        its = state["iterations"]
+        if k < len(its):
+            if not np.array_equal(np.asarray(its[k]["candidates"], dtype=float), cands):
+                raise ValueError(f"{path}: iteration {k + 1}'s saved candidates differ from the search's draw")
+        else:
+            its.append({"candidates": np.asarray(cands, dtype=float).tolist(), "rows": []})
+        rows = its[k]["rows"]
+        for i in range(len(rows), n_rows):
+            if pause():
+                raise Paused(f"paused in iteration {k + 1} before stock-day {i + 1} of {n_rows}")
+            rows.append([float(x) for x in row_fn(i, cands)])
+            _write_atomic(path, state)
+        mat = np.asarray(rows, dtype=float)
+        if per is not None:
+            per.append(mat.tolist())
+        return mat.mean(axis=0)
+
+    evaluate.state = state
+    return evaluate
 
 
 def design_check(train: list, theta: np.ndarray) -> list[dict]:
@@ -148,7 +202,12 @@ def design_check(train: list, theta: np.ndarray) -> list[dict]:
     return rows
 
 
-def train() -> dict:
+CHECKPOINT = TRAIN_DIR / "checkpoint.json"
+
+
+def train(pause_file: Path | None = None) -> dict | None:
+    """The training run; resumable. Returns None if it paused (because
+    ``pause_file`` appeared), with its progress in CHECKPOINT."""
     t0 = _time.perf_counter()
     trainset = training_set()
     skews = {skew(cfg) for cfg, _ in trainset}
@@ -161,7 +220,20 @@ def train() -> dict:
         print(f"iteration {rec['iteration']}: mean reward {rec['mean_reward']:,.0f}, elite {rec['elite_reward']:,.0f}, "
               f"mean theta {np.round(rec['mean'], 3).tolist()}", flush=True)
 
-    res = K.search(lambda c: evaluate_population(trainset, c, per), mean0, log=log)
+    settings = {"stocks": list(TRAIN_STOCKS), "days": list(TRAIN_DAYS), "population": K.POPULATION,
+                "elite": K.ELITE, "iterations": K.ITERATIONS, "sd0": K.SD0, "sd_floor": K.SD_FLOOR,
+                "seed": K.SEED, "theta_as": mean0.tolist()}
+    TRAIN_DIR.mkdir(parents=True, exist_ok=True)
+    pause = (lambda: pause_file.exists()) if pause_file is not None else (lambda: False)
+    evaluate = checkpointed(lambda i, c: row_rewards(trainset, i, c), len(trainset), CHECKPOINT, settings,
+                            pause, per)
+    try:
+        res = K.search(evaluate, mean0, log=log)
+    except Paused as e:
+        evaluate.state["seconds"] += _time.perf_counter() - t0
+        _write_atomic(CHECKPOINT, evaluate.state)
+        print(f"{e}; progress saved in {CHECKPOINT}", flush=True)
+        return None
     for rec, mat in zip(res["history"], per):
         rec["rewards_per_stock_day"] = mat
     theta = res["mean"]
@@ -171,9 +243,11 @@ def train() -> dict:
                         "elite": K.ELITE, "iterations": K.ITERATIONS, "sd0": K.SD0, "sd_floor": K.SD_FLOOR,
                         "seed": K.SEED},
            "stock_days": [f"{lt.date} {lt.symbol}" for _, lt in trainset],
-           "history": res["history"], "design_check": check, "seconds": _time.perf_counter() - t0}
+           "history": res["history"], "design_check": check,
+           "seconds": evaluate.state["seconds"] + _time.perf_counter() - t0}
     C.write_json(TRAIN_DIR / "policy.json", out)
     write_training_summary(out)
+    CHECKPOINT.unlink(missing_ok=True)
     return out
 
 
@@ -404,8 +478,12 @@ def pool(cfgs: list[Path], out: Path, label: str) -> dict:
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if "--train" in argv:
-        train()
-        return 0
+        q = argparse.ArgumentParser(description="CEM training (resumable)")
+        q.add_argument("--train", action="store_true")
+        q.add_argument("--pause-file", default=None,
+                       help="stop at the next stock-day boundary when this file exists (exit 3; rerun to resume)")
+        a = q.parse_args(argv)
+        return 0 if train(Path(a.pause_file) if a.pause_file else None) is not None else 3
     if "--heldout" in argv:
         heldout()
         return 0
