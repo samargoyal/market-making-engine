@@ -402,6 +402,16 @@ def pass_rule(main: list[dict], reps: int, seed: int, level: float) -> dict:
     return out
 
 
+def secondary_bps(main: list[dict], reps: int, seed: int, level: float) -> dict:
+    """The secondary metric beside the dollar pass rule (user request of
+    2026-12-16, before any December run): CEM − OFF and CEM − placebo of net
+    PnL per traded notional (bps), paired per stock-day, cluster bootstrap
+    over stocks. Not part of the pass rule, not in the BH family."""
+    from universe_report import cluster_bootstrap  # noqa: E402 (same folder)
+    return {cond: cluster_bootstrap(main, key, reps=reps, seed=seed, level=level)
+            for cond, key in (("a", "vs_off_pnl_bps_of_notional"), ("b", "vs_placebo_pnl_bps_of_notional"))}
+
+
 def _mci(b: dict, spec: str = "+,.0f") -> str:
     if not b.get("n"):
         return "n/a"
@@ -423,20 +433,25 @@ def pool(cfgs: list[Path], out: Path, label: str) -> dict:
     nd = f"{len(days)} day{'s' if len(days) != 1 else ''}"
     pol = load_policy()
     pr = pass_rule(main, reps, seed, level)
-    res = {"label": label, "days": days, "theta": pol["theta"], "pass_rule": pr, "groups": {}}
+    sec = secondary_bps(main, reps, seed, level)
+    res = {"label": label, "days": days, "theta": pol["theta"], "pass_rule": pr, "secondary_bps": sec,
+           "groups": {}}
     lines = [f"# Cross-entropy policy-search maker ({label} ({nd}))", "",
              "Pre-registered in docs/02; `scripts/robustness/cem_maker.py`. A cross-entropy search over a "
              "six-parameter linear quoting policy, not deep RL, trained on 2019–20 only (AAPL, MSFT, FB, TSLA on "
              "three days). Learned theta: " + ", ".join(f"{x:+.3f}" for x in pol["theta"]) + f". Days: "
              f"{', '.join(days) or 'none'}.", "",
              "## Pass rule (fixed before any run; all but the stress case)", "",
-             "| condition | net PnL difference, $ per stock-day [95% CI] | one-sided p | holds |", "|---|---|---|---|",
+             "| condition | primary: net PnL difference, $ per stock-day [95% CI] | one-sided p | holds | "
+             "secondary: net PnL difference, bps of traded notional [95% CI] |", "|---|---|---|---|---|",
              f"| (a) CEM − OFF | {_mci(pr['a'])} | {C.num(pr['a']['p_one_sided'], '.4f')} | "
-             f"{'yes' if pr['a']['passes'] else 'no'} |",
+             f"{'yes' if pr['a']['passes'] else 'no'} | {_mci(sec['a'], '+.3f')} |",
              f"| (b) CEM − placebo | {_mci(pr['b'])} | {C.num(pr['b']['p_one_sided'], '.4f')} | "
-             f"{'yes' if pr['b']['passes'] else 'no'} |", "",
+             f"{'yes' if pr['b']['passes'] else 'no'} | {_mci(sec['b'], '+.3f')} |", "",
              f"**Outcome (raw): {pr['outcome']}.** The Benjamini–Hochberg correction over the December family is "
-             "applied once, at the freeze.", "", "## By tick group (beside the pass rule)", "",
+             "applied once, at the freeze. The bps column is secondary (added at the user's request on 2026-12-16, "
+             "before any December run): paired per stock-day like the primary, not part of the pass rule and not in "
+             "the family.", "", "## By tick group (beside the pass rule)", "",
              "| group | stock-days (stocks) | run | fills | net PnL ($) | net PnL (bps of notional) | realized (bps) "
              "| adverse / effective | inventory std | steps at cap |", "|---|---|---|---|---|---|---|---|---|---|"]
     subsets = [(g, [r for r in rows if r["group"] == g]) for g in GROUPS]

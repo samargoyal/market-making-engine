@@ -194,6 +194,22 @@ def test_pass_rule_and_outcomes():
     assert R.outcome(False, False) == "no evidence"
 
 
+def test_secondary_bps_is_the_mean_paired_difference():
+    """The secondary metric: CEM − OFF and CEM − placebo of net PnL per
+    traded notional, the mean of the per-stock-day differences."""
+    rows = fake_rows(200.0, 150.0)
+    for s, r in enumerate(rows):
+        r["off"]["pnl_bps_of_notional"] = -1.0
+        r["placebo"]["pnl_bps_of_notional"] = -0.5
+        r["cem"]["pnl_bps_of_notional"] = -1.0 + 0.1 * s
+    main = [R.flat(r) for r in rows]
+    sec = R.secondary_bps(main, 200, 0, 0.95)
+    n = len(rows)
+    assert sec["a"]["mean"] == pytest.approx(np.mean([0.1 * s for s in range(n)]))
+    assert sec["b"]["mean"] == pytest.approx(np.mean([-0.5 + 0.1 * s for s in range(n)]))
+    assert sec["a"]["ci"][0] <= sec["a"]["mean"] <= sec["a"]["ci"][1]
+
+
 def test_quotes_differ_counts_steps_nan_aware():
     a = pd.DataFrame({"bid": [1.0, math.nan, 2.0], "ask": [3.0, 3.0, math.nan]})
     b = pd.DataFrame({"bid": [1.0, math.nan, 2.01], "ask": [3.0, math.nan, math.nan]})

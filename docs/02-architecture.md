@@ -1150,6 +1150,21 @@ the Stage 4–5 options) and Stage 7.
   queue-priority quoting and Stage 8. The December data may be only one or
   two days by the freeze.
 
+**Stage 5 on the block, a secondary summary (added after the 2025-12-08
+results, user request of 2026-12-16):**
+- The primary stays the pre-declared mean over stock-days of each
+  stock-day's adverse selection / effective half-spread.
+- Beside it, labelled "secondary, added after the results": the ratio
+  of sums, Σ adverse selection / Σ effective half-spread over the group's
+  stock-days. Both are in bps of price, each stock-day counts once, and
+  runs are differenced with the same cluster bootstrap over stocks.
+  Renamed stocks take their list names, as in the universe report.
+- Also shown: the stock-day that moves the primary most, described only.
+- On 2025-12-08 that stock-day is CGNX: under the skew its effective
+  half-spread is close to 0.
+- The secondary is not a test, not a pass rule and not in any family.
+  It is in `scripts/robustness/stage5_secondary.py`.
+
 **Stage 6 within the block:**
 - Each December day after the first is a test day trained on the previous
   December day. The gaps are 1 to 4 trading days.
@@ -2564,6 +2579,22 @@ p).
   - the pool (`--pool`): `outputs/robustness/cem_maker_december`.
 - `policy.json` keeps every candidate's reward on every training
   stock-day, so the curve and the elites can be re-derived.
+- **User clarifications (2026-12-16, at the spec's approval, before any
+  December run):**
+  - **Units of the floor:** `theta` is in units of `h` (dimensionless),
+    and the 0.05 floor is on the search distribution's standard deviation
+    in those units. It is not dollars, and it does not bound the quoted
+    spread.
+    - On a one-cent stock with a one-tick spread, `h = $0.005`, so the
+      floor is `$0.00025`.
+    - The policy can quote at the touch there. At `theta_AS` with
+      `q = 0` it posts exactly the touch (mid 100.005 gives 100.00 /
+      100.01). A zero half-width rounds passively out to the touch.
+  - **Secondary metric:** beside the dollar pass rule, the pool reports
+    CEM − OFF and CEM − placebo of net PnL per traded notional (bps),
+    paired per stock-day, with the same cluster bootstrap. It is not part
+    of the pass rule and not in the Benjamini–Hochberg family
+    (`cem_maker.secondary_bps`).
 - **Resumable training (2026-12-16, after the spec's approval and before
   any CEM run; scheduling only, so a December day's chain never waits
   for the lock):**

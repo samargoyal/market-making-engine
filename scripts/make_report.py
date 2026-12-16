@@ -321,6 +321,7 @@ def blocks() -> dict[str, list[str]]:
         "cem_training": block_summary(ROB / "cem_maker_training" / "summary.md"),
         "cem_december": block_summary(ROB / "cem_maker_december" / "summary.md"),
         "signal_delay": block_summary(REPO_ROOT / "outputs" / "signal_delay" / "summary.md"),
+        "stage5_december": block_summary(ROB / "stage5_december_secondary" / "summary.md"),
         "mapping_change": block_lifted(ROB / "mapping_change" / "summary.md", "## The headline numbers"),
         "prereg_timeline": block_lifted(ROB / "prereg_timeline" / "summary.md", "## Timeline"),
     }

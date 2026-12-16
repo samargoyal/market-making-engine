@@ -1757,6 +1757,51 @@ day it comes from 2020-01-30, about six years earlier.
 | stress case (BYND) | 1 (1) | 1 / 1 | 0 | 0 | -9.33 [n/a, n/a] | +1.23 [n/a, n/a] | -12.65 [n/a, n/a] | 1 / 1 | 3 / 3 | 4 / 4 |
 <!-- /AUTO:recent -->
 
+### Stage 5 on December days: the pre-declared ratio, and a ratio of sums
+
+The primary stays the pre-declared measure: the mean over stock-days of
+each stock-day's adverse selection divided by its effective half-spread,
+compared per stock-day between runs. On 2025-12-08 one stock-day
+dominates that mean: CGNX, a small-tick stock.
+- **Near-zero denominator:** under the skew, CGNX's fills executed on
+  average almost exactly at the mid, so its effective half-spread is
+  close to 0 and its ratio is extreme. Its adverse selection itself is
+  ordinary.
+- **Why the fills sat at the mid:** the skew re-centres both quotes on the
+  microprice. Nothing stops a quote from sitting at or past the mid inside
+  a wide spread, because post-only binds only at the opposite touch.
+- **What it means for the primary:** a mean of per-stock-day ratios is
+  sensitive to any one stock-day with a near-zero effective half-spread.
+
+Beside the primary, labelled **secondary, added after the results** at
+the user's request, is a ratio of sums: total adverse selection over
+total effective half-spread across the stock-days (both in bps of price),
+compared between runs with the same cluster bootstrap. One near-zero
+denominator cannot dominate it. It was chosen after the primary's result
+was seen, so it is a description, not a test. The pre-declared reading
+is the primary's. The full Stage 5 table for December days is in
+`outputs/robustness/universe/summary.md`.
+
+<!-- AUTO:stage5_december -->
+**Primary (pre-declared in docs/02):** the mean over stock-days of each stock-day's adverse selection / effective half-spread, differenced per stock-day (as in the universe report's Stage 5 table). **Secondary, added after the results** (user request of 2026-12-16, after the 2025-12-08 results): the ratio of sums, Σ adverse selection / Σ effective half-spread over the group's stock-days (both in bps of price, each stock-day counting once), differenced between the two runs. Both use the same cluster bootstrap over stocks (2000 replicates, seed 0). Not a pass rule and not in any family. Days: 2025-12-08.
+
+| group | comparison | stock-days (stocks) | primary: mean of per-stock-day ratios [95% CI] | secondary (added after the results): ratio of sums [95% CI] | ratio of sums, run / base |
+|---|---|---|---|---|---|
+| large-tick | signal − placebo (the key comparison) | 16 (16) | +0.257 [-0.016, +0.581] | +0.098 [-0.209, +0.604] | 1.801 / 1.703 |
+| large-tick | signal − OFF | 16 (16) | +0.226 [-0.083, +0.554] | +0.054 [-0.279, +0.564] | 1.801 / 1.746 |
+| large-tick | placebo − OFF | 16 (16) | -0.030 [-0.125, +0.070] | -0.044 [-0.129, +0.036] | 1.703 / 1.746 |
+| small-tick | signal − placebo (the key comparison) | 25 (25) | -10.873 [-34.305, +1.299] | +1.694 [+0.458, +3.898] | 6.019 / 4.325 |
+| small-tick | signal − OFF | 25 (25) | -8.463 [-31.697, +3.425] | +3.870 [+2.768, +6.013] | 6.019 / 2.150 |
+| small-tick | placebo − OFF | 25 (25) | +2.410 [+1.669, +3.407] | +2.175 [+1.730, +2.736] | 4.325 / 2.150 |
+| all but the stress case | signal − placebo (the key comparison) | 41 (41) | -6.530 [-20.851, +0.867] | +0.472 [+0.044, +1.421] | 3.000 / 2.528 |
+| all but the stress case | signal − OFF | 41 (41) | -5.072 [-19.333, +2.290] | +1.032 [+0.367, +2.483] | 3.000 / 1.969 |
+| all but the stress case | placebo − OFF | 41 (41) | +1.458 [+0.873, +2.239] | +0.560 [+0.222, +1.257] | 2.528 / 1.969 |
+
+**The stock-day that moves the primary most** (signal − placebo, all but the stress case; descriptive): CGNX on 2025-12-08 (small-tick). Its per-stock-day ratio difference is -286.68. Its effective half-spread is +4.835 bps of price in OFF, -0.040 under the skew and +1.402 under the placebo; its adverse selection is +14.60, +11.16 and +7.60 bps. The mean over all 41 stock-days is -6.530; over the other 40, +0.474. A near-zero effective half-spread makes a per-stock-day ratio extreme whatever its adverse selection; the ratio of sums is not sensitive to one such stock-day.
+
+Full tables: `outputs/robustness/stage5_december_secondary/summary.md`.
+<!-- /AUTO:stage5_december -->
+
 ### Stage 6 within the block: day-to-day
 
 <!-- AUTO:stage6_december -->
@@ -2011,7 +2056,9 @@ SPY/QQQ move.
 - The input is the level-1 OFI over the last 5 s, divided by the median
   touch depth over the previous 300 s.
 - The reservation price moves by `beta · x · mid`, with `beta` fitted on
-  the previous sample day, as in Stage 8.
+  the previous sample day, as in Stage 8. On 2025-12-08 that day is
+  2020-01-30, about six years earlier (see Limitations); later December
+  days use the previous December day.
 - The placebo takes `x` and Stage 8's two selection conditions from 10
   minutes earlier. A variant uses both inputs (reported only).
 
@@ -2079,6 +2126,12 @@ It passes in a tick group if the mean net PnL per traded notional is
 above 0 with an interval excluding 0, over stock-days with at least 30
 round trips. The two group comparisons join the December family.
 
+**Every assumption favours the taker.** It trades at the displayed touch
+with zero latency, never walks the book, pays no taker fee, and its exit
+is not capped by the displayed size. A real taker would do worse. So a
+loss here is a strong result. A profit would have to survive those
+assumptions before it meant anything.
+
 ### Design data (2019–20; checks the mechanics, not evidence)
 
 <!-- AUTO:taker_design -->
@@ -2145,7 +2198,17 @@ value function.
 
 It passes only if it raises net dollar PnL per stock-day against both
 plain A–S (OFF) and the placebo, each with an interval excluding 0. The
-two conditions join the December family.
+two conditions join the December family. Beside the dollar primary, the
+same two differences are given in bps of traded notional, as a secondary
+metric outside the pass rule (added at the user's request before any
+December run).
+- **Units:** the six parameters are in units of the half-spread `h`,
+  and so is the search's standard-deviation floor. The floor keeps the
+  search's draws from collapsing onto one point. It does not bound the
+  quoted spread.
+- **Quoting at the touch:** on a one-cent stock with a one-tick spread,
+  the policy can still quote at the touch. At plain A–S with no inventory
+  it posts exactly the best bid and offer.
 
 ### Training (2019–20; design data, not evidence)
 
@@ -2293,7 +2356,13 @@ Every number in this report should be read with these limitations in mind.
     about deep RL in general.
 14. **The taker's trades are optimistic.** It trades at the displayed
     touch with zero latency, never walks the book, pays no taker fee, and
-    its exit is not capped by the displayed size.
+    its exit is not capped by the displayed size. So a loss is a strong
+    result, and a profit would not be.
+15. **Stage 8a's weight on the first December day is six years old.** On
+    2025-12-08, Stage 8a's `beta` (like Stage 8's) comes from 2020-01-30,
+    the previous sample day, as both specs fix. Later December days use
+    the previous December day. A result on 2025-12-08 may reflect a stale
+    weight as well as the input itself.
 
 ## Future work
 
