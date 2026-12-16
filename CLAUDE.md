@@ -252,7 +252,10 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
   data run on 2019 only (every mechanics check passes; Stage 8 step 1 on
   2019–20: 5-s hit rate 0.541 vs placebo 0.499), regression check passes.
   Both are evaluated ONLY on the December 2025 block, labelled
-  "preliminary (N days)" (`docs/07-roadmap.md`).
+  "preliminary (N days)" (`docs/07-roadmap.md`). First December day
+  (2025-12-08, 42 stock-days) run 2026-12-16 (7b0ce03): queue priority
+  passes (a) and fails (b); Stage 8 passes in no group. Their one-sided
+  p-values join the Benjamini–Hochberg family at the freeze.
 - **Informedness map** (descriptive, no strategy; spec pre-registered in
   docs/02). ✅ Run 2026-12-15 on the 8 days (381 stock-days, 4.7 million
   market orders). Market orders are informed on average (+3.07 / +2.02 bps
@@ -274,11 +277,14 @@ Follow `docs/07-roadmap.md`. Short version (Stages 4–7 are built from
     file was deleted before the decision, and it is not re-downloaded.
 - **Stage 5 signal delay** (descriptive, report only; spec pre-registered
   in docs/02 on 2026-12-15, after the Stage 5 results, at the user's
-  request; `mm_engine/signal_delay.py`, `scripts/signal_delay.py`). 🔶
-  Built and tested, not yet run. It measures the microprice signal's hit
-  rate and slope (next mid change, 1 s, 5 s) when acted on 0, 1, 10 or
-  100 ms after the book changes, on the 2019–20 universe. It runs under
-  the lock after the December chain. No strategy changes on its result.
+  request; `mm_engine/signal_delay.py`, `scripts/signal_delay.py`). ✅
+  Run 2026-12-16 on the 8 days (387 stock-days; 4b73949). It measures the
+  microprice signal's hit rate and slope (next mid change, 1 s, 5 s) when
+  acted on 0, 1, 10 or 100 ms after the book changes. Reading
+  (pre-declared): it still predicts at every delay, and every delay costs
+  predictive power, most of it by 1 ms (54–60% of the 0 ms edge left at
+  1 ms, 32–42% at 100 ms, all but the stress case); small-tick stocks lose
+  more. No strategy changes on its result.
 - **Pre-submission plan (2026-12-15, user decision; `docs/07-roadmap.md`):**
   future-work items built before submission, order 0 → 1a → 1b → 2 → 4 → 3,
   each spec in docs/02 before any run, OFF by default, designed on 2019–20

@@ -55,7 +55,7 @@ December results, in one or two sentences, after the freeze).
 | The Avellaneda–Stoikov paper's own tests? | Reproduced in the paper's world; on real data its fill assumption is what fails. | [A–S checks](#the-avellanedastoikov-paper-checks-as-1-to-as-3) |
 | Which market orders are informed? | Larger orders, sweeps and the open; not high VPIN. | [Informedness](#the-informedness-map-descriptive-no-strategy) |
 | December 2025: queue priority, Stage 8, 8a, 8b, the taker, cancels and joins, the learned maker | PLACEHOLDER (after the freeze) | [Part III](#recent-era-december-2025-preliminary) |
-| The signal acted on 1 to 100 ms late | PLACEHOLDER (after the run) | [Stage 5](#the-signal-acted-on-late-signal-delay-descriptive-added-after-the-stage-5-results) |
+| The signal acted on 1 to 100 ms late | It still predicts, but every delay costs predictive power, most of it in the first millisecond. | [Stage 5](#the-signal-acted-on-late-signal-delay-descriptive-added-after-the-stage-5-results) |
 
 ![Each option's pre-declared comparison with its 95% interval](figures/stage_effects.png)
 
@@ -854,11 +854,215 @@ the maker acts on it 0, 1, 10 or 100 ms after the book changes, on the
 the mid change 1 s and 5 s ahead.
 
 <!-- AUTO:signal_delay -->
-_Pending._
+Pre-registered in docs/02 on 2026-12-15, before any run, and added after the Stage 5 results. The 2019–20 top-50 universe on 8 days (2019-01-30, 2019-03-27, 2019-07-30, 2019-08-30, 2019-10-18, 2019-10-30, 2019-12-30, 2020-01-30): 387 stock-days. A decision point is a timestamp at which the signal (microprice − mid) changes, taken after the whole same-timestamp batch. The participant acts d later on the signal it saw. Each target is measured from the mid in effect at the action time, using only later events: the next mid change, and the mid change over 1 s and 5 s. Hit rate = share of points where the target has the signal's sign (both non-zero); slope = OLS slope of the target on the signal. Placebo = the signal 10 min earlier; edge = signal − placebo on the placebo's points. Each stock-day counts equally; 95% cluster-bootstrap intervals over stocks (2000 reps, seed 0).
+
+**No strategy, quoting rule or parameter changes on this result.** The engine's default latency stays zero.
+
+#### Reading (fixed in docs/02)
+
+At delay d the signal **still predicts** a target if the interval of the hit-rate edge lies above 0. The delay **costs predictive power** if the interval of hit(d) − hit(0) lies below 0. 'Edge left' = mean edge(d) / mean edge(0), a point value. Many intervals are read at the 95% level, so a few may cross by chance; the pattern across delays is what is read.
+
+| group | target | delay | hit-rate edge [95% CI] | still predicts | edge left | hit(d) − hit(0) [95% CI] | delay costs |
+|---|---|---|---|---|---|---|---|
+| large-tick | next mid change | 0 ms | +0.147 [+0.141, +0.152] | yes | 100% |  |  |
+| large-tick | next mid change | 1 ms | +0.084 [+0.078, +0.090] | yes | 57% | -0.063 [-0.067, -0.059] | yes |
+| large-tick | next mid change | 10 ms | +0.064 [+0.058, +0.070] | yes | 44% | -0.082 [-0.087, -0.076] | yes |
+| large-tick | next mid change | 100 ms | +0.052 [+0.046, +0.058] | yes | 35% | -0.094 [-0.100, -0.087] | yes |
+| large-tick | 1 s | 0 ms | +0.221 [+0.196, +0.243] | yes | 100% |  |  |
+| large-tick | 1 s | 1 ms | +0.134 [+0.116, +0.153] | yes | 61% | -0.087 [-0.096, -0.076] | yes |
+| large-tick | 1 s | 10 ms | +0.106 [+0.088, +0.124] | yes | 48% | -0.114 [-0.125, -0.102] | yes |
+| large-tick | 1 s | 100 ms | +0.090 [+0.072, +0.109] | yes | 41% | -0.129 [-0.139, -0.118] | yes |
+| large-tick | 5 s | 0 ms | +0.148 [+0.124, +0.169] | yes | 100% |  |  |
+| large-tick | 5 s | 1 ms | +0.092 [+0.077, +0.108] | yes | 62% | -0.055 [-0.063, -0.046] | yes |
+| large-tick | 5 s | 10 ms | +0.077 [+0.062, +0.091] | yes | 52% | -0.070 [-0.079, -0.059] | yes |
+| large-tick | 5 s | 100 ms | +0.067 [+0.053, +0.082] | yes | 45% | -0.079 [-0.088, -0.068] | yes |
+| small-tick | next mid change | 0 ms | +0.096 [+0.088, +0.104] | yes | 100% |  |  |
+| small-tick | next mid change | 1 ms | +0.049 [+0.044, +0.052] | yes | 51% | -0.047 [-0.052, -0.041] | yes |
+| small-tick | next mid change | 10 ms | +0.035 [+0.032, +0.038] | yes | 36% | -0.059 [-0.066, -0.052] | yes |
+| small-tick | next mid change | 100 ms | +0.026 [+0.023, +0.029] | yes | 27% | -0.068 [-0.075, -0.061] | yes |
+| small-tick | 1 s | 0 ms | +0.098 [+0.086, +0.109] | yes | 100% |  |  |
+| small-tick | 1 s | 1 ms | +0.050 [+0.044, +0.055] | yes | 51% | -0.047 [-0.053, -0.041] | yes |
+| small-tick | 1 s | 10 ms | +0.037 [+0.033, +0.041] | yes | 37% | -0.058 [-0.067, -0.050] | yes |
+| small-tick | 1 s | 100 ms | +0.028 [+0.024, +0.032] | yes | 29% | -0.066 [-0.074, -0.058] | yes |
+| small-tick | 5 s | 0 ms | +0.061 [+0.053, +0.069] | yes | 100% |  |  |
+| small-tick | 5 s | 1 ms | +0.034 [+0.029, +0.038] | yes | 55% | -0.027 [-0.031, -0.022] | yes |
+| small-tick | 5 s | 10 ms | +0.026 [+0.023, +0.030] | yes | 43% | -0.033 [-0.038, -0.028] | yes |
+| small-tick | 5 s | 100 ms | +0.021 [+0.018, +0.025] | yes | 35% | -0.038 [-0.043, -0.032] | yes |
+| all but the stress case | next mid change | 0 ms | +0.121 [+0.112, +0.130] | yes | 100% |  |  |
+| all but the stress case | next mid change | 1 ms | +0.066 [+0.060, +0.072] | yes | 54% | -0.055 [-0.059, -0.050] | yes |
+| all but the stress case | next mid change | 10 ms | +0.049 [+0.044, +0.054] | yes | 41% | -0.070 [-0.076, -0.064] | yes |
+| all but the stress case | next mid change | 100 ms | +0.038 [+0.034, +0.043] | yes | 32% | -0.080 [-0.087, -0.074] | yes |
+| all but the stress case | 1 s | 0 ms | +0.157 [+0.137, +0.179] | yes | 100% |  |  |
+| all but the stress case | 1 s | 1 ms | +0.090 [+0.076, +0.105] | yes | 57% | -0.066 [-0.074, -0.058] | yes |
+| all but the stress case | 1 s | 10 ms | +0.070 [+0.058, +0.083] | yes | 44% | -0.085 [-0.096, -0.075] | yes |
+| all but the stress case | 1 s | 100 ms | +0.058 [+0.047, +0.071] | yes | 37% | -0.096 [-0.108, -0.086] | yes |
+| all but the stress case | 5 s | 0 ms | +0.103 [+0.088, +0.120] | yes | 100% |  |  |
+| all but the stress case | 5 s | 1 ms | +0.062 [+0.052, +0.073] | yes | 60% | -0.040 [-0.047, -0.034] | yes |
+| all but the stress case | 5 s | 10 ms | +0.051 [+0.042, +0.061] | yes | 49% | -0.051 [-0.059, -0.043] | yes |
+| all but the stress case | 5 s | 100 ms | +0.043 [+0.035, +0.053] | yes | 42% | -0.057 [-0.066, -0.050] | yes |
+
+#### The mid had already changed during the delay (reported only; not part of any reading)
+
+Share of decision points whose first mid change after u came in (u, u + d]: the move happened before the participant could act (counted even if the mid moved back by u + d; 0 at 0 ms by construction). Means over stock-days with 95% cluster-bootstrap intervals over stocks. Added at spec approval (docs/02).
+
+| group | stock-days | 0 ms | 1 ms | 10 ms | 100 ms |
+|---|---|---|---|---|---|
+| large-tick | 184 | 0.0% [0.0%, 0.0%] | 20.7% [19.2%, 22.0%] | 27.3% [25.0%, 29.5%] | 34.7% [31.2%, 38.5%] |
+| small-tick | 197 | 0.0% [0.0%, 0.0%] | 33.0% [30.9%, 35.4%] | 44.5% [42.0%, 47.1%] | 55.1% [51.9%, 58.5%] |
+| all but the stress case | 381 | 0.0% [0.0%, 0.0%] | 27.1% [24.9%, 29.1%] | 36.2% [33.4%, 39.0%] | 45.3% [41.6%, 48.7%] |
+| stress case (BYND) | 6 | 0.0% | 32.2% | 50.7% | 60.7% |
+
+#### large-tick
+
+184 stock-days of 31 stocks, 86,441,089 decision points. Median time from a decision point to the next mid change: 3.383 [1.586, 5.839] s (mean of the stock-days' medians).
+
+**next mid change**
+
+| delay | hit rate [95% CI] | slope [95% CI] | placebo hit rate | placebo slope | hit-rate edge [95% CI] | slope edge [95% CI] | hit(d) − hit(0) [95% CI] | slope(d) − slope(0) [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| 0 ms | 0.648 [0.643, 0.652] | 0.497 [0.457, 0.534] | 0.502 [0.500, 0.504] | 0.002 [-0.003, 0.006] | +0.147 [+0.141, +0.152] | +0.554 [+0.521, +0.586] |  |  |
+| 1 ms | 0.585 [0.579, 0.590] | 0.263 [0.230, 0.296] | 0.502 [0.500, 0.504] | 0.001 [-0.003, 0.007] | +0.084 [+0.078, +0.090] | +0.294 [+0.264, +0.324] | -0.063 [-0.067, -0.059] | -0.234 [-0.245, -0.220] |
+| 10 ms | 0.566 [0.560, 0.571] | 0.199 [0.170, 0.228] | 0.503 [0.501, 0.505] | 0.003 [-0.002, 0.008] | +0.064 [+0.058, +0.070] | +0.222 [+0.194, +0.248] | -0.082 [-0.087, -0.076] | -0.297 [-0.313, -0.278] |
+| 100 ms | 0.554 [0.548, 0.560] | 0.161 [0.135, 0.186] | 0.503 [0.501, 0.505] | 0.003 [-0.002, 0.008] | +0.052 [+0.046, +0.058] | +0.181 [+0.155, +0.207] | -0.094 [-0.100, -0.087] | -0.336 [-0.359, -0.310] |
+
+**1 s**
+
+| delay | hit rate [95% CI] | slope [95% CI] | placebo hit rate | placebo slope | hit-rate edge [95% CI] | slope edge [95% CI] | hit(d) − hit(0) [95% CI] | slope(d) − slope(0) [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| 0 ms | 0.712 [0.688, 0.733] | 0.592 [0.533, 0.650] | 0.497 [0.495, 0.500] | -0.001 [-0.009, 0.006] | +0.221 [+0.196, +0.243] | +0.655 [+0.606, +0.707] |  |  |
+| 1 ms | 0.625 [0.608, 0.644] | 0.269 [0.225, 0.315] | 0.497 [0.493, 0.500] | -0.002 [-0.010, 0.006] | +0.134 [+0.116, +0.153] | +0.295 [+0.254, +0.339] | -0.087 [-0.096, -0.076] | -0.323 [-0.344, -0.301] |
+| 10 ms | 0.599 [0.583, 0.615] | 0.182 [0.150, 0.217] | 0.498 [0.493, 0.502] | -0.001 [-0.008, 0.006] | +0.106 [+0.088, +0.124] | +0.196 [+0.164, +0.230] | -0.114 [-0.125, -0.102] | -0.410 [-0.438, -0.378] |
+| 100 ms | 0.583 [0.568, 0.599] | 0.127 [0.106, 0.150] | 0.498 [0.494, 0.502] | 0.000 [-0.007, 0.007] | +0.090 [+0.072, +0.109] | +0.137 [+0.115, +0.160] | -0.129 [-0.139, -0.118] | -0.465 [-0.502, -0.425] |
+
+**5 s**
+
+| delay | hit rate [95% CI] | slope [95% CI] | placebo hit rate | placebo slope | hit-rate edge [95% CI] | slope edge [95% CI] | hit(d) − hit(0) [95% CI] | slope(d) − slope(0) [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| 0 ms | 0.642 [0.620, 0.661] | 0.694 [0.623, 0.765] | 0.498 [0.496, 0.500] | 0.009 [-0.007, 0.023] | +0.148 [+0.124, +0.169] | +0.755 [+0.692, +0.821] |  |  |
+| 1 ms | 0.587 [0.572, 0.600] | 0.371 [0.315, 0.430] | 0.498 [0.495, 0.501] | 0.009 [-0.007, 0.023] | +0.092 [+0.077, +0.108] | +0.394 [+0.339, +0.453] | -0.055 [-0.063, -0.046] | -0.323 [-0.344, -0.301] |
+| 10 ms | 0.572 [0.559, 0.584] | 0.284 [0.240, 0.333] | 0.499 [0.495, 0.502] | 0.010 [-0.005, 0.024] | +0.077 [+0.062, +0.091] | +0.295 [+0.250, +0.342] | -0.070 [-0.079, -0.059] | -0.410 [-0.439, -0.378] |
+| 100 ms | 0.563 [0.550, 0.575] | 0.225 [0.192, 0.263] | 0.499 [0.496, 0.502] | 0.011 [-0.004, 0.024] | +0.067 [+0.053, +0.082] | +0.232 [+0.197, +0.270] | -0.079 [-0.088, -0.068] | -0.468 [-0.507, -0.427] |
+
+#### small-tick
+
+197 stock-days of 33 stocks, 25,465,572 decision points. Median time from a decision point to the next mid change: 0.142 [0.087, 0.210] s (mean of the stock-days' medians).
+
+**next mid change**
+
+| delay | hit rate [95% CI] | slope [95% CI] | placebo hit rate | placebo slope | hit-rate edge [95% CI] | slope edge [95% CI] | hit(d) − hit(0) [95% CI] | slope(d) − slope(0) [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| 0 ms | 0.595 [0.587, 0.602] | 0.104 [0.088, 0.121] | 0.500 [0.498, 0.501] | -0.001 [-0.002, 0.001] | +0.096 [+0.088, +0.104] | +0.121 [+0.104, +0.140] |  |  |
+| 1 ms | 0.548 [0.545, 0.551] | 0.060 [0.049, 0.072] | 0.500 [0.499, 0.502] | -0.000 [-0.002, 0.001] | +0.049 [+0.044, +0.052] | +0.068 [+0.058, +0.080] | -0.047 [-0.052, -0.041] | -0.044 [-0.053, -0.036] |
+| 10 ms | 0.536 [0.533, 0.538] | 0.048 [0.039, 0.059] | 0.501 [0.500, 0.502] | -0.000 [-0.004, 0.003] | +0.035 [+0.032, +0.038] | +0.055 [+0.046, +0.067] | -0.059 [-0.066, -0.052] | -0.056 [-0.067, -0.046] |
+| 100 ms | 0.527 [0.524, 0.530] | 0.033 [0.024, 0.045] | 0.501 [0.500, 0.503] | 0.000 [-0.004, 0.004] | +0.026 [+0.023, +0.029] | +0.041 [+0.031, +0.054] | -0.068 [-0.075, -0.061] | -0.070 [-0.084, -0.058] |
+
+**1 s**
+
+| delay | hit rate [95% CI] | slope [95% CI] | placebo hit rate | placebo slope | hit-rate edge [95% CI] | slope edge [95% CI] | hit(d) − hit(0) [95% CI] | slope(d) − slope(0) [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| 0 ms | 0.594 [0.584, 0.605] | 0.144 [0.126, 0.164] | 0.498 [0.496, 0.500] | -0.001 [-0.005, 0.002] | +0.098 [+0.086, +0.109] | +0.164 [+0.145, +0.185] |  |  |
+| 1 ms | 0.547 [0.542, 0.552] | 0.074 [0.062, 0.086] | 0.499 [0.497, 0.500] | 0.000 [-0.003, 0.004] | +0.050 [+0.044, +0.055] | +0.079 [+0.069, +0.089] | -0.047 [-0.053, -0.041] | -0.070 [-0.081, -0.060] |
+| 10 ms | 0.536 [0.532, 0.540] | 0.054 [0.045, 0.065] | 0.500 [0.499, 0.501] | -0.000 [-0.003, 0.003] | +0.037 [+0.033, +0.041] | +0.058 [+0.050, +0.065] | -0.058 [-0.067, -0.050] | -0.090 [-0.105, -0.077] |
+| 100 ms | 0.528 [0.524, 0.532] | 0.034 [0.027, 0.040] | 0.501 [0.499, 0.502] | -0.001 [-0.004, 0.003] | +0.028 [+0.024, +0.032] | +0.039 [+0.032, +0.045] | -0.066 [-0.074, -0.058] | -0.110 [-0.128, -0.095] |
+
+**5 s**
+
+| delay | hit rate [95% CI] | slope [95% CI] | placebo hit rate | placebo slope | hit-rate edge [95% CI] | slope edge [95% CI] | hit(d) − hit(0) [95% CI] | slope(d) − slope(0) [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| 0 ms | 0.559 [0.551, 0.567] | 0.182 [0.158, 0.209] | 0.499 [0.496, 0.501] | 0.004 [-0.008, 0.016] | +0.061 [+0.053, +0.069] | +0.194 [+0.176, +0.214] |  |  |
+| 1 ms | 0.532 [0.528, 0.537] | 0.112 [0.093, 0.131] | 0.499 [0.497, 0.501] | 0.006 [-0.006, 0.018] | +0.034 [+0.029, +0.038] | +0.109 [+0.098, +0.121] | -0.027 [-0.031, -0.022] | -0.070 [-0.081, -0.060] |
+| 10 ms | 0.526 [0.523, 0.529] | 0.090 [0.075, 0.106] | 0.500 [0.497, 0.502] | 0.005 [-0.006, 0.018] | +0.026 [+0.023, +0.030] | +0.087 [+0.077, +0.098] | -0.033 [-0.038, -0.028] | -0.091 [-0.107, -0.078] |
+| 100 ms | 0.521 [0.518, 0.525] | 0.069 [0.055, 0.083] | 0.500 [0.498, 0.503] | 0.005 [-0.007, 0.017] | +0.021 [+0.018, +0.025] | +0.067 [+0.055, +0.079] | -0.038 [-0.043, -0.032] | -0.113 [-0.131, -0.097] |
+
+#### all but the stress case
+
+381 stock-days of 49 stocks, 111,906,661 decision points. Median time from a decision point to the next mid change: 1.707 [0.762, 3.091] s (mean of the stock-days' medians).
+
+**next mid change**
+
+| delay | hit rate [95% CI] | slope [95% CI] | placebo hit rate | placebo slope | hit-rate edge [95% CI] | slope edge [95% CI] | hit(d) − hit(0) [95% CI] | slope(d) − slope(0) [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| 0 ms | 0.620 [0.612, 0.629] | 0.293 [0.238, 0.349] | 0.501 [0.500, 0.502] | 0.001 [-0.002, 0.003] | +0.121 [+0.112, +0.130] | +0.330 [+0.270, +0.390] |  |  |
+| 1 ms | 0.566 [0.560, 0.571] | 0.158 [0.127, 0.190] | 0.501 [0.500, 0.502] | 0.001 [-0.002, 0.003] | +0.066 [+0.060, +0.072] | +0.177 [+0.145, +0.211] | -0.055 [-0.059, -0.050] | -0.135 [-0.162, -0.110] |
+| 10 ms | 0.550 [0.546, 0.555] | 0.121 [0.097, 0.146] | 0.502 [0.501, 0.503] | 0.001 [-0.002, 0.004] | +0.049 [+0.044, +0.054] | +0.136 [+0.110, +0.162] | -0.070 [-0.076, -0.064] | -0.172 [-0.206, -0.140] |
+| 100 ms | 0.540 [0.535, 0.545] | 0.095 [0.074, 0.117] | 0.502 [0.501, 0.503] | 0.001 [-0.002, 0.004] | +0.038 [+0.034, +0.043] | +0.109 [+0.086, +0.132] | -0.080 [-0.087, -0.074] | -0.199 [-0.237, -0.162] |
+
+**1 s**
+
+| delay | hit rate [95% CI] | slope [95% CI] | placebo hit rate | placebo slope | hit-rate edge [95% CI] | slope edge [95% CI] | hit(d) − hit(0) [95% CI] | slope(d) − slope(0) [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| 0 ms | 0.651 [0.632, 0.672] | 0.360 [0.296, 0.427] | 0.498 [0.496, 0.499] | -0.001 [-0.006, 0.003] | +0.157 [+0.137, +0.179] | +0.401 [+0.333, +0.470] |  |  |
+| 1 ms | 0.585 [0.572, 0.599] | 0.168 [0.137, 0.204] | 0.498 [0.496, 0.500] | -0.001 [-0.005, 0.003] | +0.090 [+0.076, +0.105] | +0.183 [+0.152, +0.219] | -0.066 [-0.074, -0.058] | -0.192 [-0.227, -0.157] |
+| 10 ms | 0.566 [0.555, 0.578] | 0.116 [0.094, 0.141] | 0.499 [0.496, 0.501] | -0.001 [-0.005, 0.003] | +0.070 [+0.058, +0.083] | +0.125 [+0.103, +0.150] | -0.085 [-0.096, -0.075] | -0.244 [-0.290, -0.198] |
+| 100 ms | 0.555 [0.545, 0.566] | 0.079 [0.063, 0.095] | 0.499 [0.497, 0.502] | -0.000 [-0.004, 0.004] | +0.058 [+0.047, +0.071] | +0.086 [+0.071, +0.103] | -0.096 [-0.108, -0.086] | -0.282 [-0.333, -0.231] |
+
+**5 s**
+
+| delay | hit rate [95% CI] | slope [95% CI] | placebo hit rate | placebo slope | hit-rate edge [95% CI] | slope edge [95% CI] | hit(d) − hit(0) [95% CI] | slope(d) − slope(0) [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| 0 ms | 0.599 [0.584, 0.615] | 0.429 [0.356, 0.506] | 0.498 [0.497, 0.500] | 0.006 [-0.004, 0.016] | +0.103 [+0.088, +0.120] | +0.465 [+0.388, +0.546] |  |  |
+| 1 ms | 0.559 [0.549, 0.569] | 0.237 [0.195, 0.284] | 0.499 [0.497, 0.501] | 0.007 [-0.003, 0.017] | +0.062 [+0.052, +0.073] | +0.247 [+0.205, +0.294] | -0.040 [-0.047, -0.034] | -0.192 [-0.228, -0.157] |
+| 10 ms | 0.548 [0.540, 0.557] | 0.184 [0.151, 0.220] | 0.499 [0.497, 0.501] | 0.008 [-0.003, 0.017] | +0.051 [+0.042, +0.061] | +0.188 [+0.156, +0.223] | -0.051 [-0.059, -0.043] | -0.245 [-0.291, -0.200] |
+| 100 ms | 0.541 [0.534, 0.550] | 0.144 [0.118, 0.173] | 0.500 [0.497, 0.502] | 0.008 [-0.002, 0.017] | +0.043 [+0.035, +0.053] | +0.147 [+0.121, +0.176] | -0.057 [-0.066, -0.050] | -0.285 [-0.336, -0.234] |
+
+#### stress case (BYND)
+
+6 stock-days of 1 stocks, 318,564 decision points. Median time from a decision point to the next mid change: 0.018 s (mean of the stock-days' medians).
+
+**next mid change**
+
+| delay | hit rate [95% CI] | slope [95% CI] | placebo hit rate | placebo slope | hit-rate edge [95% CI] | slope edge [95% CI] | hit(d) − hit(0) [95% CI] | slope(d) − slope(0) [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| 0 ms | 0.560 | 0.039 | 0.499 | -0.000 | +0.062 | +0.033 |  |  |
+| 1 ms | 0.538 | 0.025 | 0.499 | -0.002 | +0.039 | +0.024 | -0.022 | -0.013 |
+| 10 ms | 0.533 | 0.028 | 0.501 | -0.005 | +0.032 | +0.031 | -0.027 | -0.011 |
+| 100 ms | 0.520 | 0.016 | 0.501 | -0.000 | +0.019 | +0.013 | -0.040 | -0.022 |
+
+**1 s**
+
+| delay | hit rate [95% CI] | slope [95% CI] | placebo hit rate | placebo slope | hit-rate edge [95% CI] | slope edge [95% CI] | hit(d) − hit(0) [95% CI] | slope(d) − slope(0) [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| 0 ms | 0.565 | 0.098 | 0.506 | -0.009 | +0.063 | +0.070 |  |  |
+| 1 ms | 0.541 | 0.072 | 0.510 | -0.008 | +0.036 | +0.044 | -0.023 | -0.026 |
+| 10 ms | 0.536 | 0.062 | 0.513 | -0.009 | +0.027 | +0.041 | -0.029 | -0.035 |
+| 100 ms | 0.521 | 0.040 | 0.512 | -0.008 | +0.014 | +0.023 | -0.044 | -0.058 |
+
+**5 s**
+
+| delay | hit rate [95% CI] | slope [95% CI] | placebo hit rate | placebo slope | hit-rate edge [95% CI] | slope edge [95% CI] | hit(d) − hit(0) [95% CI] | slope(d) − slope(0) [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| 0 ms | 0.540 | 0.124 | 0.493 | -0.043 | +0.050 | +0.119 |  |  |
+| 1 ms | 0.528 | 0.099 | 0.493 | -0.044 | +0.037 | +0.095 | -0.012 | -0.025 |
+| 10 ms | 0.524 | 0.090 | 0.495 | -0.044 | +0.031 | +0.091 | -0.017 | -0.034 |
+| 100 ms | 0.517 | 0.068 | 0.493 | -0.043 | +0.027 | +0.077 | -0.023 | -0.056 |
+
+Full tables: `outputs/signal_delay/summary.md`.
 <!-- /AUTO:signal_delay -->
 
-**Reading:** PLACEHOLDER (signal-delay results: write after the run;
-descriptive only).
+**Reading (the rule fixed in docs/02; descriptive):**
+- **Still predicts:** in every group, for every target and every delay up
+  to 100 ms, the hit-rate edge's interval lies above 0.
+- **The delay costs predictive power:** at every delay, the interval of
+  hit(d) − hit(0) lies below 0. This holds in every group and for every
+  target, so the pattern is not a few cells crossing by chance.
+- **Most of the loss comes in the first millisecond:** for every group
+  and target, most of the loss seen at 100 ms has already happened at 1 ms.
+  The edge keeps shrinking from 1 to 100 ms, but slowly.
+- **Small-tick stocks lose more:** they keep a smaller share of their edge
+  than large-tick stocks. Their mid changes far more often: the median
+  wait for the next change is a fraction of a second there, against
+  seconds on large-tick stocks.
+- **Why, in part (reported only, not part of the reading):** in a
+  sizeable share of decision points the mid had already moved within the
+  delay. That share is larger on small-tick stocks and grows with the
+  delay.
+- **The stress case (BYND)** shows the same pattern, without intervals.
+
+So the signal's edge is real, but much of it lives in the first
+millisecond after the book changes. The Stage 5 skew used the signal with
+zero latency and still did not improve the fills. Any real latency leaves
+it a weaker signal to act on. No strategy, quoting rule or parameter
+changes on this result, and the engine's default latency stays zero.
 
 ## Stage 6: walk-forward (parameters fixed in advance from an earlier day)
 
@@ -2219,11 +2423,11 @@ For each pre-registered stage or test: the commits that fixed its spec in docs/0
 | Stage 7: square-root-law and propagator unwind cost | `0727eee` 2026-12-14 23:24; `795d39b` 2026-12-14 23:33; `706ba14` 2026-12-14 23:43 | `f3274a1` 2026-12-15 00:50; `eeba520` 2026-12-15 10:28 | 795d39b: approval; 706ba14: clarifications; results: 7 days, then 8 |
 | A–S paper checks AS-1 to AS-3 | `706ba14` 2026-12-14 23:43; `9129fb8` 2026-12-15 00:22 | `cb27e5f` 2026-12-15 01:10 | 9129fb8: the paper's parameter list quoted |
 | Informedness map (descriptive) | `83cae5d` 2026-12-15 00:06; `9129fb8` 2026-12-15 00:22 | `eeba520` 2026-12-15 10:28 | 9129fb8: Benjamini–Hochberg added; e7b3a84 added a post-hoc PIN check after a first run had stopped part-way |
-| Queue-priority-aware quoting (evaluated on December 2025 only) | `0727eee` 2026-12-14 23:24; `795d39b` 2026-12-14 23:33 | pending | design data on 2019 (bc709e7) checks the mechanics only |
-| Stage 8: profitability attempt (evaluated on December 2025 only) | `c4b0b62` 2026-12-14 23:28; `795d39b` 2026-12-14 23:33 | pending | design data on 2019–20 (aafaef0) checks the mechanics only |
-| December 2025 block (preliminary) | `0727eee` 2026-12-14 23:24; `795d39b` 2026-12-14 23:33 | pending |  |
+| Queue-priority-aware quoting (evaluated on December 2025 only) | `0727eee` 2026-12-14 23:24; `795d39b` 2026-12-14 23:33 | `7b0ce03` 2026-12-16 07:24 | design data on 2019 (bc709e7) checks the mechanics only; first December results: 2025-12-08 |
+| Stage 8: profitability attempt (evaluated on December 2025 only) | `c4b0b62` 2026-12-14 23:28; `795d39b` 2026-12-14 23:33 | `7b0ce03` 2026-12-16 07:24 | design data on 2019–20 (aafaef0) checks the mechanics only; first December results: 2025-12-08 |
+| December 2025 block (preliminary) | `0727eee` 2026-12-14 23:24; `795d39b` 2026-12-14 23:33 | `7b0ce03` 2026-12-16 07:24 | first results: 2025-12-08; later days added as they are converted |
 | Data rule: VXXB mapped to VXX on 2019-03-27 | `29ff692` 2026-12-15 13:23; `9891e34` 2026-12-15 13:32 | `f8b3fd4` 2026-12-15 13:56 | 29ff692: the rule (VXXB first not mapped); 9891e34: the mapping decision, before any rerun |
-| Stage 5 signal delay (after the Stage 5 results; descriptive) | `8ef631e` 2026-12-15 17:17; `2d3935e` 2026-12-15 17:58 | pending | 2d3935e: approval; the share moved during the delay shown as its own table (reported only) |
+| Stage 5 signal delay (after the Stage 5 results; descriptive) | `8ef631e` 2026-12-15 17:17; `2d3935e` 2026-12-15 17:58 | `4b73949` 2026-12-16 07:31 | 2d3935e: approval; the share moved during the delay shown as its own table (reported only) |
 | December strategy tests: one Benjamini–Hochberg correction over every December pass comparison | `64978d6` 2026-12-15 23:53 | pending | before any December result; covers queue priority, Stage 8 and each new December strategy; computed once at the freeze (end of 2026-12-18) |
 | Stage 8a: order-flow imbalance (OFI) as the fair value (evaluated on December 2025 only) | `143578e` 2026-12-15 23:56 | pending | code 399d6f9; design data on 2019–20 checks the mechanics only |
 | Stage 8b: Hawkes and book-shock stay-out (evaluated on December 2025 only) | `db8a2c1` 2026-12-16 00:06 | pending | code 622b2ea; design data on 2019–20 checks the mechanics only |

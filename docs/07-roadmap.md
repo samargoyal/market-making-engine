@@ -497,8 +497,13 @@ intervals".
    change and over 1 s / 5 s when acted on 0, 1, 10 or 100 ms after the
    book changes, on the 2019–20 universe, against step 1's 10-minute
    placebo. No strategy changes on its result.
-   - 🔶 Built and tested (`scripts/signal_delay.py`); runs after the
-     December chain, under the lock.
+   - ✅ Run 2026-12-16 on all 8 days (387 stock-days; results 4b73949).
+     Reading (pre-declared): the signal still predicts at every delay, in
+     every group and for every target. Every delay costs predictive power,
+     most of it by 1 ms (54–60% of the 0 ms edge left at 1 ms; 32–42% at
+     100 ms, all but the stress case). Small-tick stocks lose more. The mid
+     had already moved within 1 ms in 27% of decision points (reported
+     only). No strategy changes.
 5. **Stage 8: profitability attempt, pure market making, no rebates or fee
    income.** Three components, all fixed in docs/02 and designed on
    2019–20 only:

@@ -81,6 +81,7 @@ numbers are in the report.
 | Square-root-law and propagator unwind (Stage 7) | 2019–20, top 50 | Net PnL lower, by little. |
 | The Avellaneda–Stoikov paper's own tests (AS-1 to AS-3) | the paper's world, then real data | Reproduced; on real data its fill assumption fails. |
 | Informedness of market orders (descriptive) | 2019–20, top 50 | Larger orders, sweeps and the open are more informed. |
+| The microprice signal acted on 1 to 100 ms late (descriptive) | 2019–20, top 50 | It still predicts, but every delay costs predictive power, most of it in the first millisecond. |
 | Queue priority, Stage 8 (cross-asset fair value, selective quoting), Stage 8a (OFI), Stage 8b (Hawkes and shock stay-out), a taker on extreme imbalance, imbalance-timed cancels and new-level joins, a cross-entropy policy-search maker (not deep RL) | December 2025 only (held out) | PLACEHOLDER (after the freeze) |
 
 **Modelling choices that shape every result** (details in `docs/03`):
