@@ -1,0 +1,248 @@
+{
+ "label": "December 2025, preliminary",
+ "days": [
+  "2025-12-08"
+ ],
+ "groups": {
+  "large-tick stocks": {
+   "stock_days": 16,
+   "stocks": 16,
+   "taker": {
+    "mean": -2.7943230096663347,
+    "ci": [
+     -4.771495775056384,
+     -1.2436711027412055
+    ],
+    "n": 16,
+    "n_stocks": 16,
+    "passes": false,
+    "p_one_sided": 1.0,
+    "few_trips": []
+   },
+   "placebo": {
+    "mean": -3.18471297135082,
+    "ci": [
+     -5.382955334494971,
+     -1.6397350867825229
+    ],
+    "n": 15,
+    "n_stocks": 15,
+    "passes": false,
+    "p_one_sided": 1.0,
+    "few_trips": [
+     "2025-12-08 UAA (19 round trips)"
+    ]
+   },
+   "first_change": {
+    "mean": -4.434540236441535,
+    "ci": [
+     -7.687053645921248,
+     -2.008437614297918
+    ],
+    "n": 16,
+    "n_stocks": 16,
+    "passes": false,
+    "p_one_sided": 1.0,
+    "few_trips": []
+   },
+   "placebo_above_zero": false,
+   "verdict": "does not pass",
+   "d_placebo_pnl_bps": {
+    "mean": 1.6847691913274963,
+    "ci": [
+     0.7027663149734407,
+     3.1101215272444644
+    ],
+    "n": 16,
+    "n_stocks": 16
+   },
+   "d_placebo_move_bps": {
+    "mean": 1.8049383413651743,
+    "ci": [
+     0.7496785991192372,
+     3.3700393847414905
+    ],
+    "n": 16,
+    "n_stocks": 16
+   },
+   "d_placebo_spread_bps": {
+    "mean": 0.12016915003767811,
+    "ci": [
+     0.0043528936454293,
+     0.27341826788166357
+    ],
+    "n": 16,
+    "n_stocks": 16
+   },
+   "d_placebo_n_trips": {
+    "mean": 703.0625,
+    "ci": [
+     492.9359375,
+     923.1359375
+    ],
+    "n": 16,
+    "n_stocks": 16
+   }
+  },
+  "small-tick stocks": {
+   "stock_days": 25,
+   "stocks": 25,
+   "taker": {
+    "mean": -3.7492948499829835,
+    "ci": [
+     -4.79590709660006,
+     -2.774258886046345
+    ],
+    "n": 25,
+    "n_stocks": 25,
+    "passes": false,
+    "p_one_sided": 1.0,
+    "few_trips": []
+   },
+   "placebo": {
+    "mean": -3.8983843920362973,
+    "ci": [
+     -4.919760477179702,
+     -2.9300549106877467
+    ],
+    "n": 25,
+    "n_stocks": 25,
+    "passes": false,
+    "p_one_sided": 1.0,
+    "few_trips": []
+   },
+   "first_change": {
+    "mean": -3.5720826028095183,
+    "ci": [
+     -4.525036867899302,
+     -2.6793021607110354
+    ],
+    "n": 25,
+    "n_stocks": 25,
+    "passes": false,
+    "p_one_sided": 1.0,
+    "few_trips": []
+   },
+   "placebo_above_zero": false,
+   "verdict": "does not pass",
+   "d_placebo_pnl_bps": {
+    "mean": 0.1490895420533141,
+    "ci": [
+     0.053615262133764864,
+     0.23952875367305854
+    ],
+    "n": 25,
+    "n_stocks": 25
+   },
+   "d_placebo_move_bps": {
+    "mean": 0.16174840132577348,
+    "ci": [
+     0.09399477297943082,
+     0.22309967591903873
+    ],
+    "n": 25,
+    "n_stocks": 25
+   },
+   "d_placebo_spread_bps": {
+    "mean": 0.012658859272459418,
+    "ci": [
+     -0.055260521447371216,
+     0.09384008901502576
+    ],
+    "n": 25,
+    "n_stocks": 25
+   },
+   "d_placebo_n_trips": {
+    "mean": 636.32,
+    "ci": [
+     545.553,
+     732.5219999999999
+    ],
+    "n": 25,
+    "n_stocks": 25
+   }
+  },
+  "stress case": {
+   "stock_days": 1,
+   "stocks": 1,
+   "taker": {
+    "mean": -84.12071841702459,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1,
+    "passes": false,
+    "p_one_sided": null,
+    "few_trips": []
+   },
+   "placebo": {
+    "mean": -85.23005508880792,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1,
+    "passes": false,
+    "p_one_sided": null,
+    "few_trips": []
+   },
+   "first_change": {
+    "mean": -86.17179112985345,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1,
+    "passes": false,
+    "p_one_sided": null,
+    "few_trips": []
+   },
+   "placebo_above_zero": false,
+   "verdict": "does not pass",
+   "d_placebo_pnl_bps": {
+    "mean": 1.1093366717833248,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "d_placebo_move_bps": {
+    "mean": 1.6786834467669753,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "d_placebo_spread_bps": {
+    "mean": 0.569346774983643,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "d_placebo_n_trips": {
+    "mean": 67.0,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   }
+  }
+ },
+ "mechanics": {
+  "runs": 126,
+  "reconciled": 126
+ }
+}

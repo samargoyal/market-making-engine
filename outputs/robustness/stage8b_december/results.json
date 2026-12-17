@@ -1,0 +1,821 @@
+{
+ "label": "December 2025, preliminary",
+ "days": [
+  "2025-12-08"
+ ],
+ "step1_days": [],
+ "groups": {
+  "ETFs (SPY, QQQ, IWM)": {
+   "stock_days": 3,
+   "stocks": 3,
+   "stage8b": {
+    "mean": 0.18740026404664736,
+    "ci": [
+     -0.9215267108057986,
+     1.2394604758261796
+    ],
+    "n": 3,
+    "n_stocks": 3,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [],
+    "ratio_of_sums": -0.10652584180692418,
+    "p_one_sided": 0.3698150924537731
+   },
+   "placebo": {
+    "mean": 0.39941748134424754,
+    "ci": [
+     -0.7344660874349801,
+     1.4866924717172523
+    ],
+    "n": 3,
+    "n_stocks": 3,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [],
+    "ratio_of_sums": -0.081095838450163,
+    "p_one_sided": 0.2478760619690155
+   },
+   "hawkes": {
+    "mean": -0.08274779014626672,
+    "ci": [
+     -0.10728479509748513,
+     -0.05810813711882151
+    ],
+    "n": 3,
+    "n_stocks": 3,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [],
+    "ratio_of_sums": -0.06945182083921933,
+    "p_one_sided": 1.0
+   },
+   "shock": {
+    "mean": -0.07984856693798993,
+    "ci": [
+     -0.8677212287745204,
+     0.6603559964101706
+    ],
+    "n": 3,
+    "n_stocks": 3,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [],
+    "ratio_of_sums": -0.09593922564990327,
+    "p_one_sided": 0.5802098950524738
+   },
+   "placebo_above_zero": false,
+   "verdict": "does not pass",
+   "d_placebo_pnl_bps_of_notional": {
+    "mean": -0.21201721729760023,
+    "ci": [
+     -0.5828720890059998,
+     -0.014521515289089543
+    ],
+    "n": 3,
+    "n_stocks": 3
+   },
+   "d_placebo_realized_bps": {
+    "mean": -0.19621897245010522,
+    "ci": [
+     -0.4721855119239093,
+     0.01684876347992842
+    ],
+    "n": 3,
+    "n_stocks": 3
+   },
+   "d_placebo_adverse_over_half_spread": {
+    "mean": 2.5365173035537665,
+    "ci": [
+     -0.08494802439898641,
+     5.8859583724922375
+    ],
+    "n": 3,
+    "n_stocks": 3
+   },
+   "d_placebo_n_fills": {
+    "mean": -62.333333333333336,
+    "ci": [
+     -137.0,
+     36.0
+    ],
+    "n": 3,
+    "n_stocks": 3
+   },
+   "d_stage8_pnl_bps_of_notional": {
+    "mean": 0.2666804997781632,
+    "ci": [
+     -0.035857162009157166,
+     0.8556495014291668
+    ],
+    "n": 3,
+    "n_stocks": 3
+   },
+   "d_stage8_realized_bps": {
+    "mean": -0.19190171358452326,
+    "ci": [
+     -0.5216021021002197,
+     0.011109807731056826
+    ],
+    "n": 3,
+    "n_stocks": 3
+   },
+   "d_stage8_adverse_over_half_spread": {
+    "mean": 2.4612220333376267,
+    "ci": [
+     -0.05719996907370284,
+     6.5560006353156375
+    ],
+    "n": 3,
+    "n_stocks": 3
+   },
+   "d_stage8_n_fills": {
+    "mean": -9641.333333333334,
+    "ci": [
+     -14351.0,
+     -3230.0
+    ],
+    "n": 3,
+    "n_stocks": 3
+   },
+   "d_off_pnl_bps_of_notional": {
+    "mean": 0.26811849861568443,
+    "ci": [
+     -0.038316479579467135,
+     0.8598033836581012
+    ],
+    "n": 3,
+    "n_stocks": 3
+   },
+   "d_off_realized_bps": {
+    "mean": -0.18244467754673066,
+    "ci": [
+     -0.5153854604318002,
+     0.03726680621141658
+    ],
+    "n": 3,
+    "n_stocks": 3
+   },
+   "d_off_adverse_over_half_spread": {
+    "mean": 2.4260755221268666,
+    "ci": [
+     -0.18597639860023918,
+     6.512876437389653
+    ],
+    "n": 3,
+    "n_stocks": 3
+   },
+   "d_off_n_fills": {
+    "mean": -26249.666666666668,
+    "ci": [
+     -33909.0,
+     -12850.0
+    ],
+    "n": 3,
+    "n_stocks": 3
+   }
+  },
+  "large-tick stocks": {
+   "stock_days": 13,
+   "stocks": 13,
+   "stage8b": {
+    "mean": -2.379854854736729,
+    "ci": [
+     -5.508345439814404,
+     0.35278203129505054
+    ],
+    "n": 12,
+    "n_stocks": 12,
+    "how": "cluster bootstrap over stocks",
+    "passes": false,
+    "few_fills": [
+     "2025-12-08 PYPL (6 fills)"
+    ],
+    "ratio_of_sums": -0.969741568209526,
+    "p_one_sided": 0.9525237381309345
+   },
+   "placebo": {
+    "mean": -2.063983310500424,
+    "ci": [
+     -4.684699544806175,
+     0.16344119736033352
+    ],
+    "n": 11,
+    "n_stocks": 11,
+    "how": "cluster bootstrap over stocks",
+    "passes": false,
+    "few_fills": [
+     "2025-12-08 PYPL (11 fills)",
+     "2025-12-08 NFLX (17 fills)"
+    ],
+    "ratio_of_sums": -0.7096469998501526,
+    "p_one_sided": 0.953023488255872
+   },
+   "hawkes": {
+    "mean": -3.1871129236564526,
+    "ci": [
+     -5.870820834817427,
+     -0.8799878850836536
+    ],
+    "n": 13,
+    "n_stocks": 13,
+    "how": "cluster bootstrap over stocks",
+    "passes": false,
+    "few_fills": [],
+    "ratio_of_sums": -0.3466709678991833,
+    "p_one_sided": 0.999000499750125
+   },
+   "shock": {
+    "mean": -2.080984468146353,
+    "ci": [
+     -5.232118978430365,
+     0.6516544942920095
+    ],
+    "n": 12,
+    "n_stocks": 12,
+    "how": "cluster bootstrap over stocks",
+    "passes": false,
+    "few_fills": [
+     "2025-12-08 PYPL (6 fills)"
+    ],
+    "ratio_of_sums": -0.5661795703838122,
+    "p_one_sided": 0.92103948025987
+   },
+   "placebo_above_zero": false,
+   "verdict": "does not pass",
+   "d_placebo_pnl_bps_of_notional": {
+    "mean": -1.5957546608958393,
+    "ci": [
+     -3.5686305504378217,
+     0.49025363514290443
+    ],
+    "n": 13,
+    "n_stocks": 13
+   },
+   "d_placebo_realized_bps": {
+    "mean": -0.35560652839752405,
+    "ci": [
+     -2.119303394980542,
+     1.3216593206117824
+    ],
+    "n": 13,
+    "n_stocks": 13
+   },
+   "d_placebo_adverse_over_half_spread": {
+    "mean": 0.6119562102999324,
+    "ci": [
+     -0.4370905312833787,
+     2.2369887483626814
+    ],
+    "n": 13,
+    "n_stocks": 13
+   },
+   "d_placebo_n_fills": {
+    "mean": -102.84615384615384,
+    "ci": [
+     -247.71153846153842,
+     -2.3826923076923183
+    ],
+    "n": 13,
+    "n_stocks": 13
+   },
+   "d_stage8_pnl_bps_of_notional": {
+    "mean": -1.7195905586591307,
+    "ci": [
+     -6.015651466087234,
+     1.0523317626537663
+    ],
+    "n": 13,
+    "n_stocks": 13
+   },
+   "d_stage8_realized_bps": {
+    "mean": -0.7859515460833513,
+    "ci": [
+     -2.2271534520624785,
+     0.11635975156209853
+    ],
+    "n": 13,
+    "n_stocks": 13
+   },
+   "d_stage8_adverse_over_half_spread": {
+    "mean": 0.4800714510974734,
+    "ci": [
+     -0.07268220043347902,
+     1.377290159413233
+    ],
+    "n": 13,
+    "n_stocks": 13
+   },
+   "d_stage8_n_fills": {
+    "mean": -1142.5384615384614,
+    "ci": [
+     -2155.0038461538456,
+     -345.1480769230769
+    ],
+    "n": 13,
+    "n_stocks": 13
+   },
+   "d_off_pnl_bps_of_notional": {
+    "mean": -2.736250738850936,
+    "ci": [
+     -8.523636460277059,
+     1.1758802626572653
+    ],
+    "n": 13,
+    "n_stocks": 13
+   },
+   "d_off_realized_bps": {
+    "mean": 0.07740491889079668,
+    "ci": [
+     -1.9778174252772227,
+     1.9296106270005153
+    ],
+    "n": 13,
+    "n_stocks": 13
+   },
+   "d_off_adverse_over_half_spread": {
+    "mean": 0.22193115687897055,
+    "ci": [
+     -0.4837727724578252,
+     1.267446873468391
+    ],
+    "n": 13,
+    "n_stocks": 13
+   },
+   "d_off_n_fills": {
+    "mean": -14548.307692307691,
+    "ci": [
+     -30745.600000000002,
+     -2798.2519230769262
+    ],
+    "n": 13,
+    "n_stocks": 13
+   }
+  },
+  "small-tick stocks": {
+   "stock_days": 25,
+   "stocks": 25,
+   "stage8b": {
+    "mean": -2.745935013407789,
+    "ci": [
+     -9.749874541557984,
+     5.407003675629079
+    ],
+    "n": 9,
+    "n_stocks": 9,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [
+     "2025-12-08 AAPL (1 fills)",
+     "2025-12-08 FB (0 fills)",
+     "2025-12-08 AMD (16 fills)",
+     "2025-12-08 BABA (0 fills)",
+     "2025-12-08 SSNC (10 fills)",
+     "2025-12-08 AMZN (1 fills)",
+     "2025-12-08 FISV (22 fills)",
+     "2025-12-08 FIS (3 fills)",
+     "2025-12-08 COF (3 fills)",
+     "2025-12-08 PG (1 fills)",
+     "2025-12-08 EA (2 fills)",
+     "2025-12-08 V (1 fills)",
+     "2025-12-08 NXPI (20 fills)",
+     "2025-12-08 TXN (0 fills)",
+     "2025-12-08 CGNX (17 fills)",
+     "2025-12-08 JPM (1 fills)"
+    ],
+    "ratio_of_sums": -1.1847692172304098,
+    "p_one_sided": 0.7536231884057971
+   },
+   "placebo": {
+    "mean": 0.847859224886827,
+    "ci": [
+     -3.8513214273699803,
+     5.439360471729736
+    ],
+    "n": 7,
+    "n_stocks": 7,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [
+     "2025-12-08 AAPL (0 fills)",
+     "2025-12-08 FB (0 fills)",
+     "2025-12-08 AMD (25 fills)",
+     "2025-12-08 BABA (9 fills)",
+     "2025-12-08 SSNC (17 fills)",
+     "2025-12-08 TSLA (21 fills)",
+     "2025-12-08 AMZN (0 fills)",
+     "2025-12-08 FISV (12 fills)",
+     "2025-12-08 FIS (6 fills)",
+     "2025-12-08 COF (8 fills)",
+     "2025-12-08 PG (1 fills)",
+     "2025-12-08 EA (0 fills)",
+     "2025-12-08 V (3 fills)",
+     "2025-12-08 NXPI (2 fills)",
+     "2025-12-08 TXN (4 fills)",
+     "2025-12-08 CGNX (26 fills)",
+     "2025-12-08 CNX (25 fills)",
+     "2025-12-08 JPM (4 fills)"
+    ],
+    "ratio_of_sums": -0.1024800932462849,
+    "p_one_sided": 0.36531734132933535
+   },
+   "hawkes": {
+    "mean": -3.975134480405459,
+    "ci": [
+     -8.39727394191079,
+     -0.6584156068047146
+    ],
+    "n": 15,
+    "n_stocks": 15,
+    "how": "cluster bootstrap over stocks",
+    "passes": false,
+    "few_fills": [
+     "2025-12-08 FB (28 fills)",
+     "2025-12-08 BABA (4 fills)",
+     "2025-12-08 SSNC (27 fills)",
+     "2025-12-08 FIS (28 fills)",
+     "2025-12-08 COF (17 fills)",
+     "2025-12-08 PG (16 fills)",
+     "2025-12-08 EA (2 fills)",
+     "2025-12-08 NXPI (25 fills)",
+     "2025-12-08 TXN (19 fills)",
+     "2025-12-08 CGNX (18 fills)"
+    ],
+    "ratio_of_sums": -1.427256583889696,
+    "p_one_sided": 0.9950024987506247
+   },
+   "shock": {
+    "mean": -2.6950848901127307,
+    "ci": [
+     -9.66938182470752,
+     5.4109335068587905
+    ],
+    "n": 9,
+    "n_stocks": 9,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [
+     "2025-12-08 AAPL (1 fills)",
+     "2025-12-08 FB (0 fills)",
+     "2025-12-08 AMD (18 fills)",
+     "2025-12-08 BABA (0 fills)",
+     "2025-12-08 SSNC (10 fills)",
+     "2025-12-08 AMZN (1 fills)",
+     "2025-12-08 FISV (22 fills)",
+     "2025-12-08 FIS (3 fills)",
+     "2025-12-08 COF (3 fills)",
+     "2025-12-08 PG (1 fills)",
+     "2025-12-08 EA (2 fills)",
+     "2025-12-08 V (1 fills)",
+     "2025-12-08 NXPI (20 fills)",
+     "2025-12-08 TXN (1 fills)",
+     "2025-12-08 CGNX (17 fills)",
+     "2025-12-08 JPM (1 fills)"
+    ],
+    "ratio_of_sums": -0.9632440714125589,
+    "p_one_sided": 0.7521239380309845
+   },
+   "placebo_above_zero": false,
+   "verdict": "does not pass",
+   "d_placebo_pnl_bps_of_notional": {
+    "mean": -1.2916499903804055,
+    "ci": [
+     -14.667624391592565,
+     14.76869553014146
+    ],
+    "n": 19,
+    "n_stocks": 19
+   },
+   "d_placebo_realized_bps": {
+    "mean": -0.16844990214876224,
+    "ci": [
+     -2.7067426403967794,
+     2.6040178410859465
+    ],
+    "n": 19,
+    "n_stocks": 19
+   },
+   "d_placebo_adverse_over_half_spread": {
+    "mean": 0.4418887727791873,
+    "ci": [
+     -0.4990280324580564,
+     1.474997992409213
+    ],
+    "n": 19,
+    "n_stocks": 19
+   },
+   "d_placebo_n_fills": {
+    "mean": 2.24,
+    "ci": [
+     -1.44,
+     6.2
+    ],
+    "n": 25,
+    "n_stocks": 25
+   },
+   "d_stage8_pnl_bps_of_notional": {
+    "mean": 1.4616455377217945,
+    "ci": [
+     -7.479421558747237,
+     13.92212311582608
+    ],
+    "n": 22,
+    "n_stocks": 22
+   },
+   "d_stage8_realized_bps": {
+    "mean": 1.065667666907047,
+    "ci": [
+     -0.14605027925590983,
+     2.2890955721435797
+    ],
+    "n": 22,
+    "n_stocks": 22
+   },
+   "d_stage8_adverse_over_half_spread": {
+    "mean": -0.6915481395834422,
+    "ci": [
+     -2.0892368449991436,
+     0.25548865759298417
+    ],
+    "n": 22,
+    "n_stocks": 22
+   },
+   "d_stage8_n_fills": {
+    "mean": -177.48,
+    "ci": [
+     -282.003,
+     -88.63000000000005
+    ],
+    "n": 25,
+    "n_stocks": 25
+   },
+   "d_off_pnl_bps_of_notional": {
+    "mean": 3.995744465391674,
+    "ci": [
+     -7.597514737551975,
+     17.75088582520157
+    ],
+    "n": 22,
+    "n_stocks": 22
+   },
+   "d_off_realized_bps": {
+    "mean": 1.0518767357010674,
+    "ci": [
+     -0.30231526561277255,
+     2.5114234778634765
+    ],
+    "n": 22,
+    "n_stocks": 22
+   },
+   "d_off_adverse_over_half_spread": {
+    "mean": -1.0301389624793975,
+    "ci": [
+     -2.337993036415109,
+     -0.15219836813806592
+    ],
+    "n": 22,
+    "n_stocks": 22
+   },
+   "d_off_n_fills": {
+    "mean": -3344.04,
+    "ci": [
+     -5213.05,
+     -1982.9610000000005
+    ],
+    "n": 25,
+    "n_stocks": 25
+   }
+  },
+  "stress case": {
+   "stock_days": 1,
+   "stocks": 1,
+   "stage8b": {
+    "mean": null,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 0,
+    "n_stocks": 0,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [
+     "2025-12-08 BYND (0 fills)"
+    ],
+    "ratio_of_sums": null,
+    "p_one_sided": null
+   },
+   "placebo": {
+    "mean": null,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 0,
+    "n_stocks": 0,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [
+     "2025-12-08 BYND (0 fills)"
+    ],
+    "ratio_of_sums": null,
+    "p_one_sided": null
+   },
+   "hawkes": {
+    "mean": null,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 0,
+    "n_stocks": 0,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [
+     "2025-12-08 BYND (0 fills)"
+    ],
+    "ratio_of_sums": null,
+    "p_one_sided": null
+   },
+   "shock": {
+    "mean": null,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 0,
+    "n_stocks": 0,
+    "how": "300-s blocks within each stock-day",
+    "passes": false,
+    "few_fills": [
+     "2025-12-08 BYND (0 fills)"
+    ],
+    "ratio_of_sums": null,
+    "p_one_sided": null
+   },
+   "placebo_above_zero": false,
+   "verdict": "does not pass",
+   "d_placebo_pnl_bps_of_notional": {
+    "mean": null,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 0,
+    "n_stocks": 0
+   },
+   "d_placebo_realized_bps": {
+    "mean": null,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 0,
+    "n_stocks": 0
+   },
+   "d_placebo_adverse_over_half_spread": {
+    "mean": null,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 0,
+    "n_stocks": 0
+   },
+   "d_placebo_n_fills": {
+    "mean": 0.0,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "d_stage8_pnl_bps_of_notional": {
+    "mean": null,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 0,
+    "n_stocks": 0
+   },
+   "d_stage8_realized_bps": {
+    "mean": null,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 0,
+    "n_stocks": 0
+   },
+   "d_stage8_adverse_over_half_spread": {
+    "mean": null,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 0,
+    "n_stocks": 0
+   },
+   "d_stage8_n_fills": {
+    "mean": 0.0,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   },
+   "d_off_pnl_bps_of_notional": {
+    "mean": null,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 0,
+    "n_stocks": 0
+   },
+   "d_off_realized_bps": {
+    "mean": null,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 0,
+    "n_stocks": 0
+   },
+   "d_off_adverse_over_half_spread": {
+    "mean": null,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 0,
+    "n_stocks": 0
+   },
+   "d_off_n_fills": {
+    "mean": -536.0,
+    "ci": [
+     null,
+     null
+    ],
+    "n": 1,
+    "n_stocks": 1
+   }
+  }
+ },
+ "skipped": [],
+ "stay_out": {
+  "ETFs (SPY, QQQ, IWM)": {
+   "stock_days": 3,
+   "alpha_p10": 0.3349117824561221,
+   "alpha_median": 0.3830585724440039,
+   "alpha_p90": 0.45621737905240206,
+   "nan_share": 0.0,
+   "shocked_share": 0.14378107326523926,
+   "out_share_hawkes": 0.07869205633824254,
+   "out_share_shock": 0.8100598204930124,
+   "out_share_both": 0.8297791656412521
+  },
+  "large-tick stocks": {
+   "stock_days": 13,
+   "alpha_p10": 0.40849595991562976,
+   "alpha_median": 0.4991375960044378,
+   "alpha_p90": 0.6033221104753476,
+   "nan_share": 0.45454545454545453,
+   "shocked_share": 0.09892937470734187,
+   "out_share_hawkes": 0.05251861648835886,
+   "out_share_shock": 0.46359743067426923,
+   "out_share_both": 0.4810236844712106
+  },
+  "small-tick stocks": {
+   "stock_days": 25,
+   "alpha_p10": 0.45284129614185,
+   "alpha_median": 0.5568106862688359,
+   "alpha_p90": 0.6595716491913715,
+   "nan_share": 0.23667532467532468,
+   "shocked_share": 0.24249411381730177,
+   "out_share_hawkes": 0.04257322777472608,
+   "out_share_shock": 0.7246215159862944,
+   "out_share_both": 0.7370497478650572
+  },
+  "stress case": {
+   "stock_days": 1,
+   "alpha_p10": 0.6171329979120579,
+   "alpha_median": 0.6203896101336721,
+   "alpha_p90": 0.6236462223552862,
+   "nan_share": 0.9948051948051948,
+   "shocked_share": 0.0679943587332792,
+   "out_share_hawkes": 0.0,
+   "out_share_shock": 0.06301631010379156,
+   "out_share_both": 0.06301631010379156
+  }
+ },
+ "mechanics": {
+  "runs": 168,
+  "reconciled": 168,
+  "cap": 168,
+  "out_1010": 168
+ }
+}
